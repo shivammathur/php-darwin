@@ -7719,7 +7719,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "0acb312febb9c0d69bf8eaebfe5cf2f8f18ddfd4732a77e5e3cf57d75f4645a2",
+    "sha256": "c87d56ec2f90dc6ecddf1f8c82594565d2815c08d4af3ffe9afca6f24ca212f9",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13676,8 +13676,8 @@
       "homebrew-extensions/Formula/phalcon5@7.4.rb": "47b312b384ae295117f172c132cf45be7cd719649ec6385f5f30cd284adcf9c4",
       "homebrew-extensions/Formula/phalcon5@8.0.rb": "5529e31f507af4328b6581f6b40f995baddd573b55e362f39f6058f0e822d326",
       "homebrew-extensions/Formula/phalcon5@8.1.rb": "86dd03e7db33baae2809762bc4a6ab19089ee69f92bd23b98329bdf5c9c11a5b",
-      "homebrew-extensions/Formula/phalcon5@8.2.rb": "56ac6b877f44627252d17dac8902c906aa386a983dc000606eeee618cbafd495",
-      "homebrew-extensions/Formula/phalcon5@8.3.rb": "18503e6e4c0a42d31f46d6b12c711f2dc44a6269f517a71cd49792239deebd93",
+      "homebrew-extensions/Formula/phalcon5@8.2.rb": "261a8347d4fdb73d9641d6435e6f46c362686aa2b9f3110a39d61524cfdd263e",
+      "homebrew-extensions/Formula/phalcon5@8.3.rb": "513577b166fc39746f844603336f42bbbe9f15e27439579e1420682b4e28b9c2",
       "homebrew-extensions/Formula/phalcon5@8.4.rb": "92635efe7d6e074b5bdbb1a06265419249dbb6ce9e33eba7ce650855c4989ef0",
       "homebrew-extensions/Formula/phpredis@5.6.rb": "739117b0c4ae6a2a2c0e43383c832d2c855139e5e22665754f1ffc37b63db8cd",
       "homebrew-extensions/Formula/phpredis@7.0.rb": "22149ebeae201dc37fbdbb252952881df209d9f78707f4975d101a36b8e639af",
