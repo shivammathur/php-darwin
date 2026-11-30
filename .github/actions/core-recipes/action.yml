@@ -1,21 +1,11 @@
 name: Prepare pinned core recipes
-description: Preserve the original core tap and attach the approved shallow snapshot without compiling.
-inputs:
-  update-homebrew:
-    description: Update Homebrew before attaching recipes
-    default: 'true'
+description: Prepare approved dependency recipes in the Actions workspace.
 runs:
   using: composite
   steps:
-    - name: Preserve the runner's original core tap
+    - name: Update the Homebrew client
       shell: bash
-      run: bash scripts/tests/helpers/core-tap-layout.sh prepare
-    - name: Update Homebrew with API resolution and no core checkout
-      if: inputs.update-homebrew == 'true'
-      shell: bash
-      run: |
-        env -u HOMEBREW_NO_INSTALL_FROM_API bash scripts/build/update-homebrew.sh
-        test ! -e "$(brew --repository)/Library/Taps/homebrew/homebrew-core"
+      run: bash scripts/build/update-homebrew.sh
     - name: Select the requested core snapshot
       id: core
       shell: bash
@@ -31,17 +21,12 @@ runs:
         path: homebrew-core-recipes
         fetch-depth: 1
         persist-credentials: false
-    - name: Attach the shallow snapshot
+    - name: Apply approved recipe overrides in the workspace
       shell: bash
       env:
         CORE_COMMIT: ${{ steps.core.outputs.commit }}
-      run: bash scripts/tests/helpers/core-tap-layout.sh fixture "$GITHUB_WORKSPACE/homebrew-core-recipes" "$CORE_COMMIT"
-    - name: Apply approved recipe overrides
-      shell: bash
-      env:
-        HOMEBREW_CORE_COMMIT: ${{ steps.core.outputs.commit }}
       run: |
-        bash scripts/build/pin-core.sh
-        echo "HOMEBREW_CORE_COMMIT=$HOMEBREW_CORE_COMMIT" >> "$GITHUB_ENV"
-        echo 'HOMEBREW_NO_INSTALL_FROM_API=1' >> "$GITHUB_ENV"
-        echo "PHP_DARWIN_CORE_PREPARED=$HOMEBREW_CORE_COMMIT" >> "$GITHUB_ENV"
+        recipes="$GITHUB_WORKSPACE/homebrew-core-recipes"
+        "$PHP_DARWIN_NODE" scripts/cache/dependency-recipes.cjs apply "$recipes"
+        echo "HOMEBREW_PHP_DARWIN_RECIPES=$recipes" >> "$GITHUB_ENV"
+        echo "HOMEBREW_CORE_COMMIT=$CORE_COMMIT" >> "$GITHUB_ENV"

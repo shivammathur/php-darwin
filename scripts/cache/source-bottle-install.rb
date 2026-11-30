@@ -28,6 +28,9 @@ end
 module PhpDarwinSourceBuildEnvironment
   def build_args(formula_path)
     args = super
+    if ENV["HOMEBREW_PHP_DARWIN_RECIPES"]
+      args.insert(args.index("--"), "-r", File.expand_path("workspace-recipes", __dir__))
+    end
     if ENV["HOMEBREW_PHP_DARWIN_PKG_CONFIG_PATH"] || ENV["HOMEBREW_PHP_DARWIN_CONFIGURE_CACHE"]
       # Preload the environment hook in Homebrew's separate build process.
       args.insert(args.index("--"), "-r", File.expand_path("source-bottle-openssl", __dir__))

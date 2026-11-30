@@ -123,10 +123,14 @@ test('failed ownership or final validation stops preflight rather than hiding th
 test('the action prepares the prefix after recovery and propagates provisioning failures', async () => {
   const source = fs.readFileSync(require('node:path').resolve(__dirname, '../../../.github/actions/runner-preflight/main.cjs'), 'utf8');
   for (const recoveryFails of [false, true]) for (const prepareFails of [false, true]) {
-    const calls = [], errors = [], process = {};
+    const calls = [], errors = [], process = {env: {GITHUB_ENV: '/job/env'}};
     await require('node:vm').runInNewContext(source, {
       process, console: {warn() {}, error: message => errors.push(message)},
       require(file) {
+        if (file === 'node:fs') return {appendFileSync(target, value) {
+          assert.equal(target, '/job/env');
+          assert.equal(value, 'HOMEBREW_NO_INSTALL_FROM_API=\n');
+        }};
         if (file.endsWith('/recover-runner.cjs')) return {recover: async () => {
           calls.push('recovery');
           if (recoveryFails) throw new Error('inspection unavailable');

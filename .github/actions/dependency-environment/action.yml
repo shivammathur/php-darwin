@@ -13,7 +13,7 @@ runs:
           echo "PHP_DARWIN_$name=$RUNNER_TEMP/$name.jsonl" >> "$GITHUB_ENV"
           : > "$RUNNER_TEMP/$name.jsonl"
         done
-    - name: Pin core and tap recipes
+    - name: Pin PHP and extension recipes
       shell: bash
       run: |
         source scripts/lib/retry.sh

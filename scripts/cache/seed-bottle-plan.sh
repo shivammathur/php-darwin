@@ -3,7 +3,8 @@ set -euo pipefail
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=scripts/lib/lib.sh
 . "$script_dir/../lib/lib.sh"
-export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_FROM_API=1
+unset HOMEBREW_NO_INSTALL_FROM_API
+export HOMEBREW_NO_AUTO_UPDATE=1
 export HOMEBREW_VERBOSE=1 HOMEBREW_VERBOSE_USING_DOTS=0
 export PATH="$script_dir:$PATH"
 # Use the same complete root set as dependency approval, including optional

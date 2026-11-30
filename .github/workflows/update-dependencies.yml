@@ -134,14 +134,22 @@ jobs:
       HOMEBREW_PHP_COMMIT: ${{ needs.plan.outputs.php }}
       HOMEBREW_EXTENSIONS_COMMIT: ${{ needs.plan.outputs.extensions }}
       HOMEBREW_CORE_COMMIT: ${{ needs.plan.outputs.approved-core }}
-      UPSTREAM_CORE_COMMIT: ${{ needs.plan.outputs.upstream }}
       HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - uses: ./.github/actions/dependency-environment
+      - name: Read the upstream recipes for comparison
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Homebrew/homebrew-core
+          ref: ${{ needs.plan.outputs.upstream }}
+          path: upstream-core-recipes
+          persist-credentials: false
       - name: Compare native dependency graphs without installing formulae
+        env:
+          UPSTREAM_RECIPES: ${{ github.workspace }}/upstream-core-recipes
         run: '"$PHP_DARWIN_NODE" scripts/cache/dependency-transition.cjs discover'
       - uses: ./.github/actions/upload-artifacts
         with:
@@ -149,9 +157,6 @@ jobs:
           path: dependency-discovery-${{ matrix.arch }}.json
           if-no-files-found: error
           retention-days: 30
-      - name: Restore the runner's original core tap
-        if: always()
-        run: bash scripts/tests/helpers/core-tap-layout.sh restore
 
   recipes:
     needs: [plan, discover]
@@ -221,9 +226,6 @@ jobs:
           path: dependency-plan-${{ matrix.arch }}.json
           if-no-files-found: error
           retention-days: 30
-      - name: Restore the runner's original core tap
-        if: always()
-        run: bash scripts/tests/helpers/core-tap-layout.sh restore
 
   workers:
     needs: [plan, resolve]
@@ -337,9 +339,6 @@ jobs:
           name: source-bottle-misses-dependencies-${{ matrix.arch }}
           path: ${{ runner.temp }}/SOURCE_BOTTLE_MISSES.jsonl
           retention-days: 7
-      - name: Restore the runner's original core tap
-        if: always()
-        run: bash scripts/tests/helpers/core-tap-layout.sh restore
 
   mirror:
     needs: prepare

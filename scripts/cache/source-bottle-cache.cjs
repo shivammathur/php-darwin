@@ -7,6 +7,10 @@ const { prefetch: prefetchBottles } = require('./upstream-bottle-cache.cjs');
 const { configurationFiles, withFreshConfiguration } = require('./source-bottle-config.cjs');
 
 function command(program, args, { inherit = false, cwd, env } = {}) {
+  if (program === 'brew' && process.env.HOMEBREW_PHP_DARWIN_RECIPES &&
+      ['deps', 'info', 'fetch', 'install', 'postinstall'].includes(args[0])) {
+    return brewSource('command', args, {inherit, cwd, env});
+  }
   const result = spawnSync(program, args, {
     cwd, env: { ...process.env, ...env }, encoding: 'utf8',
     stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'inherit'], maxBuffer: 32 * 1024 * 1024,
@@ -163,8 +167,9 @@ async function install({ formula, cache, cacheRoot = '.source-bottle-cache',
   }
   // Match the environment used by build.sh, including its preservation of
   // pinned, preinstalled dependencies. Do not cache or restore the whole Cellar.
+  delete process.env.HOMEBREW_NO_INSTALL_FROM_API;
   for (const option of ['NO_AUTO_UPDATE', 'NO_AUTOREMOVE', 'NO_ENV_HINTS',
-    'NO_INSTALL_CLEANUP', 'NO_INSTALLED_DEPENDENTS_CHECK', 'NO_INSTALL_FROM_API', 'VERBOSE']) {
+    'NO_INSTALL_CLEANUP', 'NO_INSTALLED_DEPENDENTS_CHECK', 'VERBOSE']) {
     process.env[`HOMEBREW_${option}`] = '1';
   }
   process.env.HOMEBREW_VERBOSE_USING_DOTS = '0';
@@ -382,6 +387,16 @@ async function install({ formula, cache, cacheRoot = '.source-bottle-cache',
       const sha256 = digest(fs.readFileSync(path.join(directory, file)));
       const jsonPath = bottleJsonPath(path.join(directory, file));
       const bottleJson = fs.existsSync(jsonPath) ? JSON.parse(fs.readFileSync(jsonPath, 'utf8')) : undefined;
+      // brew records an absolute path for a formula built outside its repository.
+      // Published companion JSON uses the standard repository-relative formula path.
+      const bottledFormula = bottleJson?.[item.full_name]?.formula;
+      if (process.env.HOMEBREW_PHP_DARWIN_RECIPES && !item.full_name.includes('/') && bottledFormula) {
+        if (!/^Formula\/[a-z0-9]+\/[a-z0-9@+_.-]+\.rb$/.test(bottledFormula.tap_git_path)) {
+          throw new Error(`Invalid source bottle recipe path: ${bottledFormula.tap_git_path}`);
+        }
+        bottledFormula.path = 'Library/Taps/homebrew/homebrew-core/' + bottledFormula.tap_git_path;
+        fs.writeFileSync(jsonPath, JSON.stringify(bottleJson, null, 2) + '\n');
+      }
       fs.writeFileSync(path.join(directory, 'metadata.json'), JSON.stringify({
         schema: 1, key, file, sha256, inputs: build, bottle_json: bottleJson,
       }));

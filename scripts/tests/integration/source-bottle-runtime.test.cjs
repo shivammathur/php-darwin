@@ -36,6 +36,7 @@ class Dependency < Struct.new(:name, :kind)
   end
 end
 class FixtureFormula < Struct.new(:name, :declared_deps)
+  def loaded_from_api?; false; end
   # Match Homebrew: host-provided libraries disappear before expand is called.
   def deps; declared_deps.reject { |dep| dep.uses_from_macos? && dep.use_macos_install? }; end
   def full_name; name; end
@@ -259,7 +260,7 @@ end
       const approved = {'runtime-consumer': '1.0', 'runtime-python': {version: '1.0', macos}};
       const result = spawnSync('brew', ['ruby', '--', script, arch, mode, '["runtime-consumer"]', 'false', JSON.stringify(approved)], {
         encoding: 'utf8', env: {...process.env,
-          HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_ANALYTICS: '1', HOMEBREW_NO_INSTALL_FROM_API: '1'},
+          HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_ANALYTICS: '1', HOMEBREW_NO_INSTALL_FROM_API: ''},
       });
       assert.equal(result.status, 0, result.stderr);
       const records = JSON.parse(result.stdout), python = records.find(item => item.name === 'runtime-python');

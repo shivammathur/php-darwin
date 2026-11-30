@@ -63,6 +63,14 @@ runner_arch=$(php_darwin_normalize_arch "$(uname -m)") || exit 1
 php_darwin_configure_homebrew_environment
 export HOMEBREW_VERBOSE=1 HOMEBREW_VERBOSE_USING_DOTS=0
 
+recipe_brew() {
+  if [ -n "${HOMEBREW_PHP_DARWIN_RECIPES:-}" ]; then
+    PATH="$php_darwin_root/scripts/cache:$PATH" brew php-darwin-source command "$@"
+  else
+    brew "$@"
+  fi
+}
+
 prepare_homebrew() {
   local formula_file
   local tap_path
@@ -76,7 +84,7 @@ prepare_homebrew() {
   fi
   git -C "$tap_path" checkout --detach "$source_commit" || \
     php_darwin_die "could not pin homebrew-php at $source_commit"
-  formula_file=$(brew formula "$tap/$requested_formula") || \
+  formula_file=$(PATH="$php_darwin_root/scripts/cache:$PATH" brew php-darwin-source recipes "$tap/$requested_formula" | jq -er '.[0].file') || \
     php_darwin_die "could not resolve $tap/$requested_formula"
   [ -f "$formula_file" ] || php_darwin_die "formula file not found: $formula_file"
 }
@@ -102,7 +110,7 @@ clean_homebrew() {
     php_darwin_die 'could not record preinstalled Homebrew formula versions'
   LC_ALL=C sort -u "$cleanup_formulae" -o "$cleanup_formulae" || \
     php_darwin_die 'could not sort preinstalled Homebrew formula versions'
-  brew deps --formula --union --include-build --include-implicit \
+  recipe_brew deps --formula --union --include-build --include-implicit \
     "$tap/$requested_formula" jq zstd > "$raw_dependencies" || \
     php_darwin_die "could not resolve dependencies for $requested_formula and the packaging tools"
   printf 'jq\nzstd\n' >> "$raw_dependencies" || \
@@ -117,7 +125,7 @@ clean_homebrew() {
   done < "$raw_dependencies"
   [ "${#dependency_formulae[@]}" -gt 0 ] || \
     php_darwin_die "Homebrew returned no dependencies for $requested_formula"
-  brew info --json=v2 --formula "${dependency_formulae[@]}" > "$work_dir/dependency-info.json" || \
+  recipe_brew info --json=v2 --formula "${dependency_formulae[@]}" > "$work_dir/dependency-info.json" || \
     php_darwin_die 'could not inspect current dependency versions'
   bash "$script_dir/canonicalize-formulae.sh" < "$work_dir/dependency-info.json" > "$php_dependencies" || \
     php_darwin_die "could not canonicalize dependencies for $requested_formula"
@@ -323,7 +331,7 @@ package_cache() {
     php_darwin_die "unsafe Homebrew tap snapshot path: $tap_snapshot"
     ;;
   esac
-  formula_file=$(brew formula "$tap/$requested_formula") || \
+  formula_file=$(PATH="$php_darwin_root/scripts/cache:$PATH" brew php-darwin-source recipes "$tap/$requested_formula" | jq -er '.[0].file') || \
     php_darwin_die "could not resolve $tap/$requested_formula"
   [ -n "$tap_commit" ] && [ -f "$formula_file" ] || php_darwin_die "could not resolve formula state from $tap"
   formula_sha256=$(php_darwin_sha256 "$formula_file") || php_darwin_die 'could not hash the formula source'
@@ -369,7 +377,7 @@ package_cache() {
     printf '%s\n' "$extension_path" >> "$archive_paths" || \
       php_darwin_die "could not archive cached $extension"
   done < "$cached_extensions_file"
-  brew deps "$tap/$requested_formula" > "$raw_runtime_dependencies" || \
+  recipe_brew deps "$tap/$requested_formula" > "$raw_runtime_dependencies" || \
     php_darwin_die "could not resolve installed runtime dependencies for $requested_formula"
   LC_ALL=C sort -u "$raw_runtime_dependencies" -o "$raw_runtime_dependencies" || \
     php_darwin_die 'could not sort installed runtime dependencies'
@@ -381,7 +389,7 @@ package_cache() {
   done < "$raw_runtime_dependencies"
   [ "${#runtime_dependency_formulae[@]}" -gt 0 ] || \
     php_darwin_die "Homebrew returned no runtime dependencies for $requested_formula"
-  brew info --json=v2 --formula "${runtime_dependency_formulae[@]}" | \
+  recipe_brew info --json=v2 --formula "${runtime_dependency_formulae[@]}" | \
     bash "$script_dir/canonicalize-formulae.sh" > "$runtime_dependencies"
   pipeline_status=("${PIPESTATUS[@]}")
   [ "${pipeline_status[0]}" -eq 0 ] && [ "${pipeline_status[1]}" -eq 0 ] || \
@@ -400,7 +408,7 @@ package_cache() {
   [ "${#package_formulae[@]}" -gt 0 ] || php_darwin_die 'cache runtime package set is empty'
   package_info="$work_dir/package-info.json"
   package_info_tsv="$work_dir/package-info.tsv"
-  brew info --json=v2 "${package_formulae[@]}" > "$package_info" || \
+  recipe_brew info --json=v2 "${package_formulae[@]}" > "$package_info" || \
     php_darwin_die 'could not inspect installed Homebrew package metadata'
   jq -e --rawfile selected "$packages_to_archive" '
     ($selected | split("\n") | map(select(length > 0)) | sort) as $selected |
@@ -816,7 +824,9 @@ reset_homebrew() {
   local extension_path
   local extension_type
 
-  brew services stop "$formula" >/dev/null 2>&1 || true
+  if brew command services >/dev/null 2>&1; then
+    brew services stop "$formula" >/dev/null 2>&1 || true
+  fi
   if [ -f "$cached_extensions_file" ]; then
     while IFS=$'\t' read -r extension extension_type extension_path; do
       [[ "$extension" =~ ^[A-Za-z0-9_]+$ ]] && \

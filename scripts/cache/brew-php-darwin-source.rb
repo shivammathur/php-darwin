@@ -1,7 +1,36 @@
 # Run inside Homebrew's existing Ruby process. `brew ruby` starts a second
 # process after global.rb has consumed the ARM/Linux default-prefix variables,
 # which can make compatible bottles appear to require the invalid /Cellar.
+require_relative "workspace-recipes" if ENV["HOMEBREW_PHP_DARWIN_RECIPES"]
+
 case ARGV.shift
+when "command"
+  name = ARGV.shift
+  raise "Unsupported recipe command" unless %w[deps info fetch install postinstall].include?(name)
+
+  require "cmd/#{name}"
+  Homebrew.running_command = name
+  klass = Homebrew::AbstractCommand.command(name)
+  command = klass.new(ARGV)
+  # The bulk API shortcut in newer brew fetch ignores the selected Ruby recipe.
+  command.define_singleton_method(:api_fetchable?) { false } if name == "fetch"
+  Context.current = command.args.context
+  command.run
+when "recipes"
+  require "formula"
+  require "formulary"
+  require "json"
+  puts JSON.generate(ARGV.map do |name|
+    formula = Formulary.factory(name)
+    if formula.loaded_from_api?
+      file = Utils::Output.redirect_stdout($stderr) { Homebrew::API::Formula.source_download(formula).symlink_location }
+      relative = formula.ruby_source_path
+    else
+      file = formula.path
+      relative = file.relative_path_from(formula.tap.path).to_s
+    end
+    {file: file.to_s, path: relative}
+  end)
 when "info"
   require_relative "source-bottle-info"
 when "prune"

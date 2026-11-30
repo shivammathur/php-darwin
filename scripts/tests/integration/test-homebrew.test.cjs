@@ -3,102 +3,63 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const {spawnSync} = require('node:child_process');
+const {execFileSync, spawnSync} = require('node:child_process');
 
-function fixture(t, {corePresent = true, supported = false, mode = 'success', ci = 'true', intel = false} = {}) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'php-darwin-test-homebrew-'));
-  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
-  const prefix = path.join(directory, 'brew');
-  const repository = intel ? path.join(prefix, 'Homebrew') : prefix;
-  const core = path.join(repository, 'Library/Taps/homebrew/homebrew-core');
-  const bin = path.join(directory, 'bin');
-  fs.mkdirSync(bin);
-  if (corePresent) {
-    fs.mkdirSync(core, {recursive: true});
-    fs.writeFileSync(path.join(core, 'original'), 'original pinned recipes');
-  }
-  const ready = path.join(directory, 'supported');
-  if (supported) fs.writeFileSync(ready, '');
-  const log = path.join(directory, 'brew.log');
-  const environment = path.join(directory, 'environment');
-  fs.writeFileSync(environment, 'existing environment\n');
-  fs.writeFileSync(path.join(bin, 'brew'), `#!/usr/bin/env bash
-set -eu
-printf '%s\\n' "$*" >> "$FIXTURE_LOG"
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'php-darwin-test-homebrew-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const upstream = path.join(root, 'upstream'), client = path.join(root, 'client');
+  const git = (directory, ...args) => execFileSync('git', ['-c', 'commit.gpgSign=false', '-c', 'tag.gpgSign=false', '-C', directory, ...args], {
+    encoding: 'utf8', env: {...process.env, GIT_AUTHOR_NAME: 'CI', GIT_COMMITTER_NAME: 'CI',
+      GIT_AUTHOR_EMAIL: 'ci@example.org', GIT_COMMITTER_EMAIL: 'ci@example.org'},
+  }).trim();
+  fs.mkdirSync(upstream);
+  git(upstream, 'init', '-q');
+  git(upstream, 'commit', '-qm', 'Old client', '--allow-empty');
+  git(upstream, 'tag', '2.0.0');
+  git(root, 'clone', '-q', upstream, client);
+  fs.writeFileSync(path.join(upstream, 'supported'), '');
+  git(upstream, 'add', 'supported');
+  git(upstream, 'commit', '-qm', 'Compatible client');
+  git(upstream, 'tag', '10.0.0');
+  git(upstream, 'commit', '-qm', 'Unreleased client', '--allow-empty');
+  git(upstream, 'tag', '11.0.0-rc1');
+  const log = path.join(root, 'commands');
+  fs.writeFileSync(path.join(root, 'brew'), `#!/bin/bash
+printf '%s\\n' "$1" >> "$BREW_LOG"
 case "$1" in
-  --prefix) printf '%s\\n' "$FIXTURE_PREFIX";;
-  --repository) printf '%s\\n' "$FIXTURE_REPOSITORY";;
-  ruby)
-    test "$2" = -rformula
-    test "$3" = -e
-    test "$4" = 'exit(BottleSpecification.method_defined?(:manifest_sha256) ? 0 : 1)'
-    test "$HOMEBREW_DEVELOPER" = 1
-    test -z "\${HOMEBREW_DISABLE_LOAD_FORMULA:-}"
-    test "$HOMEBREW_NO_AUTO_UPDATE" = 1
-    test -f "$FIXTURE_READY";;
-  update)
-    test "$2" = --force
-    test "$HOMEBREW_UPDATE_TO_TAG" = 1
-    test "$HOMEBREW_DISABLE_LOAD_FORMULA" = 1
-    test -z "\${HOMEBREW_NO_INSTALL_FROM_API:-}"
-    test "$HOMEBREW_NO_INSTALL_CLEANUP/$HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK" = 1/1
-    test ! -e "$FIXTURE_CORE"
-    case "$FIXTURE_MODE" in
-      fail) echo 'Invalid Homebrew repository' >&2; exit 7;;
-      locked) echo 'Another \`brew update\` process is already running.' >&2; exit 7;;
-      stale) exit 0;;
-      recreate) mkdir -p "$FIXTURE_CORE"; touch "$FIXTURE_CORE/unexpected";;
-    esac
-    touch "$FIXTURE_READY";;
-  *) echo "Unexpected Homebrew operation: $*" >&2; exit 91;;
+  --repository) printf '%s\\n' "$BREW_CLIENT" ;;
+  ruby) [ -z "\${HOMEBREW_NO_INSTALL_FROM_API:-}" ] && [ -f "$BREW_CLIENT/supported" ] ;;
+  *) exit 99 ;;
 esac
 `, {mode: 0o755});
-  fs.writeFileSync(path.join(bin, 'sleep'), '#!/bin/sh\nexit 0\n', {mode: 0o755});
-  const result = spawnSync('bash', [path.join(__dirname, '../helpers/prepare-homebrew.sh')], {
-    encoding: 'utf8', env: {...process.env, PATH: bin + path.delimiter + process.env.PATH,
-      GITHUB_ACTIONS: ci, RUNNER_TEMP: directory, GITHUB_ENV: environment,
-      HOMEBREW_NO_INSTALL_FROM_API: '1', FIXTURE_PREFIX: prefix, FIXTURE_REPOSITORY: repository,
-      FIXTURE_CORE: core, FIXTURE_LOG: log, FIXTURE_READY: ready, FIXTURE_MODE: mode},
+  const run = (ci = 'true') => spawnSync('bash', [path.join(__dirname, '../helpers/prepare-homebrew.sh')], {
+    encoding: 'utf8', env: {...process.env, PATH: root + path.delimiter + process.env.PATH,
+      GITHUB_ACTIONS: ci, HOMEBREW_NO_INSTALL_FROM_API: '1', BREW_CLIENT: client, BREW_LOG: log},
   });
-  const commands = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').trim().split('\n') : [];
-  assert.equal(fs.existsSync(core), corePresent, result.stderr);
-  if (corePresent) assert.equal(fs.readFileSync(path.join(core, 'original'), 'utf8'), 'original pinned recipes');
-  assert.equal(fs.existsSync(path.join(core, 'unexpected')), false);
-  assert.equal(fs.readFileSync(environment, 'utf8'), 'existing environment\n');
-  assert.equal(fs.readdirSync(directory).some(name => name.startsWith('php-darwin-')), false,
-    'prerequisite must leave no layout state for later without-core validation');
-  return {result, commands};
+  return {client, git, log, run};
 }
 
-for (const intel of [false, true]) for (const corePresent of [false, true]) {
-  test(`compatible Homebrew skips updates and layout changes (${intel ? 'Intel' : 'ARM'}, core ${corePresent})`, t => {
-    const {result, commands} = fixture(t, {intel, corePresent, supported: true});
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.equal(commands.length, 1);
-    assert.match(commands[0], /^ruby /);
-  });
-  test(`old Homebrew updates without fetching core and restores its layout (${intel ? 'Intel' : 'ARM'}, core ${corePresent})`, t => {
-    const {result, commands} = fixture(t, {intel, corePresent});
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.equal(commands.filter(command => command === 'update --force').length, 1);
-    assert.equal(commands.filter(command => command.startsWith('ruby ')).length, 2);
-  });
-}
+test('updates only the brew client to the latest stable tag and skips subsequent updates', t => {
+  const {client, git, log, run} = fixture(t);
+  for (let pass = 0; pass < 2; pass++) {
+    const result = run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(git(client, 'rev-parse', 'HEAD'), git(client, 'rev-parse', '10.0.0'));
+  }
+  assert.equal(fs.readFileSync(log, 'utf8'), 'ruby\n--repository\nruby\nruby\n');
+});
 
-for (const corePresent of [false, true]) for (const [mode, attempts, status] of [
-  ['fail', 1, 7], ['locked', 6, 7], ['stale', 1, 1], ['recreate', 1, 1],
-]) {
-  test(`prerequisite fails closed and restores core after ${mode} (core ${corePresent})`, t => {
-    const {result, commands} = fixture(t, {corePresent, mode});
-    assert.equal(result.status, status, result.stdout + result.stderr);
-    assert.equal(commands.filter(command => command === 'update --force').length, attempts);
-    if (mode === 'stale') assert.match(result.stderr, /still cannot load archived bottle manifest checksums/);
-    if (mode === 'recreate') assert.match(result.stderr, /unexpectedly created homebrew\/core/);
-  });
-}
+test('client preparation preserves divergent local commits', t => {
+  const {client, git, run} = fixture(t);
+  git(client, 'commit', '-qm', 'Local changes', '--allow-empty');
+  const head = git(client, 'rev-parse', 'HEAD');
+  assert.notEqual(run().status, 0);
+  assert.equal(git(client, 'rev-parse', 'HEAD'), head);
+});
 
 test('test prerequisite refuses to modify a non-Actions computer', t => {
-  const {result, commands} = fixture(t, {ci: 'false'});
-  assert.equal(result.status, 1);
-  assert.deepEqual(commands, []);
+  const {log, run} = fixture(t);
+  assert.equal(run('false').status, 1);
+  assert.equal(fs.existsSync(log), false);
 });

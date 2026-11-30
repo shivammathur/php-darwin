@@ -93,9 +93,6 @@ jobs:
             bottle-plan.json
           if-no-files-found: error
           retention-days: 7
-      - name: Restore the runner's original core tap
-        if: always()
-        run: bash scripts/tests/helpers/core-tap-layout.sh restore
 
   matrix:
     name: Deduplicate bottles into one job per dependency

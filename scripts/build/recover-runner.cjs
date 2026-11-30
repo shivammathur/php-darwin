@@ -59,7 +59,8 @@ function installerCommand(args, repository) {
   if (shell > 0 && args[shell + 1] === 'update') return true;
   const index = args.indexOf(path.join(repository, 'Library/Homebrew/brew.rb'));
   return index > 0 && (['install', 'reinstall', 'upgrade'].includes(args[index + 1]) ||
-    (args[index + 1] === 'php-darwin-source' && args[index + 2] === 'install'));
+    (args[index + 1] === 'php-darwin-source' &&
+      (args[index + 2] === 'install' || (args[index + 2] === 'command' && args[index + 3] === 'install'))));
 }
 
 function installer(pid, repository) {

@@ -1,5 +1,6 @@
 const fs = require('node:fs');
-const {command, digest} = require('../installer/install-extensions.cjs');
+const {digest} = require('../installer/install-extensions.cjs');
+const {command} = require('../cache/source-bottle-cache.cjs');
 const {recipeCurrent} = require('../lib/recipe-inputs.cjs');
 const {sourceRecords} = require('./extension-pack.cjs');
 const acceptedBaselines = require('../../conf/php-cache-baselines.json');
