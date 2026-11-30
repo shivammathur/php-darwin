@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const {brewSource, command: brewCommand} = require('../cache/source-bottle-cache.cjs');
 const { command, digest, key, packs, extensionFormula, inspectTree, packEnvironment, phpApi } = require('../installer/install-extensions.cjs');
 const { execFileSync } = require('node:child_process');
 const { recipeInputs, recipeSyntax } = require('../lib/recipe-inputs.cjs');
@@ -47,17 +48,17 @@ function copyRuntime(keg, output) {
   pruneDocumentation(output);
 }
 function sourceRecords(formulae) {
-  return formulae.map(formula => {
-    const recipe = command('brew', ['formula', formula]);
+  const sources = JSON.parse(brewSource('recipes', formulae));
+  return formulae.map((formula, index) => {
+    const {file: recipe, path: relative} = sources[index];
     const tapName = formula.includes('/') ? formula.split('/').slice(0, 2).join('/') : 'homebrew/core';
-    const tap = command('brew', ['--repository', tapName]);
     // Release/NTS can use an upstream bottle while other variants use source.
     // Preserve usable bottle changes, excluding only unrelated platform tags.
     const mode = 'platforms';
     const repository = tapName === 'homebrew/core' ? 'Homebrew/homebrew-core' : tapName.replace('/', '/homebrew-');
     const bytes = fs.readFileSync(recipe);
     return { formula, repository,
-      path: path.relative(tap, recipe), sha256: digest(bytes), syntax_sha256: recipeSyntax(bytes),
+      path: relative, sha256: digest(bytes), syntax_sha256: recipeSyntax(bytes),
       inputs_schema: 1, inputs_mode: mode, inputs_sha256: recipeInputs(recipe, mode) };
   });
 }
@@ -76,12 +77,12 @@ function packageExtension({ name, php_version, build, thread_safety, architectur
   const references = packs[name].map(module => `${packageConfig.extension_tap}/${extensionFormula(module)}@${php_version}`);
   const runtime = new Set();
   for (const reference of references) {
-    for (const dependency of command('brew', ['deps', '--installed', '--formula', reference]).split('\n').filter(Boolean)) {
+    for (const dependency of brewCommand('brew', ['deps', '--installed', '--formula', reference]).split('\n').filter(Boolean)) {
       if (!references.includes(dependency) && !/^(?:.*\/)?(?:igbinary|msgpack)@/.test(dependency)) runtime.add(dependency);
     }
   }
   if ([...runtime].some(formula => /(?:^|\/)php(?:@|$)/.test(formula))) throw new Error('Extension runtime must not include PHP');
-  const info = runtime.size ? JSON.parse(command('brew', ['info', '--json=v2', '--formula', ...runtime])).formulae : [];
+  const info = runtime.size ? JSON.parse(brewCommand('brew', ['info', '--json=v2', '--formula', ...runtime])).formulae : [];
   const metadata = { schema: 1, name, php_version, build, thread_safety, architecture,
     ...(configuration.partitioned_packs.includes(name) ? {release: `extensions-${php_version}`} : {}),
     php_api: phpApi(path.join(path.dirname(php), 'php-config')),

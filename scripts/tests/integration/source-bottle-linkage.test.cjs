@@ -138,7 +138,7 @@ exit(Homebrew.failed? ? 1 : 0)
     const run = (native, host, arch, names = ['linkage-python', 'linkage-expat']) => spawnSync('brew',
       ['ruby', '--', script, native ? 'native' : 'wrapped', host, arch, '--test', '--strict', ...names],
       {encoding: 'utf8', env: {...process.env, HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_ANALYTICS: '1',
-        HOMEBREW_NO_INSTALL_FROM_API: '1', HOMEBREW_CACHE: path.join(root, 'cache'), HOMEBREW_LOGS: path.join(root, 'logs')}});
+        HOMEBREW_NO_INSTALL_FROM_API: '', HOMEBREW_CACHE: path.join(root, 'cache'), HOMEBREW_LOGS: path.join(root, 'logs')}});
     function fixtures(builtOn, arch, extra = [], missing = false) {
       fs.rmSync(path.join(root, 'cache'), {recursive: true, force: true});
       for (const name of Object.keys(declarations)) {

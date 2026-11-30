@@ -50,11 +50,13 @@ test('approved tool roots are planned together without forcing source builds or 
     url: `https://ghcr.io/v2/homebrew/core/tool/blobs/sha256:${'a'.repeat(64)}`,
   }}]));
   const approvedDependencies = new ApprovedDependencies({platforms: {arm64: {...platform, macos: 14, packages}}});
+  process.env.HOMEBREW_NO_INSTALL_FROM_API = '1';
   const versions = Object.fromEntries(formulae.map(formula => [formula, '1.0']));
   for (const roots of [formulae.slice(0, 2), formulae]) {
     const result = await install({formula: 'jq', dependencyRoots: roots, approvedDependencies,
       buildEnvironment: () => platform, log() {},
       query(mode, requested, force, approved) {
+        assert.equal(process.env.HOMEBREW_NO_INSTALL_FROM_API, undefined);
         assert.equal(mode, 'seed');
         assert.deepEqual(requested, roots);
         assert.equal(force, roots.some(name => name.includes('/')));

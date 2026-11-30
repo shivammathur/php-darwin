@@ -229,9 +229,6 @@ jobs:
           compression-level: 0
           retention-days: 7
           overwrite: true
-      - name: Restore the runner's original core tap
-        if: always()
-        run: bash scripts/tests/helpers/core-tap-layout.sh restore
 
   test:
     name: Test PHP ${{ inputs.php-version }} packages on ${{ matrix.runner }}

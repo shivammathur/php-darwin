@@ -98,7 +98,7 @@ end
       assert.equal(packed.status, 0, packed.stderr);
       const result = spawnSync('brew', ['php-darwin-source', 'tool-dependencies', bottle, 'zstd', '1.5.7_1'], {
         encoding: 'utf8', env: {...process.env, HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_ANALYTICS: '1',
-          HOMEBREW_NO_INSTALL_FROM_API: '1', HOMEBREW_DEVELOPER: '1',
+          HOMEBREW_NO_INSTALL_FROM_API: '', HOMEBREW_DEVELOPER: '1',
           PATH: `${path.resolve('scripts/cache')}${path.delimiter}${process.env.PATH}`},
       });
       assert.equal(result.status, 0, result.stderr);

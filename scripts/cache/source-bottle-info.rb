@@ -105,6 +105,9 @@ records = resolved.map do |formula|
     bottled: installer.pour_bottle?,
     post_install: formula.post_install_defined? || formula.post_install_steps_defined?,
   }
+  if %w[graph inputs].include?(mode) && formula.loaded_from_api?
+    record[:recipe] = Utils::Output.redirect_stdout($stderr) { Homebrew::API::Formula.source_download(formula).symlink_location }.to_s
+  end
   record[:openssl_major] = openssl.name.split("@").last if openssl
   if record[:installed]
     identity = formula.latest_installed_prefix/".php-darwin-source-sha256"

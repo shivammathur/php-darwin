@@ -31,9 +31,6 @@ inputs:
   release-receipt-sha256:
     default: ''
     description: SHA256 of the staged release receipt
-  without-core:
-    default: 'false'
-    description: Verify installation without homebrew/core and restore its original layout
 runs:
   using: composite
   steps:
@@ -87,22 +84,6 @@ runs:
     - name: Check the cleaned Homebrew environment
       shell: bash
       run: bash scripts/build/check-homebrew.sh
-    - name: Select the Homebrew core layout for archive validation
-      id: core-layout
-      shell: bash
-      env:
-        WITHOUT_CORE: ${{ inputs.without-core }}
-      run: |
-        if [[ "$WITHOUT_CORE" == true ]]; then
-          bash scripts/tests/helpers/core-tap-layout.sh prepare
-        elif [[ -d "$(brew --repository)/Library/Taps/homebrew/homebrew-core" ]]; then
-          echo 'use-pinned-core=true' >> "$GITHUB_OUTPUT"
-        fi
-    - name: Use the approved recipes for Homebrew linkage checks
-      if: steps.core-layout.outputs.use-pinned-core == 'true'
-      uses: ./.github/actions/core-recipes
-      with:
-        update-homebrew: 'false'
     - name: Download only the variants selected for installation
       if: inputs.release-receipt == ''
       uses: ./.github/actions/download-artifacts
@@ -285,11 +266,6 @@ runs:
         TS: zts
       shell: bash
       run: bash scripts/tests/native/install.test.sh reset
-
-    - name: Verify and restore the original core layout
-      if: ${{ always() && steps.core-layout.outcome != 'skipped' && steps.core-layout.outcome != '' }}
-      shell: bash
-      run: bash scripts/tests/helpers/core-tap-layout.sh restore
 
     - name: Preserve installation rollback diagnostics
       if: ${{ failure() }}

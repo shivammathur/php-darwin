@@ -84,9 +84,10 @@ function resolvePlan(graph, previous, explicit=[], {freshCore = false} = {}) {
   return {updates:[...updates].filter(name=>byName.has(name)).sort(),workers};
 }
 const recipeHashes = new Map();
-function graph(requested, approved={}, bottleBaseline) {
+function graph(requested, approved={}, bottleBaseline, workspace) {
   return JSON.parse(brewSource('info',['graph',JSON.stringify(requested),String(requested.some(name=>name.includes('/'))),JSON.stringify(approved),
-    ...(bottleBaseline ? [JSON.stringify(bottleBaseline)] : [])]))
+    ...(bottleBaseline ? [JSON.stringify(bottleBaseline)] : [])],
+    {env: workspace ? {HOMEBREW_PHP_DARWIN_RECIPES: workspace} : {}}))
     .map(item => {
       const content = fs.readFileSync(item.recipe, 'utf8');
       if (recipeHashes.get(item.recipe)?.content !== content) recipeHashes.set(item.recipe, {content, hash: recipeHash(item.recipe)});
@@ -124,16 +125,7 @@ if(require.main===module) {
       native();const platform=environment();
       const versions=Object.fromEntries(Object.entries(lock.platforms[platform.arch].packages).map(([name,value])=>[name,value.version]));
       const before=graph(Object.keys(versions),bottleVersions(lock.platforms[platform.arch].packages,true));
-      const repository=command('brew',['--repository','homebrew/core']).trim();
-      command('git',['-C',repository,'fetch','--depth=1','--no-tags','origin',process.env.UPSTREAM_CORE_COMMIT]);
-      let after;
-      try {
-        command('git',['-C',repository,'reset','--hard',process.env.UPSTREAM_CORE_COMMIT]);
-        after=graph(roots(),{},versions);
-      } finally {
-        command('git',['-C',repository,'reset','--hard',process.env.HOMEBREW_CORE_COMMIT]);
-        recipes.apply(repository, process.env.HOMEBREW_CORE_COMMIT, recipes.configured(process.env.HOMEBREW_CORE_COMMIT));
-      }
+      const after=graph(roots(),{},versions,process.env.UPSTREAM_RECIPES);
       fs.writeFileSync(`dependency-discovery-${platform.arch}.json`,JSON.stringify({before,after},null,2)+'\n');
     } else if(mode==='select') {
       const inputs=JSON.parse(fs.readFileSync('dependency-inputs.json'));

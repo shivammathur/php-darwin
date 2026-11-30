@@ -100,6 +100,3 @@ jobs:
             ${{ runner.temp }}/SOURCE_BOTTLE_MISSES.jsonl
           if-no-files-found: error
           retention-days: 30
-      - name: Restore the runner's original core tap
-        if: always()
-        run: bash scripts/tests/helpers/core-tap-layout.sh restore

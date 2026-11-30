@@ -399,7 +399,7 @@ validate_homebrew() {
       php_darwin_die "could not verify trust for $tap/$tap_formula"
     done < "$tap_formulae_file"
   fi
-  brew formula "$tap/$requested_formula" >/dev/null || \
+  PATH="$php_darwin_root/scripts/cache:$PATH" brew php-darwin-source recipes "$tap/$requested_formula" | jq -er '.[0].file' >/dev/null || \
     php_darwin_die "Homebrew cannot resolve $tap/$requested_formula from the cached tap"
 
   brew list --versions "$formula" || php_darwin_die 'Homebrew does not list the cached PHP formula'

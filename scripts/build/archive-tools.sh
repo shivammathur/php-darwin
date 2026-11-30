@@ -13,12 +13,6 @@ for tool in jq zstd; do
   if ! command -v "$tool" >/dev/null 2>&1; then missing+=("$tool"); fi
 done
 if [ "${#missing[@]}" -eq 0 ]; then exit 0; fi
-# Build/test jobs may disable API installs before a fresh runner has core.
-# Only this tool-bootstrap subprocess needs the API; keep pinned recipes when
-# a core checkout exists, and leave the caller's environment unchanged.
-repository=$(brew --repository)
-if [ ! -d "$repository/Library/Taps/homebrew/homebrew-core" ]; then
-  unset HOMEBREW_NO_INSTALL_FROM_API
-fi
+unset HOMEBREW_NO_INSTALL_FROM_API
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 "${PHP_DARWIN_NODE:-node}" "$script_dir/archive-tools.cjs" "${missing[@]}"

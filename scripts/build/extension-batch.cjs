@@ -18,8 +18,6 @@ function batch(entries, mode, { run = execute, output = 'builds/extensions', ind
     }
   }
   const failures = [], index = [];
-  let corePinned = process.env.PHP_DARWIN_CORE_PREPARED === process.env.HOMEBREW_CORE_COMMIT &&
-    /^[a-f0-9]{40}$/.test(process.env.HOMEBREW_CORE_COMMIT || '');
   for (const variant of variants(entries)) {
     const env = { ...process.env, PHP_VERSION: variant.php_version, ARCH: variant.architecture,
       BUILD: variant.build, TS: variant.thread_safety,
@@ -35,10 +33,6 @@ function batch(entries, mode, { run = execute, output = 'builds/extensions', ind
       for (const line of fs.readFileSync(env.GITHUB_ENV, 'utf8').split('\n')) {
         const match = /^(PHP_DARWIN_PHP_SRC_COMMIT)=([a-f0-9]{40})$/.exec(line);
         if (match) env[match[1]] = match[2];
-      }
-      if (mode === 'build' && !corePinned) {
-        run('bash', ['scripts/build/pin-core.sh'], env);
-        corePinned = true;
       }
     } catch (error) {
       failures.push(...variant.entries.map(entry => key(entry)));
