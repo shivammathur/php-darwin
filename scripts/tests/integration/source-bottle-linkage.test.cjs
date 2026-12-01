@@ -186,3 +186,99 @@ exit(Homebrew.failed? ? 1 : 0)
       assert.match(missing.stdout, /Broken dependencies/);
     }
   });
+
+test('linkage uses the pinned workspace recipe instead of conflicting native declarations',
+  {skip: process.platform !== 'darwin'}, t => {
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'workspace-linkage-')));
+    t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+    const cellar = path.join(root, 'Cellar'), recipes = path.join(root, 'recipes');
+    // Model FreeTDS's OpenSSL transition: the stale recipe reaches the new major
+    // only transitively, while the pinned recipe declares its direct linkage.
+    const names = ['linkage-freetds', 'linkage-old', 'linkage-new', 'linkage-bridge', 'linkage-undeclared'];
+    const keg = name => path.join(cellar, name, '1.0');
+    const library = name => path.join(root, 'opt', name, 'lib/libfixture.dylib');
+    const originals = new Map();
+    fs.mkdirSync(path.join(root, 'opt'));
+    fs.mkdirSync(path.join(recipes, 'Formula/l'), {recursive: true});
+    for (const name of names) {
+      fs.mkdirSync(path.join(keg(name), '.brew'), {recursive: true});
+      fs.mkdirSync(path.join(keg(name), 'lib'));
+      fs.symlinkSync(keg(name), path.join(root, 'opt', name));
+      const className = name.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('');
+      for (const workspace of [false, true]) {
+        const file = workspace ? path.join(recipes, 'Formula/l', `${name}.rb`) : path.join(keg(name), '.brew', `${name}.rb`);
+        const contents = `class ${className} < Formula
+  url "https://example.com/${name}-1.0.tar.gz"
+  sha256 "${'a'.repeat(64)}"
+  ${name === 'linkage-freetds' ? `depends_on "linkage-${workspace ? 'new' : 'old'}"\n  depends_on "linkage-bridge"` : name === 'linkage-bridge' ? 'depends_on "linkage-new"' : ''}
+end
+`;
+        fs.writeFileSync(file, contents);
+        originals.set(file, contents);
+      }
+      const receipt = path.join(keg(name), 'INSTALL_RECEIPT.json');
+      const contents = JSON.stringify({built_on: {os: 'Macintosh', os_version: 'macOS 15.0'},
+        used_options: [], unused_options: [], runtime_dependencies: [],
+        source: {spec: 'stable', versions: {stable: '1.0', version_scheme: 0}}});
+      fs.writeFileSync(receipt, contents);
+      originals.set(receipt, contents);
+    }
+    const script = path.join(root, 'check.rb');
+    fs.writeFileSync(script, `require "formulary"
+require "formula_installer"
+require "dev-cmd/linkage"
+{HOMEBREW_PREFIX: ${JSON.stringify(root)}, HOMEBREW_CELLAR: ${JSON.stringify(cellar)},
+ HOMEBREW_LINKED_KEGS: ${JSON.stringify(path.join(root, 'var/homebrew/linked'))}}.each do |name, value|
+  Object.send(:remove_const, name)
+  Object.const_set(name, Pathname.new(value))
+end
+# Model the native/API recipe without consulting or modifying the real core tap.
+Formulary.singleton_class.prepend(Module.new do
+  def loader_for(ref, *args, **options)
+    file = HOMEBREW_CELLAR/ref/"1.0/.brew/#{ref}.rb"
+    file.file? ? Formulary::FromPathLoader.new(file) : super
+  end
+end)
+native = ARGV.shift == "native"
+Homebrew::SimulateSystem.with(os: :sequoia, arch: ARGV.shift.to_sym) do
+  if native
+    command = Homebrew::DevCmd::Linkage.new(ARGV)
+    Context.current = command.args.context
+    command.run
+  else
+    ARGV.unshift("linkage")
+    load ${JSON.stringify(path.resolve('scripts/cache/brew-php-darwin-source.rb'))}
+  end
+end
+exit(Homebrew.failed? ? 1 : 0)
+`);
+    const run = (native, arch, strict = false) => spawnSync('brew', ['ruby', '--', script, native ? 'native' : 'wrapped', arch,
+      '--test', ...(strict ? ['--strict'] : []), 'linkage-freetds'], {encoding: 'utf8', env: {...process.env,
+      HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_ANALYTICS: '1', HOMEBREW_NO_INSTALL_FROM_API: '1',
+      HOMEBREW_PHP_DARWIN_RECIPES: recipes, HOMEBREW_CACHE: path.join(root, 'cache'), HOMEBREW_LOGS: path.join(root, 'logs')}});
+    function fixtures(arch, extra = [], missing = false) {
+      fs.rmSync(path.join(root, 'cache'), {recursive: true, force: true});
+      for (const name of names) {
+        dylib(path.join(keg(name), 'lib/libfixture.dylib'), name === 'linkage-freetds' ?
+          ['linkage-new', ...extra].map(library) : [], arch === 'arm');
+      }
+      if (missing) fs.unlinkSync(path.join(keg('linkage-new'), 'lib/libfixture.dylib'));
+    }
+    for (const arch of ['arm', 'intel']) {
+      fixtures(arch);
+      const native = run(true, arch);
+      assert.notEqual(native.status, 0, native.stdout + native.stderr);
+      assert.match(native.stdout, /Indirect dependencies with linkage:\n  linkage-new/);
+      const wrapped = run(false, arch);
+      assert.equal(wrapped.status, 0, wrapped.stdout + wrapped.stderr);
+      fixtures(arch, ['linkage-undeclared']);
+      const undeclared = run(false, arch, true);
+      assert.notEqual(undeclared.status, 0, undeclared.stdout + undeclared.stderr);
+      assert.match(undeclared.stdout, /Undeclared dependencies with linkage:\n  linkage-undeclared/);
+      fixtures(arch, [], true);
+      const missing = run(false, arch);
+      assert.notEqual(missing.status, 0, missing.stdout + missing.stderr);
+      assert.match(missing.stdout, /Broken dependencies/);
+    }
+    for (const [file, contents] of originals) assert.equal(fs.readFileSync(file, 'utf8'), contents);
+  });
