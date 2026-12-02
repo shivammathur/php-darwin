@@ -337,13 +337,13 @@
           }
         },
         "freetds": {
-          "version": "1.5.22",
+          "version": "1.6",
           "bottle": {
             "formula": "freetds",
-            "version": "1.5.22",
+            "version": "1.6",
             "tag": "arm64_sequoia",
-            "sha256": "5ea438e7b8c0a51165e5bd16f32213af09af2dab5ae8a1f3050a3a990dfae05a",
-            "url": "https://ghcr.io/v2/homebrew/core/freetds/blobs/sha256:5ea438e7b8c0a51165e5bd16f32213af09af2dab5ae8a1f3050a3a990dfae05a"
+            "sha256": "39f3be4da1fd4a2fae6c5d767067bc0b951f5540cf87c79022eef218518992e8",
+            "url": "https://ghcr.io/v2/homebrew/core/freetds/blobs/sha256:39f3be4da1fd4a2fae6c5d767067bc0b951f5540cf87c79022eef218518992e8"
           }
         },
         "libpng": {
@@ -2962,9 +2962,9 @@
           }
         },
         "freetds": {
-          "version": "1.5.22",
+          "version": "1.6",
           "source": {
-            "key": "php-darwin-source-v1-8aefb862fde858684a8baf314df7ba18d0ffd65983883620a74859c6654d942a",
+            "key": "php-darwin-source-v1-9b60fb656fa7f58cac7afb44004d99f99dff747f27713ee0e0002a6227b12fc0",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -2988,8 +2988,8 @@
                 }
               },
               "formula": "freetds",
-              "version": "1.5.22",
-              "recipe": "7589f1179ed14f2f334f4efcf43ea2ca584a9293fa32cf0a6be6451d7471e7c1",
+              "version": "1.6",
+              "recipe": "86ca1bd1c9395bda987eab2dbbab20a4275459411ac4d4eb36738a5010816b67",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
@@ -3082,7 +3082,7 @@
                 }
               ]
             },
-            "sha256": "e97080ff57b9170225e0293ca8d04e293fd4631cd0e333e469b1381ba93ffb23"
+            "sha256": "7819d9caed3262ce6c7cbe73eec6dfe3c6db0792db3d03519361dc5eca69a3db"
           }
         },
         "libpng": {
@@ -7719,7 +7719,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "73bd5d5e55aa0a89799c9e0fe2a3a92b43895012a1f09d02bb79ff6d4c4ce5a8",
+    "sha256": "34d82622bc08f1cec84eef2964f720dee7c1d206c4b999b5ab435c1571cadf4b",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13199,10 +13199,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "17225e75d182db52b9c58ce4d7935913e4404a92171c2385e7dffc44270d3132",
       "homebrew-php/Formula/php@8.5-zts.rb": "7b88825c71e86021bdbd2b64f3a9f6d6be374d12e5740f60a741a190f4fd758e",
       "homebrew-php/Formula/php@8.5.rb": "50cd23bc01b6dd5b1a58d35fcb684054dcc1be9a29426aed7684516d1210a299",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "f56cac8dc02e84b004b4f26b66a7c8ed7d982aa44884e93195950e4bc73cbcff",
-      "homebrew-php/Formula/php@8.7-debug.rb": "3738c44e9c2b541650eac59baf702c184f4c98de5230a5be19171fe164cfcffe",
-      "homebrew-php/Formula/php@8.7-zts.rb": "743a792d6bad3918374a43af60c861743d582979dda34f493c83dbc2a514ea9f",
-      "homebrew-php/Formula/php@8.7.rb": "6c5c72cb3a24abcca687286b1c9bd3a72ca2fe4c59403df8a5e6ec6978bd588c",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "4239532950a8aadb96ff260fd308a7a2dedefce0c7070f33a5c51e3d5dd31496",
+      "homebrew-php/Formula/php@8.7-debug.rb": "c3eb8870db6c777f551d477484378879f7a51cf80c8d5ce0dfc2cf59c331955a",
+      "homebrew-php/Formula/php@8.7-zts.rb": "d4f2b52099d7877480a26bae5e4c3cee032f7baafad8e39d62ba7678fe40d4bc",
+      "homebrew-php/Formula/php@8.7.rb": "c949d0441aed73eeef56e8bdc1c4063d6052164ed0be95d18d45c24af34561b0",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -13305,13 +13305,13 @@
       "homebrew-extensions/Formula/event@7.3.rb": "ab38f2705a0acb415ba2b248df6ffabe4299b1e6f0cc830cb65ea9a4e0ac8219",
       "homebrew-extensions/Formula/event@7.4.rb": "a1e2c4ba7960086a0aa71569476db6aacdef0607d61aed95ce52c845f7a2bdcd",
       "homebrew-extensions/Formula/event@8.0.rb": "e60284bf7c00c852bc28ac9e4ef133e74fa67f4b70b03fd21750cc33311e9cd3",
-      "homebrew-extensions/Formula/event@8.1.rb": "96717e0f4afdb3d1a824c8223668215bc87a1e9ae8fd8731f123f4dec91c7e7b",
-      "homebrew-extensions/Formula/event@8.2.rb": "c9337cffa6ae6ff0f0da635631b88ecee4ceeb45b3a11a029433876f79f24d62",
-      "homebrew-extensions/Formula/event@8.3.rb": "d9f7cd5a86ee3e3e5ad4f3381f1cca9967806b8d147ad7548be385a5edde41ca",
-      "homebrew-extensions/Formula/event@8.4.rb": "7fdd24863e5f3285940bdbcb71225d203b17272ff919202766f064532c794fed",
-      "homebrew-extensions/Formula/event@8.5.rb": "acbfa5689f5ac62fcd90e24ee3429a200999bf5840f1a7e9b58159ca7f08e67d",
-      "homebrew-extensions/Formula/event@8.6.rb": "1840b04a6ac70b3b9eaae15ed00865ed37f3e8ea200db75558e8ada657428b90",
-      "homebrew-extensions/Formula/event@8.7.rb": "469d4d0c3c45d0a409a178955ae933101a385b0e7d6c19b3358f367fddd326b0",
+      "homebrew-extensions/Formula/event@8.1.rb": "156475b27d1f9bf0a34cea812807d5da695b7fa9c08190baa39bc461308c76dc",
+      "homebrew-extensions/Formula/event@8.2.rb": "6368667a2f1ab5947cf291e405681002d79150af740f3f19e28a2b7a9dfd319e",
+      "homebrew-extensions/Formula/event@8.3.rb": "c4a2277c398fe9614747acacc14851b0ee34847c107413ac4a7d0b8fad7bb38d",
+      "homebrew-extensions/Formula/event@8.4.rb": "cd03e0430db800c5bcf4ed8006ea82114d771f31ee346c4ff3735bfd4713b383",
+      "homebrew-extensions/Formula/event@8.5.rb": "67025d8e449dd82e66b3f09f665c9ad5b247a52095d40bc0d7d8d0e81d808a85",
+      "homebrew-extensions/Formula/event@8.6.rb": "e2ea79ee1220f3e6e4bd6f4bdff326dc998a62acd9ae268258cbbde3ca77676f",
+      "homebrew-extensions/Formula/event@8.7.rb": "a15992f51a2f80adebd6fee685363b67de1f61d2928d4ac162000b1555fa53ed",
       "homebrew-extensions/Formula/excimer@7.1.rb": "025de1804a367bdd6362366493806872396961491248eef9bda39c5f743c7b43",
       "homebrew-extensions/Formula/excimer@7.2.rb": "4290337bc89dbd3126edd475cde72d5c6a7b1955b085fab6da36236b20568d70",
       "homebrew-extensions/Formula/excimer@7.3.rb": "4c382fa42ac54ad99a2735883f9900d308bddf9d4e29fb0a5aefcc02379a746e",
@@ -13463,10 +13463,10 @@
       "homebrew-extensions/Formula/interbase@8.1.rb": "843fc6b66f238ebcee4edf06bbf4db4042ec91008d8a8c5d979faf1f620159ef",
       "homebrew-extensions/Formula/interbase@8.2.rb": "b2b35b56a813ddb2ae319c5b4fc9043fb8110ea9236570e38b9be8e58262ffd5",
       "homebrew-extensions/Formula/interbase@8.3.rb": "af6c3be31bf52455d162067d3f4c10ef2e0b057229793e8f6d14e0a3b0076b0c",
-      "homebrew-extensions/Formula/interbase@8.4.rb": "f5e89ac8cad573664a67f548a935b9794bb071921727180b3cf4136c5d34f7bf",
-      "homebrew-extensions/Formula/interbase@8.5.rb": "d338fc8054329e98efc46b774600599c2f0b7939ee277eb3d31c3513eeb5c5a1",
-      "homebrew-extensions/Formula/interbase@8.6.rb": "bfc9c617b72746da5849ad4e58739ce9c44404cee6ed320ba3ed1acd5542eb05",
-      "homebrew-extensions/Formula/interbase@8.7.rb": "05bc19716926640039d6dfe3c812838145fd59ae5ac263117105d10b02e68262",
+      "homebrew-extensions/Formula/interbase@8.4.rb": "49a417f18626bf61974de307db911a17cc05ef9d290f596034d28e935b2d67aa",
+      "homebrew-extensions/Formula/interbase@8.5.rb": "e3c164f2e9bd28f28da4ca768699a1a6f7ba428c1fd74e121261b05a2110da69",
+      "homebrew-extensions/Formula/interbase@8.6.rb": "a7a226fb6e942b138010fd67bc157b99e739c178ea748c5d06b5a1c102c9a73c",
+      "homebrew-extensions/Formula/interbase@8.7.rb": "2175c440b63c44ea2e3848116d2e78367af83819adcdc94130fa44f65c226ef7",
       "homebrew-extensions/Formula/libcouchbase@2.rb": "6ae551d808b13b5c3dc96a0bf55e2bba9f46b756fc4b91e57fcdb9c05b016f3d",
       "homebrew-extensions/Formula/lua@5.6.rb": "783facbfeb6a4f820d53bcf493bc26db8038c8133bb9fbaa8e6360193556b228",
       "homebrew-extensions/Formula/lua@7.0.rb": "07c1bfd46c12d8e929b47af375b1dcc1a525f2ce2185ee9091816c66d9b71815",
@@ -14042,7 +14042,7 @@
     "cyrus-sasl": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "dav1d": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "fontconfig": "9223d9ce00fb27d1f1d11f6ca06269f8fcb6cbb7",
-    "freetds": "5549d9b64f02e013012060e48ee365f87a08254b",
+    "freetds": "df59b22f923fbba0f858dbfb9b72dba1854bafa9",
     "freetype": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "httpd": "5549d9b64f02e013012060e48ee365f87a08254b",
     "icu4c@78": "3967e17e863691884f182ccd356d55da9eb1acc6",
