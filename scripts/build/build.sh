@@ -74,15 +74,13 @@ recipe_brew() {
 prepare_homebrew() {
   local formula_file
   local tap_path
+  local tap_repository
 
   php_darwin_retry brew tap "$tap" || php_darwin_die "could not tap $tap"
   brew trust "$tap" || php_darwin_die "could not trust $tap"
   tap_path=$(brew --repository "$tap") || php_darwin_die "could not resolve the $tap repository"
-  if ! git -C "$tap_path" cat-file -e "$source_commit^{commit}" 2>/dev/null; then
-    php_darwin_retry git -C "$tap_path" fetch --depth=1 origin "$source_commit" || \
-      php_darwin_die "could not fetch homebrew-php commit $source_commit"
-  fi
-  git -C "$tap_path" checkout --detach "$source_commit" || \
+  tap_repository=$(php_darwin_package_config tap_repository) || exit 1
+  bash "$script_dir/pin-tap.sh" "$tap_path" "$tap_repository" "$source_commit" || \
     php_darwin_die "could not pin homebrew-php at $source_commit"
   formula_file=$(PATH="$php_darwin_root/scripts/cache:$PATH" brew php-darwin-source recipes "$tap/$requested_formula" | jq -er '.[0].file') || \
     php_darwin_die "could not resolve $tap/$requested_formula"

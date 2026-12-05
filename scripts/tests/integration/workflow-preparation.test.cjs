@@ -25,6 +25,54 @@ exit "$DOCTOR_STATUS"
     assert.ok(result.stdout.includes(output));
   }
 });
+test('PHP build preparation restores tracked recipes when advancing or reusing the tap pin', t => {
+  const f = fixture(t);
+  const tap = path.join(f.root, 'homebrew-php');
+  const formula = path.join(tap, 'Formula/php@8.7-zts.rb');
+  fs.mkdirSync(path.dirname(formula), {recursive: true});
+  fs.writeFileSync(path.join(tap, 'Formula/php@8.7-debug-zts.rb'), 'debug recipe');
+  const git = (...args) => execFileSync('git', ['-C', tap, ...args], {encoding: 'utf8', stdio: 'pipe'}).trim();
+  git('init', '-q');
+  git('remote', 'add', 'origin', require('../../../conf/package.json').tap_repository);
+  const commits = ['previous', 'pinned'].map(version => {
+    fs.writeFileSync(formula, version);
+    git('add', 'Formula');
+    git('-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', version);
+    return git('rev-parse', 'HEAD');
+  });
+  git('checkout', '--detach', commits[0]);
+  fs.writeFileSync(path.join(f.bin, 'uname'), '#!/bin/sh\ncase "$1" in -m) echo arm64;; -s) echo Darwin;; *) exit 1;; esac\n', {mode: 0o755});
+  fs.writeFileSync(path.join(f.bin, 'brew'), `#!/bin/sh
+case "$1" in
+  --prefix) echo /opt/homebrew;;
+  --repository) echo "$FIXTURE_TAP";;
+  tap|trust) exit 0;;
+  php-darwin-source) jq -n --arg file "$FIXTURE_TAP/Formula/\${3##*/}.rb" '[{file:$file}]';;
+  *) exit 93;;
+esac
+`, {mode: 0o755});
+  const env = {...f.env, GITHUB_ACTIONS: 'true', PHP_VERSION: '8.7', BUILD: 'debug', TS: 'zts', ARCH: 'arm64',
+    HOMEBREW_PHP_COMMIT: commits[1], HOMEBREW_EXTENSIONS_COMMIT: 'b'.repeat(40), FIXTURE_TAP: tap};
+  for (const head of commits) {
+    assert.equal(git('rev-parse', 'HEAD'), head);
+    fs.writeFileSync(formula, 'staged runner edit');
+    git('add', 'Formula');
+    fs.writeFileSync(formula, 'unstaged runner edit');
+    const result = spawnSync('bash', ['scripts/build/build.sh', 'prepare'], {env, encoding: 'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(git('rev-parse', 'HEAD'), commits[1]);
+    assert.equal(git('rev-parse', '--abbrev-ref', 'HEAD'), 'HEAD');
+    assert.equal(git('status', '--porcelain'), '');
+    assert.equal(fs.readFileSync(formula, 'utf8'), 'pinned');
+  }
+  fs.writeFileSync(formula, 'local edit');
+  const local = spawnSync('bash', ['scripts/build/build.sh', 'prepare'], {encoding: 'utf8',
+    env: {...env, GITHUB_ACTIONS: 'false', PHP_DARWIN_ALLOW_LOCAL_BUILD: 'true'}});
+  assert.notEqual(local.status, 0);
+  assert.match(local.stderr, /local tap has uncommitted changes/);
+  assert.equal(fs.readFileSync(formula, 'utf8'), 'local edit');
+});
+
 test('extension test preparation never fetches build formulae or requires an extension commit', t => {
   const f = fixture(t), prefix = path.join(f.root, 'prefix'), log = path.join(f.root, 'calls');
   const phpBin = path.join(prefix, 'opt/php@8.4/bin'); fs.mkdirSync(phpBin, {recursive: true});
@@ -71,7 +119,7 @@ case "$1" in
   *) exit 93;;
 esac
 `, {mode: 0o755});
-  fs.writeFileSync(path.join(f.bin, 'bash'), '#!/bin/sh\ncase "$1" in */../install.sh) exit 0;; *) exit 95;; esac\n', {mode: 0o755});
+  fs.writeFileSync(path.join(f.bin, 'bash'), '#!/bin/sh\ncase "$1" in */../install.sh) exit 0;; *) exec /bin/bash "$@";; esac\n', {mode: 0o755});
   const run = commit => spawnSync('/bin/bash', ['scripts/build/prepare-extension-pack.sh', 'build'], {
     encoding: 'utf8', env: {...f.env, PHP_VERSION: '8.4', BUILD: 'release', TS: 'nts', GITHUB_ACTIONS: 'true',
       FIXTURE_PREFIX: prefix, FIXTURE_TAP: tap, HOMEBREW_EXTENSIONS_COMMIT: commit},

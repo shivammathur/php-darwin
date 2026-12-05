@@ -52,7 +52,7 @@ esac
     fs.rmSync(observed, { force: true });
     const result = spawnSync('bash', [path.join(root, 'scripts/build/build-extensions.sh')], {
       encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`,
-        RUNNER_TEMP: directory, PHP_VERSION: version, BUILD: build, TS: ts, EXTENSION_PACK: 'apcu',
+        GITHUB_ACTIONS: 'true', RUNNER_TEMP: directory, PHP_VERSION: version, BUILD: build, TS: ts, EXTENSION_PACK: 'apcu',
         HOMEBREW_EXTENSIONS_COMMIT: commit, PHP_DARWIN_SOURCE_CACHE_NODE: process.execPath,
         PHP_DARWIN_SOURCE_CACHE_ACTION: cacheAction,
         FIXTURE_ARCH: arch, FIXTURE_PREFIX: directory, FIXTURE_TAP: tap, FIXTURE_OBSERVED: observed },

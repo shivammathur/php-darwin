@@ -119,23 +119,13 @@ php_darwin_retry brew tap "$extension_tap" || php_darwin_die "could not tap $ext
 brew trust "$extension_tap" || php_darwin_die "could not trust $extension_tap"
 extension_tap_path=$(brew --repository "$extension_tap") || \
   php_darwin_die "could not resolve the $extension_tap repository"
-[ "$(git -C "$extension_tap_path" remote get-url origin)" = "$extension_repository" ] || \
-  php_darwin_die 'homebrew-extensions has an unexpected origin'
-if ! git -C "$extension_tap_path" cat-file -e "$source_commit^{commit}" 2>/dev/null; then
-  php_darwin_retry git -C "$extension_tap_path" fetch --depth=1 origin "$source_commit" || \
-    php_darwin_die "could not fetch homebrew-extensions commit $source_commit"
-fi
-git -C "$extension_tap_path" checkout --detach "$source_commit" || \
+bash "$script_dir/pin-tap.sh" "$extension_tap_path" "$extension_repository" "$source_commit" || \
   php_darwin_die "could not pin homebrew-extensions at $source_commit"
 
 # PHP 8.5 is named php, not php@8.5; resolving the dependency alias is not
 # enough because Homebrew's formula_opt_bin uses the requested name literally.
 abstract_file="$extension_tap_path/Abstract/abstract-php-extension.rb"
 [ -f "$abstract_file" ] || php_darwin_die 'homebrew-extensions abstract formula is missing'
-# An interrupted producer can leave its variant patch in a persistent tap.
-# Checking out the same commit preserves that edit, so restore the pinned base.
-git -C "$extension_tap_path" restore --source="$source_commit" --worktree -- Abstract/abstract-php-extension.rb || \
-  php_darwin_die 'could not restore the pinned extension formula base'
 cp "$abstract_file" "$abstract_backup" || php_darwin_die 'could not back up the extension formula base'
 php_darwin_select_ruby
 "$PHP_DARWIN_RUBY" "$script_dir/extension-formula.rb" "$abstract_file" "$formula" "$config_id" "$version" || \
