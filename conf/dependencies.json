@@ -67,13 +67,13 @@
           }
         },
         "ca-certificates": {
-          "version": "2026-11-05",
+          "version": "2026-12-03",
           "bottle": {
             "formula": "ca-certificates",
-            "version": "2026-11-05",
+            "version": "2026-12-03",
             "tag": "all",
-            "sha256": "8a5a35e1a3223e6bc6ca7c853e0ac3d2568de2cc329b61688682bdf57165dab9",
-            "url": "https://ghcr.io/v2/homebrew/core/ca-certificates/blobs/sha256:8a5a35e1a3223e6bc6ca7c853e0ac3d2568de2cc329b61688682bdf57165dab9"
+            "sha256": "e1aab6afe1de59785c1f8ae904b26146abab439ff21954bc3bca35002c5b2eac",
+            "url": "https://ghcr.io/v2/homebrew/core/ca-certificates/blobs/sha256:e1aab6afe1de59785c1f8ae904b26146abab439ff21954bc3bca35002c5b2eac"
           }
         },
         "apr-util": {
@@ -263,37 +263,13 @@
           }
         },
         "xz": {
-          "version": "5.8.4",
-          "source": {
-            "key": "php-darwin-source-v1-2d3443aa8a7ecf3e979170418ca7eba8a08afb2912b5b71dfb459c020078be81",
-            "inputs": {
-              "environment": {
-                "arch": "arm64",
-                "macos": "14",
-                "prefix": "/opt/homebrew",
-                "homebrew": "Homebrew 6",
-                "compiler": "Apple clang version 15.0.0 (clang-1500.3.9.4)\nTarget: arm64-apple-darwin23.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_15.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "14.5",
-                "buildEnv": {
-                  "CC": "",
-                  "CXX": "",
-                  "CFLAGS": "",
-                  "CXXFLAGS": "",
-                  "CPPFLAGS": "",
-                  "LDFLAGS": "",
-                  "MACOSX_DEPLOYMENT_TARGET": "",
-                  "SDKROOT": "",
-                  "HOMEBREW_CC": "",
-                  "HOMEBREW_CXX": "",
-                  "HOMEBREW_ARCH": ""
-                }
-              },
-              "formula": "xz",
-              "version": "5.8.4",
-              "recipe": "cc0165e044078df523518fdfe9c0a630e8f4f4a32d5198e80cf1ec25b86f4950",
-              "dependencies": []
-            },
-            "sha256": "311516016866d06142d13423f39365c5c45ad0bb8018e529e07a1047221ca3f2"
+          "version": "5.8.5",
+          "bottle": {
+            "formula": "xz",
+            "version": "5.8.5",
+            "tag": "arm64_sequoia",
+            "sha256": "b0519a63e2489668884ccf7260a35a8357f65c72b44659ef993f424bcdd428bd",
+            "url": "https://ghcr.io/v2/homebrew/core/xz/blobs/sha256:b0519a63e2489668884ccf7260a35a8357f65c72b44659ef993f424bcdd428bd"
           }
         },
         "zstd": {
@@ -2014,13 +1990,13 @@
           }
         },
         "ca-certificates": {
-          "version": "2026-11-05",
+          "version": "2026-12-03",
           "bottle": {
             "formula": "ca-certificates",
-            "version": "2026-11-05",
+            "version": "2026-12-03",
             "tag": "all",
-            "sha256": "8a5a35e1a3223e6bc6ca7c853e0ac3d2568de2cc329b61688682bdf57165dab9",
-            "url": "https://ghcr.io/v2/homebrew/core/ca-certificates/blobs/sha256:8a5a35e1a3223e6bc6ca7c853e0ac3d2568de2cc329b61688682bdf57165dab9"
+            "sha256": "e1aab6afe1de59785c1f8ae904b26146abab439ff21954bc3bca35002c5b2eac",
+            "url": "https://ghcr.io/v2/homebrew/core/ca-certificates/blobs/sha256:e1aab6afe1de59785c1f8ae904b26146abab439ff21954bc3bca35002c5b2eac"
           }
         },
         "apr-util": {
@@ -2653,17 +2629,17 @@
           }
         },
         "xz": {
-          "version": "5.8.4",
+          "version": "5.8.5",
           "source": {
-            "key": "php-darwin-source-v1-388bced39115eae01492bf127671c93f3d359091f2648421be06dcb9c7db84f3",
+            "key": "php-darwin-source-v1-98d0e957f9561c98511cbf5fa7b657218b2625d13482c6629d841b8a21bc2178",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
                 "homebrew": "Homebrew 7",
-                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "26.2",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "15.5",
                 "buildEnv": {
                   "CC": "",
                   "CXX": "",
@@ -2679,11 +2655,11 @@
                 }
               },
               "formula": "xz",
-              "version": "5.8.4",
-              "recipe": "cc0165e044078df523518fdfe9c0a630e8f4f4a32d5198e80cf1ec25b86f4950",
+              "version": "5.8.5",
+              "recipe": "76ba4537e17a0cbbe1384b9dda877e59c60cbfaf0a50fc1951bccac9097040ae",
               "dependencies": []
             },
-            "sha256": "7f3f08dc68002d1d9b0e8a37e9805fc48fe70ccca9bee42c1b21c38062e516ec"
+            "sha256": "952c870f92b625822960849d49c186ddf5ff0776d9596cb37e5b1071ae8c1634"
           }
         },
         "zstd": {
@@ -7719,7 +7695,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "a9bffb01c21e70f296eb99ff9a60a07a861faf99a29bdec3ce72bce0f9dd4846",
+    "sha256": "16fb46dbe553430d6c58053f13faae807f205a87161176eff645694c0c9ab32b",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13199,10 +13175,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "17225e75d182db52b9c58ce4d7935913e4404a92171c2385e7dffc44270d3132",
       "homebrew-php/Formula/php@8.5-zts.rb": "7b88825c71e86021bdbd2b64f3a9f6d6be374d12e5740f60a741a190f4fd758e",
       "homebrew-php/Formula/php@8.5.rb": "50cd23bc01b6dd5b1a58d35fcb684054dcc1be9a29426aed7684516d1210a299",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "ed24327d1dd1994fce7a2624967c50b1af4d2db59467ed85cb79e2ef3a791b56",
-      "homebrew-php/Formula/php@8.7-debug.rb": "62fb31d61fa6848c703544776b091cd5b9c4e7d56b86ee728c4098e11b784850",
-      "homebrew-php/Formula/php@8.7-zts.rb": "d7ac51d98c7633c07b5cb06fc3af2f8f932d6e2756d3fda54028c86318bd46b5",
-      "homebrew-php/Formula/php@8.7.rb": "304359353dc5905fb92cd87273d336faa006343b670998da13e7ff38914ceb14",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "b61be7b084e82a28900e2e22014f91ae1e3f9ceb97eaf2fb4601cf6bf688ea2d",
+      "homebrew-php/Formula/php@8.7-debug.rb": "2fd64394d02747271d9329f69b0a1c809e87c0e1f266573f5300e183beea2280",
+      "homebrew-php/Formula/php@8.7-zts.rb": "87128e60ae2112d614a0f9310ed4a6c4ee3036b1589eb23f8390c8834af61ae2",
+      "homebrew-php/Formula/php@8.7.rb": "b191a536ff2e079b6f0118d8f7b0564f6fd875fe99a70925b4ab00062074647c",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -14037,7 +14013,7 @@
     "automake": "4b4d37d200c36c4d311ee2c22385a67dd6c13a83",
     "brotli": "62b56d1ba43fd195950eded4820ad56f94f1a515",
     "c-ares": "3967e17e863691884f182ccd356d55da9eb1acc6",
-    "ca-certificates": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "ca-certificates": "a78433e4127b6c565253066b4cc3a07c08af871e",
     "curl": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "cyrus-sasl": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "dav1d": "a7cf3525d7e200e264d58611d597effd11abf0aa",
@@ -14079,6 +14055,7 @@
     "rabbitmq-c": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "sqlite": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "xorgproto": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "xz": "a78433e4127b6c565253066b4cc3a07c08af871e",
     "zlib": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "zstd": "7071086722e3f1158c7b34c1b11dc3a5bdba790c"
   }
