@@ -29,14 +29,5 @@ fi
 php_darwin_retry brew tap shivammathur/extensions
 brew trust shivammathur/extensions
 extension_tap=$(brew --repository shivammathur/extensions)
-[ "$(git -C "$extension_tap" rev-parse --show-toplevel)" -ef "$extension_tap" ] || \
-  php_darwin_die 'homebrew-extensions is not an independent Git checkout'
 extension_repository=$(php_darwin_package_config extension_tap_repository)
-[ "$(git -C "$extension_tap" remote get-url origin)" = "$extension_repository" ] || \
-  php_darwin_die 'homebrew-extensions has an unexpected origin'
-if [ "$(git -C "$extension_tap" rev-parse HEAD)" != "${HOMEBREW_EXTENSIONS_COMMIT:?}" ]; then
-  if ! git -C "$extension_tap" cat-file -e "$HOMEBREW_EXTENSIONS_COMMIT^{commit}" 2>/dev/null; then
-    php_darwin_retry git -C "$extension_tap" fetch --depth=1 origin "$HOMEBREW_EXTENSIONS_COMMIT"
-  fi
-  git -C "$extension_tap" checkout --detach "$HOMEBREW_EXTENSIONS_COMMIT"
-fi
+bash "$script_dir/pin-tap.sh" "$extension_tap" "$extension_repository" "${HOMEBREW_EXTENSIONS_COMMIT:?}"
