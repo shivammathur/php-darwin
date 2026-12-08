@@ -7695,7 +7695,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "1b1ca273f74cf41d98581ee832539378a69bc8ea4351f4fe6091aebb22c7172f",
+    "sha256": "54f8e59835ce28473597551db7723a8767b8a7c7cdf778ee530b785aca277fdb",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13830,10 +13830,10 @@
       "homebrew-extensions/Formula/swoole@7.4.rb": "efbeba1aeef9ad26f85d58e6abd1baa09eda37c737934123393addef4d13a352",
       "homebrew-extensions/Formula/swoole@8.0.rb": "da7ab2acf0f72fb7dd4507fa66a6cb2edf3368c117e80c2a84f3825014b818aa",
       "homebrew-extensions/Formula/swoole@8.1.rb": "e86e491341a4096bc72946b42909a8f78aa470ed208bd7deb62709c6a8986626",
-      "homebrew-extensions/Formula/swoole@8.2.rb": "356025a6caf61f9443a29a92d626b3ea6abc668ccac0a08ea15c5b1cd7f5cb9c",
-      "homebrew-extensions/Formula/swoole@8.3.rb": "30301ef2834f800d2de0483a6dbd4c75daa1c130c8788af2dc4fb5c785f38392",
-      "homebrew-extensions/Formula/swoole@8.4.rb": "6025dc142cc33cf44b25d420e1c683b2e4ff42fb2366654fe70096abae6712e8",
-      "homebrew-extensions/Formula/swoole@8.5.rb": "975346286028873ad39e005e7f85f3936f9a5becea23aef3b9595ec3ae0f3bd4",
+      "homebrew-extensions/Formula/swoole@8.2.rb": "3b7784c8c4498d3df273145116d5b44a870547e768acef51b020e5bb93e2a7c2",
+      "homebrew-extensions/Formula/swoole@8.3.rb": "969692944c92e4cf045b9f3354dcf731b690829e84f1c7e5f04564359bc20283",
+      "homebrew-extensions/Formula/swoole@8.4.rb": "25a9cc1123c2e9420267d3027064012053a61da09a730c3636b4541bda7ff417",
+      "homebrew-extensions/Formula/swoole@8.5.rb": "6745af2241cfd87e4699bc091477556f585cfb760f190dbe81b9de3eea774bc1",
       "homebrew-extensions/Formula/swow@8.0.rb": "b9f9b8c64fc857adc70df0f02e00d55dad4d14bbec0e3f33f4c0ae2f106e7949",
       "homebrew-extensions/Formula/swow@8.1.rb": "0810f353cf1a92fefed3a3854c22f2bfb7d812cd22b6d508574fe139a7ec4ebb",
       "homebrew-extensions/Formula/swow@8.2.rb": "1cef7cadb71f404244436138e3d2e7227cd40ad7738d26525586b0062d380b1d",
