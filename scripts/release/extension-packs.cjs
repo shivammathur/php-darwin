@@ -330,7 +330,8 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
         publishedVersions.push(version);
         for (const release of new Set(['extensions', ...selected.map(({entry}) => entry.release || 'extensions')])) {
           const cleanup = cleanups.get(release);
-          try { await cleanup.prune(incoming, version); }
+          const retired = previous.assets.filter(entry => (entry.release || 'extensions') === release).map(entry => entry.file);
+          try { await cleanup.prune(incoming, version, retired); }
           catch (error) {
             cleanup.report.warnings.push(error.message);
             console.warn(`Published PHP ${version}; retention will resume next time: ${error.message}`);

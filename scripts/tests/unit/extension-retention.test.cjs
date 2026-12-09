@@ -11,11 +11,12 @@ function entry(hash, version = '8.5', arch = 'arm64') {
   value.file = `${key(value)}-${value.sha256}.tar.zst`; return value;
 }
 const manifest = (...assets) => ({schema: 1, assets});
+const oldDate = '2000-01-01T00:00:00Z';
 test('partitioned retention reads both central manifests and deletes only unreferenced assets in its own release', async () => {
   const release = 'extensions-8.5', name = 'extensions-8.5-manifest.json', writes = [];
   const old = {...entry('a'), release}, next = {...entry('b'), release}, orphan = {...entry('c'), release};
   const legacy = entry('d');
-  const assets = [old, next, orphan].map((e, i) => ({name: e.file, id: i + 2}));
+  const assets = [old, next, orphan].map((e, i) => ({name: e.file, id: i + 2, created_at: oldDate}));
   const run = async (program, args) => {
     if (args.includes('DELETE') || args.includes('delete-object')) {writes.push([program, ...args]); return '';}
     if (program === 'gh') {
@@ -23,7 +24,7 @@ test('partitioned retention reads both central manifests and deletes only unrefe
       return JSON.stringify({id: args.at(-1).endsWith('/' + release) ? 10 : 11});
     }
     const tag = args[args.indexOf('--prefix') + 1];
-    return JSON.stringify({Contents: (tag === release + '/' ? assets : [{name}, {name: legacy.file}]).map(asset => ({Key: tag + asset.name}))});
+    return JSON.stringify({Contents: (tag === release + '/' ? assets : [{name}, {name: legacy.file}]).map(asset => ({Key: tag + asset.name, LastModified: oldDate}))});
   };
   const cleanup = retention({env: {}, endpoint: 'https://example.invalid', release, run,
     fetcher: async url => {
@@ -40,13 +41,13 @@ test('partitioned retention reads both central manifests and deletes only unrefe
 function inventoryFixture({missingOrigin} = {}) {
   const old = entry('a'), next = entry('b'), orphan = entry('c');
   const name = 'extensions-8.5-manifest.json', writes = [];
-  const assets = [{name, id: 1}, ...[old, next, orphan].map((item, index) => ({name: item.file, id: index + 2}))];
+  const assets = [{name, id: 1}, ...[old, next, orphan].map((item, index) => ({name: item.file, id: index + 2, created_at: oldDate}))];
   return {old, next, orphan, name, writes, run: async (program, args) => {
     if (args.includes('DELETE') || args.includes('delete-object')) { writes.push([program, ...args]); return ''; }
     if (program === 'gh') return JSON.stringify(args.includes('--paginate') ?
       [assets.filter(asset => missingOrigin !== origins[0] || asset.name !== name)] : {id: 10});
     return JSON.stringify({Contents: assets.filter(asset => missingOrigin !== origins[1] || asset.name !== name)
-      .map(asset => ({Key: 'extensions/' + asset.name}))});
+      .map(asset => ({Key: 'extensions/' + asset.name, LastModified: oldDate}))});
   }};
 }
 
@@ -141,13 +142,13 @@ test('retention protects both manifest commit points, other PHP versions, and in
 });
 test('retention deletes R2 first, leaves unrelated files, and tolerates interrupted publication', async () => {
   const old = entry('a'), next = entry('b'), calls = [];
-  const assets = [{name: 'extensions-8.5-manifest.json', id: 1}, {name: old.file, id: 2}, {name: next.file, id: 3}];
+  const assets = [{name: 'extensions-8.5-manifest.json', id: 1}, {name: old.file, id: 2, created_at: oldDate}, {name: next.file, id: 3, created_at: oldDate}];
   let committed = false;
   const run = async (program, args) => {
     calls.push([program, ...args]);
     if (args.includes('DELETE') || args.includes('delete-object')) return '';
     if (program === 'gh') return JSON.stringify(args.includes('--paginate') ? [assets] : {id: 10});
-    return JSON.stringify({Contents: assets.map(item => ({Key: 'extensions/' + item.name}))});
+    return JSON.stringify({Contents: assets.map(item => ({Key: 'extensions/' + item.name, LastModified: oldDate}))});
   };
   const cleanup = retention({env: {}, endpoint: 'https://example.invalid', run,
     fetcher: async url => Response.json(manifest(committed || url.includes('github.com') ? next : old))});
@@ -171,4 +172,52 @@ test('failed manifest reads never delete archives; capacity can still permit a s
   await cleanup.capacity([entry('b').file]);
   assert.equal(cleanup.report.warnings.length, 1);
   assert.ok(calls.every(args => !args.includes('DELETE') && !args.includes('delete-object')));
+});
+
+test('another PHP publication preserves pending uploads until their recovery window expires', async () => {
+  const pending = entry('a', '8.4'), incoming = entry('b', '8.5'), writes = [];
+  const created = Date.parse('2026-12-09T06:36:00Z');
+  let now = created + 60 * 60 * 1000;
+  const cleanup = retention({env: {}, endpoint: 'https://example.invalid', now: () => now,
+    run: async (program, args) => {
+      if (args.includes('DELETE') || args.includes('delete-object')) { writes.push(args); return ''; }
+      if (program === 'gh') return JSON.stringify(args.includes('--paginate') ?
+        [[{name: pending.file, id: 1, created_at: new Date(created).toISOString()}]] : {id: 1});
+      return JSON.stringify({Contents: [{Key: 'extensions/' + pending.file, LastModified: new Date(created).toISOString()}]});
+    }});
+  await cleanup.capacity([incoming.file]);
+  await cleanup.prune([], '8.4');
+  now = created + 7 * 24 * 60 * 60 * 1000;
+  await cleanup.prune();
+  assert.deepEqual(writes, []);
+  now++;
+  await cleanup.prune();
+  assert.equal(writes.length, 2);
+});
+
+test('recent or unknown timestamps on either origin protect uncommitted archives', async () => {
+  for (const dates of [[oldDate, undefined], [undefined, oldDate], [oldDate, 'invalid'],
+    [oldDate, '2026-12-09T06:36:00Z'], ['2026-12-09T06:36:00Z', oldDate]]) {
+    const pending = entry('a'), writes = [];
+    const cleanup = retention({env: {}, endpoint: 'https://example.invalid', now: () => Date.parse('2026-12-09T07:00:00Z'),
+      run: async (program, args) => {
+        if (args.includes('DELETE') || args.includes('delete-object')) { writes.push(args); return ''; }
+        if (program === 'gh') return JSON.stringify(args.includes('--paginate') ?
+          [[{name: pending.file, id: 1, created_at: dates[0]}]] : {id: 1});
+        return JSON.stringify({Contents: [{Key: 'extensions/' + pending.file, LastModified: dates[1]}]});
+      }});
+    await cleanup.prune();
+    assert.deepEqual(writes, []);
+    // Explicitly superseded archives may be removed promptly after commit.
+    await cleanup.prune([], '8.5', [pending.file]);
+    assert.equal(writes.length, 2);
+  }
+});
+
+test('retirement never overrides either live manifest or the incoming selection', async () => {
+  const f = inventoryFixture();
+  const cleanup = retention({env: {}, endpoint: 'https://example.invalid', run: f.run,
+    fetcher: async url => Response.json(manifest(url.startsWith(origins[0]) ? f.old : f.next))});
+  await cleanup.prune([f.orphan.file], '8.5', [f.old.file, f.next.file, f.orphan.file]);
+  assert.deepEqual(f.writes, []);
 });

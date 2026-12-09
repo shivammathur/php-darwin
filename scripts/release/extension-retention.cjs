@@ -7,6 +7,9 @@ const packageConfig = require('../../conf/package.json');
 const alternatives = values => values.map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
 const archivePattern = new RegExp(`^(${alternatives(Object.keys(configuration.packs))})-(${alternatives(configuration.versions)})-(debug|release)-(nts|zts)-(${alternatives(Object.keys(platforms))})-[a-f0-9]{64}\\.tar\\.zst$`);
 const manifestPattern = new RegExp(`^extensions-(${alternatives(configuration.versions)})-manifest\\.json$`);
+// Match the producer artifacts' recovery window. An unreferenced archive may
+// belong to a failed publication whose manifest has not committed yet.
+const recoveryWindow = 7 * 24 * 60 * 60 * 1000;
 
 function validateManifest(name, manifest) {
   const match = manifestPattern.exec(name);
@@ -29,7 +32,7 @@ function staleArchives(assets, objects, manifests, retained = [], release) {
     .filter(name => archivePattern.test(name) && !live.has(name)).sort();
 }
 
-function retention({env, endpoint, release = 'extensions', run = command, retry = retryPolicy(), fetcher = fetch}) {
+function retention({env, endpoint, release = 'extensions', run = command, retry = retryPolicy(), fetcher = fetch, now = Date.now}) {
   if (release !== 'extensions' && !configuration.versions.some(version => release === `extensions-${version}`)) {
     throw new Error('Invalid extension retention release');
   }
@@ -42,11 +45,11 @@ function retention({env, endpoint, release = 'extensions', run = command, retry 
     const assets = (await githubJSON(`${route}/${record.id}/assets?per_page=100`, {run, retry, paginate: true})).flat();
     const listing = await retry('List extension objects', async () =>
       JSON.parse(await aws(['list-objects-v2', '--prefix', `${tag}/`])));
-    const objects = (listing.Contents || []).map(object => object.Key.slice(tag.length + 1));
-    return {assets, objects};
+    const modified = new Map((listing.Contents || []).map(object => [object.Key.slice(tag.length + 1), object.LastModified]));
+    return {assets, objects: [...modified.keys()], modified};
   }
-  async function prune(retained = [], version) {
-    const {assets, objects} = await inventory();
+  async function prune(retained = [], version, retired = []) {
+    const {assets, objects, modified} = await inventory();
     const central = release === 'extensions' ? {assets, objects} : await inventory('extensions');
     version ||= release === 'extensions' ? undefined : release.slice('extensions-'.length);
     const listed = new Map([[origins[0], new Set(central.assets.map(asset => asset.name))], [origins[1], new Set(central.objects)]]);
@@ -71,8 +74,18 @@ function retention({env, endpoint, release = 'extensions', run = command, retry 
       if (!found) throw new Error(`Cannot read existing manifest ${name}`);
     }
     const eligible = name => !version || archivePattern.exec(name)?.[2] === version;
-    const stale = staleArchives(assets.filter(asset => eligible(asset.name)), objects.filter(eligible), manifests, retained, release);
     const byName = new Map(assets.map(asset => [asset.name, asset]));
+    const cutoff = now() - recoveryWindow;
+    const stale = staleArchives(assets.filter(asset => eligible(asset.name)), objects.filter(eligible), manifests, retained, release)
+      .filter(name => {
+        // Only a successful manifest replacement can retire an archive early.
+        // For orphans, both origins must be old; unknown timestamps defer deletion.
+        if (retired.includes(name)) return true;
+        const dates = [];
+        if (byName.has(name)) dates.push(Date.parse(byName.get(name).created_at));
+        if (modified.has(name)) dates.push(Date.parse(modified.get(name)));
+        return dates.length && dates.every(date => Number.isFinite(date) && date < cutoff);
+      });
     for (const name of stale) {
       // R2 deletion is idempotent. Keep the GitHub inventory as a retry marker
       // until the corresponding object has also been removed.

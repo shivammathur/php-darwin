@@ -155,7 +155,7 @@ jobs:
           pattern: extension-upload-${{ needs.prepare.outputs.plan-id }}-*
           path: receipts
           merge-multiple: 'true'
-      - name: Commit manifests after every planned upload succeeds
+      - name: Restore missing uploads and commit verified manifests
         env:
           EXTENSION_PUBLISH_REPORT: ${{ runner.temp }}/extension-publication.json
         run: node scripts/release/extension-publication.cjs commit publication/extension-publication-plan.json receipts
@@ -170,4 +170,4 @@ jobs:
           if-no-files-found: ignore
       - name: Explain publication recovery
         if: failure()
-        run: echo 'Rerun failed jobs to resume publication. Successful upload receipts and immutable archives are reused.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Rerun failed jobs to resume publication. Missing uploads are restored from the original producer artifacts before manifests commit; healthy archives and successful builds are reused.' >> "$GITHUB_STEP_SUMMARY"
