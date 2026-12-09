@@ -512,13 +512,13 @@
           }
         },
         "sqlite": {
-          "version": "3.54.1",
+          "version": "3.55.0",
           "bottle": {
             "formula": "sqlite",
-            "version": "3.54.1",
+            "version": "3.55.0",
             "tag": "arm64_sequoia",
-            "sha256": "38bdb30f8e13a07cdcd86233de9ab4d8db29f2b81cb08c15c202ecea6835ab2f",
-            "url": "https://ghcr.io/v2/homebrew/core/sqlite/blobs/sha256:38bdb30f8e13a07cdcd86233de9ab4d8db29f2b81cb08c15c202ecea6835ab2f"
+            "sha256": "886d8e4d904b3620857849082953f230e2851320c973516fa1e3343738c18b81",
+            "url": "https://ghcr.io/v2/homebrew/core/sqlite/blobs/sha256:886d8e4d904b3620857849082953f230e2851320c973516fa1e3343738c18b81"
           }
         },
         "expat": {
@@ -3669,17 +3669,17 @@
           }
         },
         "sqlite": {
-          "version": "3.54.1",
+          "version": "3.55.0",
           "source": {
-            "key": "php-darwin-source-v1-60bfb65ec6f1abb06afc3f25015566a50e631a721e94fa6473c1f80a6be795e4",
+            "key": "php-darwin-source-v1-8151ee25c29e23ce553c59308780bb8a862023f6a751681a49f39a1342240adb",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
                 "homebrew": "Homebrew 7",
-                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "26.2",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "15.5",
                 "buildEnv": {
                   "CC": "",
                   "CXX": "",
@@ -3695,8 +3695,8 @@
                 }
               },
               "formula": "sqlite",
-              "version": "3.54.1",
-              "recipe": "cd3af1a4fc1770a841b9b3cfe1cef61175eb4e1a1a9cc69817c9b899d7be105f",
+              "version": "3.55.0",
+              "recipe": "b63ab8a1baec3db7da45b1854b017f2aec37ba9735200815ad423cae7a3846b7",
               "dependencies": [
                 {
                   "name": "readline",
@@ -3708,7 +3708,7 @@
                 }
               ]
             },
-            "sha256": "342414dd47d957da346f62207598d18a5943eb1178fa1c51c83df5847fdbae68"
+            "sha256": "451641c1584bdde30e39568bd9acca9ac627df76babee7593717d1bd166473fb"
           }
         },
         "python@3.14": {
@@ -7695,7 +7695,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "54f8e59835ce28473597551db7723a8767b8a7c7cdf778ee530b785aca277fdb",
+    "sha256": "0c9842c52c50da294f5c0ef6ef47ead23522da5784362b86fcff5a18ea1f19a6",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13175,10 +13175,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "17225e75d182db52b9c58ce4d7935913e4404a92171c2385e7dffc44270d3132",
       "homebrew-php/Formula/php@8.5-zts.rb": "7b88825c71e86021bdbd2b64f3a9f6d6be374d12e5740f60a741a190f4fd758e",
       "homebrew-php/Formula/php@8.5.rb": "50cd23bc01b6dd5b1a58d35fcb684054dcc1be9a29426aed7684516d1210a299",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "87c7df2d4dac2acc5a67c73931f55567be0082b24ae64c5b976094aea7d2fcf6",
-      "homebrew-php/Formula/php@8.7-debug.rb": "a5f490467fa10c269c12190e48888d6e9dbb3cdba5f52b9e932e12ab207108b7",
-      "homebrew-php/Formula/php@8.7-zts.rb": "f88850323160b62fab9f54caf8a5be93c1ad24937aa3b89f2f78290785a2577f",
-      "homebrew-php/Formula/php@8.7.rb": "53fd400f5efb409b2cab7a4b886facd3f7f174daf36b72897919740a1f86c1f2",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "02bc200e54877bd74796f095827ad3f0745586160efdff4e2778cc0105c0ff64",
+      "homebrew-php/Formula/php@8.7-debug.rb": "2a56c7937750179dc9ddd3cd708e6c3a6f4026d09a6202fa2984f6f900616913",
+      "homebrew-php/Formula/php@8.7-zts.rb": "bddd06b342229f0ea9bea9cd133346ebaa68d2512c8a4a6737a049da5196d5e4",
+      "homebrew-php/Formula/php@8.7.rb": "7437fb6072ab91916d5779a25d4de050259484bfc6ad5f7b9dd764b7f0d5ba44",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -14053,7 +14053,7 @@
     "pkgconf": "5549d9b64f02e013012060e48ee365f87a08254b",
     "python@3.14": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "rabbitmq-c": "3967e17e863691884f182ccd356d55da9eb1acc6",
-    "sqlite": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "sqlite": "94d223ca0fd8d22c8adff32ab1f8085c081ba5f5",
     "xorgproto": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "xz": "a78433e4127b6c565253066b4cc3a07c08af871e",
     "zlib": "3967e17e863691884f182ccd356d55da9eb1acc6",
