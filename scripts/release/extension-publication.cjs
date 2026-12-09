@@ -5,6 +5,7 @@ const {publish, publicationEntries} = require('./extension-packs.cjs');
 const {githubJSON, command, retryPolicy} = require('./extension-transfers.cjs');
 const {verifySelection} = require('./extension-recovery.cjs');
 const {r2} = require('../lib/r2.cjs');
+const {downloadArtifact} = require('./extension-batches.cjs');
 
 const repository = 'shivammathur/php-darwin';
 const shardId = entry => [entry.php_version, entry.architecture, entry.build, entry.thread_safety].join('-');
@@ -70,7 +71,7 @@ function verifyReceipts(plan, id, directory) {
   return receipts;
 }
 
-async function verifyRemoteEntries(plan, receipts, {run = command, retry = retryPolicy()} = {}) {
+async function remoteGaps(plan, receipts, {run = command, retry = retryPolicy()} = {}) {
   const inventories = new Map();
   for (const release of new Set(plan.entries.map(entry => entry.release || 'extensions'))) {
     const record = await githubJSON(`repos/${repository}/releases/tags/${release}`, {run, retry});
@@ -80,6 +81,7 @@ async function verifyRemoteEntries(plan, receipts, {run = command, retry = retry
   }
   const store = r2({endpoint: process.env.CF_R2_AWS_S3_ENDPOINT, env: process.env, run, retry});
   const pending = [...plan.entries];
+  const gaps = new Set();
   // Receipts can survive a failed attempt after the publication lock was
   // released. Check immutable object identities again in case retention ran
   // in between; do not redownload successfully delivered archives.
@@ -88,13 +90,14 @@ async function verifyRemoteEntries(plan, receipts, {run = command, retry = retry
       const entry = pending.shift(), release = entry.release || 'extensions';
       const asset = inventories.get(release).get(entry.file);
       if (!asset || asset.size !== entry.bytes || (asset.digest && asset.digest !== `sha256:${entry.sha256}`)) {
-        throw new Error(`Uploaded GitHub archive is missing or changed: ${key(entry)}; restore uploads before committing`);
+        gaps.add(key(entry));
+        continue;
       }
       await retry(`Confirm uploaded ${key(entry)}`, async () => {
         const object = await store.head(`${release}/${entry.file}`);
         if (!object || object.ContentLength !== entry.bytes || object.ETag !== receipts.get(key(entry)).cloudflare_etag ||
             (object.Metadata?.sha256 && object.Metadata.sha256 !== entry.sha256)) {
-          throw new Error(`Uploaded Cloudflare archive is missing or changed: ${key(entry)}; restore uploads before committing`);
+          gaps.add(key(entry));
         }
       });
     }
@@ -102,6 +105,12 @@ async function verifyRemoteEntries(plan, receipts, {run = command, retry = retry
   const results = await Promise.allSettled(workers);
   const failure = results.find(result => result.status === 'rejected');
   if (failure) throw failure.reason;
+  return plan.entries.filter(entry => gaps.has(key(entry)));
+}
+
+async function verifyRemoteEntries(plan, receipts, options) {
+  const gaps = await remoteGaps(plan, receipts, options);
+  if (gaps.length) throw new Error(`Uploaded archives are missing or changed: ${gaps.map(key).join(', ')}`);
 }
 
 async function prepare(directory, output, {run = command, retry = retryPolicy()} = {}) {
@@ -156,13 +165,28 @@ async function upload(directory, planFile, selectedShard, receiptFile) {
   fs.writeFileSync(receiptFile, JSON.stringify(receipt, null, 2) + '\n');
 }
 
-async function commit(planFile, receiptsDirectory) {
+async function commit(planFile, receiptsDirectory, {run = command, retry = retryPolicy(),
+  download = downloadArtifact} = {}) {
   const {plan, id} = loadPlan(planFile);
   const receipts = verifyReceipts(plan, id, receiptsDirectory);
-  await verifyRemoteEntries(plan, receipts);
-  // Archive hashes and delivery were checked by the upload jobs. Finalization
-  // needs only their bound metadata; it never downloads the archive set again.
-  await publish(undefined, {stage: 'commit', metadataEntries: plan.entries});
+  const missing = await remoteGaps(plan, receipts, {run, retry});
+  if (missing.length) {
+    const keys = missing.map(key);
+    const artifacts = new Set(plan.shards.filter(shard => shard.keys.some(value => keys.includes(value)))
+      .flatMap(shard => shard.artifact_ids.split(',').map(Number)));
+    const directory = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || '/tmp', 'extension-restore-'));
+    try {
+      console.log(`Restoring ${keys.length} missing or changed archives from ${artifacts.size} saved producer artifacts`);
+      for (const artifact_id of artifacts) await download({artifact_id}, path.join(directory, String(artifact_id)));
+      // The original plan binds the selection and metadata; publish authenticates
+      // archive bytes and native reports before any transfer. Only affected
+      // producer artifacts are downloaded; no builds are restarted.
+      const records = await publish(directory, {stage: 'upload', selectedKeys: keys, expectedEntries: missing, run, retry});
+      for (const record of records) receipts.set(key(record.entry), {...signature(record.entry), cloudflare_etag: record.delivery.etag});
+      await verifyRemoteEntries(plan, receipts, {run, retry});
+    } finally { fs.rmSync(directory, {recursive: true, force: true}); }
+  }
+  await publish(undefined, {stage: 'commit', metadataEntries: plan.entries, run, retry});
 }
 
 module.exports = {shardId, signature, validatePlan, uploadReceipt, verifyReceipts, verifyRemoteEntries, prepare, upload, commit};

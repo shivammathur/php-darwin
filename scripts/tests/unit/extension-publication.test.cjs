@@ -5,7 +5,8 @@ const os = require('node:os');
 const path = require('node:path');
 const {digest, key} = require('../../installer/install-extensions.cjs');
 const {publicationEntries} = require('../../release/extension-packs.cjs');
-const {prepare, validatePlan, uploadReceipt, verifyReceipts} = require('../../release/extension-publication.cjs');
+const {prepare, validatePlan, uploadReceipt, verifyReceipts, commit} = require('../../release/extension-publication.cjs');
+const {fixture: r2Fixture, info} = require('../helpers/r2-fixture.cjs');
 
 function fixture(t, groups, {flatten = false} = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'extension-publication-'));
@@ -114,5 +115,114 @@ for (const problem of ['missing', 'expired', 'ambiguous', 'duplicate', 'invalid 
       path.join(f.directory, 'unexpected'));
     await assert.rejects(f.prepare(), /Missing or ambiguous source artifact/);
     assert.equal(fs.existsSync(f.output), false);
+  });
+}
+
+async function commitFixture(t) {
+  const f = fixture(t, [
+    {artifact: 'extension-built-8.4-x86_64-release-nts', entries: [{}, {name: 'redis'}]},
+    {artifact: 'extension-built-8.4-x86_64-debug-nts', entries: [{build: 'debug'}]},
+  ]);
+  await f.prepare();
+  const plan = JSON.parse(fs.readFileSync(f.output)), id = digest(fs.readFileSync(f.output));
+  const previous = process.env.PUBLICATION_PLAN_ID; process.env.PUBLICATION_PLAN_ID = id;
+  t.after(() => { if (previous === undefined) delete process.env.PUBLICATION_PLAN_ID; else process.env.PUBLICATION_PLAN_ID = previous; });
+  const receipts = path.join(f.root, 'receipts'); fs.mkdirSync(receipts);
+  const records = publicationEntries(f.directory);
+  const origin = r2Fixture(), assets = new Map(), uploads = [], downloads = [];
+  for (const record of records) {
+    const bytes = fs.readFileSync(record.archive), entry = record.entry;
+    origin.objects.set('extensions/' + entry.file, bytes);
+    assets.set(entry.file, {name: entry.file, size: bytes.length, digest: `sha256:${entry.sha256}`, id: assets.size + 1});
+    record.delivery = {etag: info(bytes).ETag};
+  }
+  for (const shard of plan.shards) fs.writeFileSync(path.join(receipts, shard.id + '.json'),
+    JSON.stringify(uploadReceipt(plan, id, shard, records)));
+  const run = async (program, args, options) => {
+    if (program === 'gh') {
+      if (args[0] === 'api') return JSON.stringify(args.includes('--paginate') ? [[...assets.values()]] : {id: 1});
+      assert.equal(args[1], 'upload');
+      const file = args[3], bytes = fs.readFileSync(file), name = path.basename(file);
+      uploads.push(name);
+      assets.set(name, {name, id: assets.size + 1, size: bytes.length, digest: `sha256:${digest(bytes)}`});
+      return '';
+    }
+    if (program === 'aws') {
+      if (args.includes('list-objects-v2')) return JSON.stringify({Contents: [...origin.objects.keys()].map(Key => ({Key}))});
+      return origin.run(program, args, options);
+    }
+    assert.equal(program, 'curl');
+    const url = new URL(args.at(-1)), name = path.basename(url.pathname);
+    const bytes = url.hostname === 'github.com' ? Buffer.from('conflicting immutable bytes') : origin.objects.get('extensions/' + name);
+    assert.ok(bytes, name);
+    fs.writeFileSync(args[args.indexOf('--output') + 1], bytes);
+    return '200';
+  };
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url.endsWith('/php-8.4-manifest.json')) return Response.json({schema: 1, php_version: '8.4', php_semver: '8.4.26', assets: plan.entries});
+    assert.match(url, /extensions-8\.4-manifest\.json/);
+    return Response.json(origin.objects.has('extensions/extensions-8.4-manifest.json') ?
+      JSON.parse(origin.objects.get('extensions/extensions-8.4-manifest.json')) : {schema: 1, assets: []});
+  });
+  const download = async ({artifact_id}, directory) => {
+    downloads.push(artifact_id);
+    const artifact = f.artifacts.find(artifact => artifact.id === artifact_id);
+    assert.ok(artifact, 'Only original plan artifact IDs may be downloaded');
+    fs.cpSync(path.join(f.directory, artifact.name), directory, {recursive: true});
+  };
+  return {...f, plan, receipts, records, origin, assets, uploads, downloads, run, download,
+    commit: (options = {}) => commit(f.output, receipts, {run, download, retry: async (_label, fn) => fn(), ...options})};
+}
+
+test('commit-only reruns restore deleted uploads on either origin and reuse healthy archives', async t => {
+  const f = await commitFixture(t);
+  const missingGitHub = f.records.find(record => record.entry.name === 'redis').entry;
+  const missingR2 = f.records.find(record => record.entry.name === 'swoole' && record.entry.build === 'release').entry;
+  f.assets.delete(missingGitHub.file);
+  f.origin.objects.delete('extensions/' + missingR2.file);
+  await f.commit();
+  assert.deepEqual(f.downloads, [100], 'Shared producer artifact is downloaded once');
+  assert.deepEqual(f.uploads, [missingGitHub.file, 'extensions-8.4-manifest.json', 'install-extensions.cjs']);
+  assert.deepEqual(f.origin.calls.filter(call => call.operation === 'put-object').map(call => call.key),
+    ['extensions/' + missingR2.file, 'extensions/extensions-8.4-manifest.json', 'extensions/install-extensions.cjs']);
+  const published = JSON.parse(f.origin.objects.get('extensions/extensions-8.4-manifest.json'));
+  assert.deepEqual(published.assets, f.plan.entries);
+  f.downloads.length = 0;
+  await f.commit();
+  assert.deepEqual(f.downloads, [], 'A healthy rerun needs no producer downloads');
+});
+
+test('recovery rechecks delivered archives before committing and a later retry resumes', async t => {
+  const f = await commitFixture(t), entry = f.records[0].entry;
+  f.assets.delete(entry.file);
+  await assert.rejects(f.commit({run: async (program, args, options) => {
+    const result = await f.run(program, args, options);
+    if (program === 'gh' && args[1] === 'upload') f.assets.delete(entry.file);
+    return result;
+  }}), /Uploaded archives are missing or changed/);
+  assert.equal(f.origin.objects.has('extensions/extensions-8.4-manifest.json'), false);
+  await f.commit();
+  assert.deepEqual(JSON.parse(f.origin.objects.get('extensions/extensions-8.4-manifest.json')).assets, f.plan.entries);
+});
+
+for (const failure of ['expired artifact', 'archive corruption', 'changed metadata', 'failed native report', 'missing receipt', 'origin unavailable', 'conflicting GitHub asset']) {
+  test(`recovery rejects ${failure} before changing manifests`, async t => {
+    const f = await commitFixture(t), record = f.records[0];
+    f.assets.delete(record.entry.file);
+    if (failure === 'archive corruption') fs.writeFileSync(record.archive, 'corrupt');
+    if (failure === 'changed metadata') fs.writeFileSync(record.metadata, JSON.stringify({...record.entry, inputs_sha256: 'c'.repeat(64)}));
+    if (failure === 'failed native report') fs.writeFileSync(path.join(path.dirname(record.metadata), 'validation.txt'), '{}');
+    if (failure === 'missing receipt') fs.rmSync(path.join(f.receipts, fs.readdirSync(f.receipts)[0]));
+    if (failure === 'origin unavailable') f.assets.set(record.entry.file, {name: record.entry.file, size: record.entry.bytes, digest: `sha256:${record.entry.sha256}`});
+    if (failure === 'conflicting GitHub asset') f.assets.set(record.entry.file, {name: record.entry.file, size: 1, digest: 'sha256:' + 'c'.repeat(64)});
+    const options = failure === 'expired artifact' ? {download: async () => { throw new Error('Artifact expired'); }} :
+      failure === 'origin unavailable' ? {run: async (program, args, options) => {
+        if (args.includes('head-object')) throw new Error('Access denied');
+        return f.run(program, args, options);
+      }} : {};
+    await assert.rejects(f.commit(options));
+    assert.ok(f.uploads.every(name => !name.endsWith('manifest.json')));
+    assert.equal(f.origin.objects.has('extensions/extensions-8.4-manifest.json'), false);
+    if (['missing receipt', 'origin unavailable'].includes(failure)) assert.deepEqual(f.downloads, []);
   });
 }
