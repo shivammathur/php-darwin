@@ -7695,7 +7695,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "7ab996f4e9c8ad675223a5df5b611f776111d9a803600b0c15db109f8e686869",
+    "sha256": "347547a04e5f313af85832bcf2f214c9f3eaee52f833c0914ec5df4c11aa6803",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13613,7 +13613,7 @@
       "homebrew-extensions/Formula/pdo_firebird@8.4.rb": "0c2d31fe68e50925d5b5f47ad11ec4fc2dbd743b45efd64a327e54093225004b",
       "homebrew-extensions/Formula/pdo_firebird@8.5.rb": "7b2bf8c9b9404acd9fede30c79757401fefef5dbbfa51d6848f86e92638342a6",
       "homebrew-extensions/Formula/pdo_firebird@8.6.rb": "21c1db3788c08d6b8ea8894d1a51340e57606da9e0b4790ebd153de39b51c8bd",
-      "homebrew-extensions/Formula/pdo_firebird@8.7.rb": "9fe0f8d27a956415f2b7c1ebb9b458d860e6f183c4e84575fec24da16b1f7133",
+      "homebrew-extensions/Formula/pdo_firebird@8.7.rb": "d8077077771c121482113e562a26acd8e6ecbee60199244f8cc08fd4cefe0bbd",
       "homebrew-extensions/Formula/pdo_sqlsrv@7.0.rb": "efa98f8cca89bc2b55927a968e25d79c418880bd563d14a20d4c17b6cbe1b0f8",
       "homebrew-extensions/Formula/pdo_sqlsrv@7.1.rb": "a21f5eae65ada65867843a6b90d286b63b185ee1dd9c99c377a676956df67a83",
       "homebrew-extensions/Formula/pdo_sqlsrv@7.2.rb": "ef72047dcef1f398d71c97c519645c8052d1e866ef94c10423d61b141b7dc745",
@@ -13935,8 +13935,8 @@
       "homebrew-extensions/Formula/xdebug@8.3.rb": "de8b3cbdd4fa84b021a1c6869e2ee408502070a16627dbbd7927f15ad9a1df41",
       "homebrew-extensions/Formula/xdebug@8.4.rb": "23c9754c0f8e1bede21518d3c624710b2f7eb0fdb6995e014c797902de381591",
       "homebrew-extensions/Formula/xdebug@8.5.rb": "1799c4a24f143e483643bd73d3396d0c3c9e5f4cbbadc1dcc85003dce4d3a75d",
-      "homebrew-extensions/Formula/xdebug@8.6.rb": "0b92d00d19f31324220f8ede83b59f8e3046db5bad4a437425780798d1bbc413",
-      "homebrew-extensions/Formula/xdebug@8.7.rb": "c572d0e1675b29d008639da6065e0262d4d22b6d342ec04b899d7f20090d42d4",
+      "homebrew-extensions/Formula/xdebug@8.6.rb": "dd512fb43bfd889833e20b000c1fb5489530f74d6e43772229b21acfbe0aab5e",
+      "homebrew-extensions/Formula/xdebug@8.7.rb": "d079764bd4779e97448c0eb5fa1fa1897034691c3485b078dc4e31e78961deaf",
       "homebrew-extensions/Formula/xhprof@7.0.rb": "11ce14ef770835318a4a2ac2ffb482efea2c9951483dd2e29db63d9776e1920d",
       "homebrew-extensions/Formula/xhprof@7.1.rb": "04356a552522bb454b71773053ea383be53ae0f82b103f3111aaabebff67e489",
       "homebrew-extensions/Formula/xhprof@7.2.rb": "741c396875947badd6b5887ce08cafab71229b03714d68fee59fd380634223d4",
