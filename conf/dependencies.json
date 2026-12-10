@@ -7695,7 +7695,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "263e90d3484deec82a7fdd6072e25e40c6d50f349c966a3897ab8ef59b402daa",
+    "sha256": "0491cc7bec7badcb0a3f4c1648643ed632ea8060518ddbe95a3c6a755a9d12ce",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13191,8 +13191,8 @@
       "homebrew-extensions/Formula/amqp@8.3.rb": "f2ae250db6758cc758130767d58a1fb7c6cd3e1ddb786ca62a004e196a3ea99d",
       "homebrew-extensions/Formula/amqp@8.4.rb": "ba9d56bcdab866108d7a9e1802702db67551165f2a668a6b3bce72767ce7cb5e",
       "homebrew-extensions/Formula/amqp@8.5.rb": "b7906823cdfe34b279591214a451af1ddec3e226d26a4c83251ee8f5c20a676f",
-      "homebrew-extensions/Formula/amqp@8.6.rb": "21b82fddc0361b2882fdc601e344acb2af815684fb2107ae3ca9b316d2335514",
-      "homebrew-extensions/Formula/amqp@8.7.rb": "e8962086988c77d624e144a04d6be453ec935e5c5ca6816c275ed5af3b6ed9fb",
+      "homebrew-extensions/Formula/amqp@8.6.rb": "a39b75016287f59217cad1a988254bf0c4cec9b65e4abc53a374dd130fed30b3",
+      "homebrew-extensions/Formula/amqp@8.7.rb": "456c4125ed67e4ee9b0ed9906f6fc39d87cf9114cc82b929323f8f32ea448b57",
       "homebrew-extensions/Formula/apcu@5.6.rb": "236ace99905a12b454cbf789b3290c91ed524551ef0ecc9fe271c1f0dc1ab48c",
       "homebrew-extensions/Formula/apcu@7.0.rb": "401311253b4474a78b0c9eab4fa335d546206ba3059acc9380b22130b12d9806",
       "homebrew-extensions/Formula/apcu@7.1.rb": "76b114e42b8165a564dbf149d13ace8fc4798312af68f0db7d15a950d9b93acd",
