@@ -313,13 +313,13 @@
           }
         },
         "freetds": {
-          "version": "1.6",
+          "version": "1.6.3",
           "bottle": {
             "formula": "freetds",
-            "version": "1.6",
+            "version": "1.6.3",
             "tag": "arm64_sequoia",
-            "sha256": "39f3be4da1fd4a2fae6c5d767067bc0b951f5540cf87c79022eef218518992e8",
-            "url": "https://ghcr.io/v2/homebrew/core/freetds/blobs/sha256:39f3be4da1fd4a2fae6c5d767067bc0b951f5540cf87c79022eef218518992e8"
+            "sha256": "9337ba289a45d49a4f1af05ab6662277351f2e842043692b2a1a277a6df2b66f",
+            "url": "https://ghcr.io/v2/homebrew/core/freetds/blobs/sha256:9337ba289a45d49a4f1af05ab6662277351f2e842043692b2a1a277a6df2b66f"
           }
         },
         "libpng": {
@@ -2938,9 +2938,9 @@
           }
         },
         "freetds": {
-          "version": "1.6",
+          "version": "1.6.3",
           "source": {
-            "key": "php-darwin-source-v1-9b60fb656fa7f58cac7afb44004d99f99dff747f27713ee0e0002a6227b12fc0",
+            "key": "php-darwin-source-v1-eb49e4159ecc15b1d72ccd31f8f555a1a28c9f991b5c4477c9a8cc0a6b7805d0",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -2964,15 +2964,15 @@
                 }
               },
               "formula": "freetds",
-              "version": "1.6",
-              "recipe": "86ca1bd1c9395bda987eab2dbbab20a4275459411ac4d4eb36738a5010816b67",
+              "version": "1.6.3",
+              "recipe": "a383b0f640d5bbb03ed429a37b8486358887b93758df6b29152d5f8bed64c80e",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
                 {
                   "name": "ca-certificates",
-                  "version": "2026-11-05",
-                  "recipe": "5fe801a9e127cdd083e9f8879281228ed6cc2c680fbf62e001e292166927033f",
+                  "version": "2026-12-03",
+                  "recipe": "4d89d5d385227dcb23a38aa2bacc744f9799d5f990bed31c86877e91b5172554",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -3005,17 +3005,17 @@
                 },
                 {
                   "name": "openssl@4",
-                  "version": "4.1.0",
-                  "recipe": "af2abcf4c07a85eb2c873cde9c22122b2453a7a183965d8ba8fc9995294cd75f",
+                  "version": "4.1.1",
+                  "recipe": "7ad4d70d3505ca028bf8c9634d98fd0688a68a8229effebc70aa9d986d188bd2",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -3058,7 +3058,7 @@
                 }
               ]
             },
-            "sha256": "7819d9caed3262ce6c7cbe73eec6dfe3c6db0792db3d03519361dc5eca69a3db"
+            "sha256": "c673d7ae487768827577de9bee2f7fafb0a8e43103df0011b8422c0d4f1b0c8b"
           }
         },
         "libpng": {
@@ -7695,7 +7695,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "0491cc7bec7badcb0a3f4c1648643ed632ea8060518ddbe95a3c6a755a9d12ce",
+    "sha256": "c0bf63064021844e24acc5694a0276e0c496cb9d8ee1359f36982f24b4370cbd",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13175,10 +13175,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "17225e75d182db52b9c58ce4d7935913e4404a92171c2385e7dffc44270d3132",
       "homebrew-php/Formula/php@8.5-zts.rb": "7b88825c71e86021bdbd2b64f3a9f6d6be374d12e5740f60a741a190f4fd758e",
       "homebrew-php/Formula/php@8.5.rb": "50cd23bc01b6dd5b1a58d35fcb684054dcc1be9a29426aed7684516d1210a299",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "02bc200e54877bd74796f095827ad3f0745586160efdff4e2778cc0105c0ff64",
-      "homebrew-php/Formula/php@8.7-debug.rb": "2a56c7937750179dc9ddd3cd708e6c3a6f4026d09a6202fa2984f6f900616913",
-      "homebrew-php/Formula/php@8.7-zts.rb": "bddd06b342229f0ea9bea9cd133346ebaa68d2512c8a4a6737a049da5196d5e4",
-      "homebrew-php/Formula/php@8.7.rb": "7437fb6072ab91916d5779a25d4de050259484bfc6ad5f7b9dd764b7f0d5ba44",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "5ea47759b6e4feb92dd099f340fe9c3d4dd6951d4e5c78dddcb73955cd517c7d",
+      "homebrew-php/Formula/php@8.7-debug.rb": "4e040917de21e6d87a935dd802b02a9e488071a2d05f432038e038611db42761",
+      "homebrew-php/Formula/php@8.7-zts.rb": "8ad30b86fcb3d4544f5f86b18e4d26a332a211368d25a385e74c2b6c5f2fc8e3",
+      "homebrew-php/Formula/php@8.7.rb": "5e75b44e5014590add959c2babb35561aab044eab571c579962b88b3e23822cc",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -14018,7 +14018,7 @@
     "cyrus-sasl": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "dav1d": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "fontconfig": "9223d9ce00fb27d1f1d11f6ca06269f8fcb6cbb7",
-    "freetds": "df59b22f923fbba0f858dbfb9b72dba1854bafa9",
+    "freetds": "5542c7ff75184fa56472c4677a3f3edd5d96fbee",
     "freetype": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "httpd": "5549d9b64f02e013012060e48ee365f87a08254b",
     "icu4c@78": "3967e17e863691884f182ccd356d55da9eb1acc6",
