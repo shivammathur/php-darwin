@@ -250,18 +250,32 @@ extract_base() {
   tar --ignore-zeros -xkmpf "$1" --no-same-owner --numeric-owner -C "$prefix" "${extract_options[@]}"
 }
 
-extract_frame() {
-  # The bounded reader can close the upstream pipe at the next frame.
-  # Require a successful reader and a complete verified Zstd stream.
+read_range() {
   local offset=$1 bytes=$2
   shift 2
-  tail -c "+$((offset + 1))" "$archive" | head -c "$bytes" |
-    tar --ignore-zeros -xkmpf - --no-same-owner --numeric-owner -C "$prefix" "$@"
-  local statuses=("${PIPESTATUS[@]}")
-  [ "${statuses[1]}" -eq 0 ] && [ "${statuses[2]}" -eq 0 ]
+  # Give each worker its own seekable descriptor. The URL stays local and
+  # independent of the archive path, including any URL metacharacters.
+  /usr/bin/curl -q --proto '=file' -fsS --range "$offset-$((offset + bytes - 1))" \
+    "$@" file:///dev/fd/0 < "$archive"
 }
 
-if [[ "$tar_version" == *bsdtar* ]] && [ -n "$frames" ]; then
+supports_ranges() {
+  # Check the actual file protocol and descriptor before starting any tar.
+  local received
+  received=$(read_range 1 1 -o /dev/null -w '%{size_download}' 2>/dev/null) &&
+    [ "$received" = 1 ]
+}
+
+extract_frame() {
+  local offset=$1 bytes=$2
+  shift 2
+  read_range "$offset" "$bytes" |
+    tar --ignore-zeros -xkmpf - --no-same-owner --numeric-owner -C "$prefix" "$@"
+  local statuses=("${PIPESTATUS[@]}")
+  [ "${statuses[0]}" -eq 0 ] && [ "${statuses[1]}" -eq 0 ]
+}
+
+if [[ "$tar_version" == *bsdtar* ]] && [ -n "$frames" ] && supports_ranges; then
   # Only whole immutable kegs are split. All prefix links, shared state,
   # receipts for other packages and the tap stay in the main stream.
   if [ "${extract_options[0]}" = -T ]; then
