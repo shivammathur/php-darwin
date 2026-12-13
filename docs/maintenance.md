@@ -217,8 +217,9 @@ the installed-payload comparison. Missing or invalid checkpoints fall through
 to the normal cache/build path.
 Checkpoint schema 3 requires the framed archive layout. Source bottles remain reusable.
 Normal packaging and Linux repackaging use the same tar writer. The first frame
-contains the metadata, controller and shared paths. ICU and Aspell kegs follow
-as independent frames, with one tar end marker after the last frame. Publication
+contains the metadata, controller and shared paths. Aspell and ICU follow in
+separate frames, with one tar end marker after the last frame. ICU versions
+share a frame to compress common data together on cold installs. Publication
 checks each frame digest and records the SHA-256 of each downloadable prefix.
 Only a contiguous suffix of exact active kegs with valid receipts can be omitted.
 The bootstrap authenticates the whole selected response before running the

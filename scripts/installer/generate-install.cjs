@@ -37,7 +37,7 @@ function context(metadata, prefix, metadataSource) {
   const id = v + (metadata.build === 'debug' ? '-debug' : '') + (metadata.thread_safety === 'zts' ? '-zts' : '');
   const channel = read('conf/versions').split('\n').map(line => line.trim().split(/\s+/)).find(parts => parts.includes(v))?.[0];
   if (!['stable', 'nightly'].includes(channel)) throw new Error('Unknown PHP channel');
-  const frames = (metadata.frames || []).slice().reverse().map(frame => [frame.keg, frame.bytes].join('\t')).join('\n');
+  const frames = (metadata.frames || []).slice().reverse().map(frame => [frame.kegs.join(' '), frame.bytes].join('\t')).join('\n');
   const values = {dependency_frames: frames, arch: metadata.architecture, expected_prefix: metadata.brew_prefix, minimum_macos: metadata.minimum_macos,
     platform_key: metadata.platform_key, current_version: packageConfig.current_version, channel, formula, requested_formula: metadata.requested_formula,
     config_id: id, asset: metadata.archive, pear_path: metadata.pear_path, internal_metadata_path: `var/php-darwin/${metadata.archive.replace('.tar.zst', '.json')}`,

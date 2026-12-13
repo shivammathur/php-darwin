@@ -36,18 +36,20 @@ remaining_omissions=${PHP_DARWIN_OMITTED_KEGS:-}
 frame_plan=
 if [ -n "$dependency_frames" ]; then
   frame_end=$(wc -c < "$local_archive" | tr -d '[:space:]') || exit 1
-  while IFS=$'\t' read -r frame_keg frame_bytes; do
+  while IFS=$'\t' read -r frame_kegs frame_bytes; do
     if [ -n "$remaining_omissions" ]; then
-      [ "${remaining_omissions%% *}" = "$frame_keg" ] &&
-        php_darwin_reusable_keg "$brew_prefix" "$frame_keg" ||
-        php_darwin_die 'dependency changed during download'
-      remaining_omissions=${remaining_omissions#"$frame_keg"}
-      remaining_omissions=${remaining_omissions# }
+      for frame_keg in $frame_kegs; do
+        [ "${remaining_omissions%% *}" = "$frame_keg" ] &&
+          php_darwin_reusable_keg "$brew_prefix" "$frame_keg" ||
+          php_darwin_die 'dependency changed during download'
+        remaining_omissions=${remaining_omissions#"$frame_keg"}
+        remaining_omissions=${remaining_omissions# }
+      done
       continue
     fi
     frame_end=$((frame_end - frame_bytes))
     [ "$frame_end" -gt 0 ] || php_darwin_die 'invalid dependency frame length'
-    frame_plan="$frame_plan$frame_keg"$'\t'"$frame_end"$'\t'"$frame_bytes"$'\n'
+    frame_plan="$frame_plan$frame_kegs"$'\t'"$frame_end"$'\t'"$frame_bytes"$'\n'
   done <<< "$dependency_frames"
 fi
 [ -z "$remaining_omissions" ] || php_darwin_die 'invalid dependency frame selection'

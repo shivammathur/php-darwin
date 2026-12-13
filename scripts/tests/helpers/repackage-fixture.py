@@ -55,7 +55,8 @@ with tempfile.TemporaryDirectory() as temporary:
         file = tree / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(data)
-    kegs = ['Cellar/icu4c@79/79.1', 'Cellar/aspell/0.60.8.3_1']
+    kegs = ['Cellar/aspell/0.60.8.3_1', 'Cellar/icu4c@78/78.3_1', 'Cellar/icu4c@79/79.1']
+    families = [kegs[:1], kegs[1:]]
     for keg in kegs:
         metadata['packages'].append({'name':keg.split('/')[1], 'opt_target':'../'+keg, 'keg_only':True})
         write(keg + '/INSTALL_RECEIPT.json', '{"runtime_dependencies":[]}')
@@ -107,13 +108,13 @@ with tempfile.TemporaryDirectory() as temporary:
     packaged_path = root/'out'/archive_name
     packaged_metadata = json.loads((root/'out'/archive_name.replace('.tar.zst','.json')).read_text())
     frames = packaged_metadata['frames']
-    assert [f['keg'] for f in frames] == kegs
+    assert [f['kegs'] for f in frames] == families
     boundaries = prefixes(packaged_path, packaged_metadata)
     data = packaged_path.read_bytes()
     for index, cut in enumerate(boundaries):
         part = data[:cut['bytes']]
         assert hashlib.sha256(part).hexdigest() == cut['sha256']
-        assert cut['keg'] == kegs[index]
+        assert cut['kegs'] == families[index]
         assert data[cut['bytes']:cut['bytes']+4] == bytes.fromhex('28b52ffd')
     corrupted = root/'corrupt.tar.zst'
     corrupted.write_bytes(data[:-1]+bytes([data[-1]^1]))
@@ -126,7 +127,7 @@ with tempfile.TemporaryDirectory() as temporary:
              if not n.startswith('Cellar/') and n != module.CONTROLLER]
     (root/'managed').write_text(''.join(n+'\n' for n in paths))
     (root/'kegs').write_text(''.join(n+'\n' for n in kegs+[f'Cellar/php/{SEMVER}']))
-    for index, (downloaded, present) in enumerate([(2, []),(2, [kegs[0]]),(2, kegs),(1, kegs[1:]),(0, kegs)]):
+    for index, (downloaded, present) in enumerate([(2, []),(2, [kegs[0]]),(2, [kegs[1]]),(2, kegs),(1, kegs[1:]),(0, kegs)]):
         dest = root / f'install-{index}'
         dest.mkdir()
         for keg in present:
@@ -136,7 +137,7 @@ with tempfile.TemporaryDirectory() as temporary:
         (root/'exclude').write_text(''.join(n+'\n' for n in [module.CONTROLLER,*present]))
         selected = root/'selected.tar.zst'
         selected.write_bytes(data[:boundaries[downloaded]['bytes']] if downloaded < 2 else data)
-        plan = ''.join(f"{cut['keg']}\t{cut['bytes']}\t{frame['bytes']}\n" for cut,frame in
+        plan = ''.join(f"{' '.join(cut['kegs'])}\t{cut['bytes']}\t{frame['bytes']}\n" for cut,frame in
                        reversed(list(zip(boundaries,frames))[:downloaded]))
         run('bash', str(ROOT/'scripts/installer/extract.sh'), str(selected), str(dest),
             str(root/'exclude'), str(root/'managed'), str(root/'kegs'), plan)

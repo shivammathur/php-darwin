@@ -14,17 +14,22 @@ CONTROLLER = 'var/php-darwin/installer/install.sh'
 CONFIG = json.loads((ROOT / 'conf/build.json').read_text())
 
 
-def frame_kegs(metadata):
+def frame_groups(metadata):
     # The last frame is the first one we can omit with a single HTTP range.
-    kegs = []
+    # Keep ICU majors together to preserve long-distance compression of
+    # shared Unicode data on hosts that need the full download.
+    result = []
     for name in CONFIG['frame_formulae']:
+        kegs = []
         for package in metadata['packages']:
             if package['name'].split('@')[0] == name:
                 keg = package['opt_target'].removeprefix('../')
                 if not keg.startswith('Cellar/' + package['name'] + '/') or len(keg.split('/')) != 3:
                     raise ValueError('Invalid frame keg')
                 kegs.append(keg)
-    return kegs
+        if kegs:
+            result.append(kegs)
+    return result
 
 
 def compress(source, spans, output, last, headers=b'', threads=2):
@@ -56,12 +61,14 @@ def member_bytes(name, data, mode, timestamp):
 def package(raw, metadata_path, prefix, output, threads=2):
     metadata = json.loads(metadata_path.read_text())
     metadata_name = 'var/php-darwin/' + metadata['archive'].replace('.tar.zst', '.json')
-    kegs = frame_kegs(metadata)
-    groups = {key: [] for key in ['', *kegs]}
+    families = frame_groups(metadata)
+    by_keg = {keg: i for i, family in enumerate(families) for keg in family}
+    groups = [[] for _ in families] + [[]]
+    seen = set()
 
     def group(name):
         key = '/'.join(name.split('/')[:3])
-        return key if key in groups else ''
+        return by_keg.get(key, -1)
 
     # Copy entire records, including their original PAX/long-name headers and
     # padding. Only metadata and the controller are regenerated.
@@ -74,6 +81,8 @@ def package(raw, metadata_path, prefix, output, threads=2):
             if item.name == CONTROLLER:
                 continue
             key = group(item.name)
+            if key != -1:
+                seen.add('/'.join(item.name.split('/')[:3]))
             if item.islnk() and key != group(item.linkname):
                 raise ValueError(f'Hardlink crosses frame boundary: {item.name}')
             if item.issparse() or item.isdir():
@@ -85,26 +94,26 @@ def package(raw, metadata_path, prefix, output, threads=2):
         directory = Path(temporary)
         metadata['installer'] = {'schema': 1, 'path': CONTROLLER}
         metadata['frames'] = []
-        for index, keg in enumerate(kegs):
-            if not groups[keg]:
-                raise ValueError(f'Missing framed keg: {keg}')
+        if set(by_keg) != seen:
+            raise ValueError(f'Missing framed kegs: {set(by_keg) - seen}')
+        for index, kegs in enumerate(families):
             frame = directory / str(index)
-            compress(source, groups[keg], frame, index == len(kegs) - 1, threads=threads)
+            compress(source, groups[index], frame, index == len(families) - 1, threads=threads)
             with frame.open('rb') as file:
                 digest = hashlib.sha256()
                 for chunk in iter(lambda: file.read(1024 * 1024), b''):
                     digest.update(chunk)
                 sha = digest.hexdigest()
-            metadata['frames'].append({'keg': keg, 'bytes': frame.stat().st_size, 'sha256': sha})
+            metadata['frames'].append({'kegs': kegs, 'bytes': frame.stat().st_size, 'sha256': sha})
         metadata_path.write_text(json.dumps(metadata, indent=2) + '\n')
         controller = directory / 'install.sh'
         subprocess.run([os.getenv('PHP_DARWIN_NODE') or 'node', str(ROOT / 'scripts/installer/generate-install.cjs'),
                         controller, metadata_path, prefix], cwd=ROOT, check=True)
         headers = member_bytes(metadata_name, metadata_path.read_bytes(), 0o644, timestamp)
         headers += member_bytes(CONTROLLER, controller.read_bytes(), 0o755, timestamp)
-        compress(source, groups[''], output, not kegs, headers, threads)
+        compress(source, groups[-1], output, not families, headers, threads)
         with output.open('ab') as dest:
-            for index in range(len(kegs)):
+            for index in range(len(families)):
                 with (directory / str(index)).open('rb') as frame:
                     shutil.copyfileobj(frame, dest)
         return hashlib.sha256(controller.read_bytes()).hexdigest()
@@ -113,7 +122,7 @@ def package(raw, metadata_path, prefix, output, threads=2):
 def prefixes(archive, metadata):
     """Authenticate each suffix and compute a digest for each eligible response."""
     frames = metadata['frames']
-    if [frame['keg'] for frame in frames] != frame_kegs(metadata):
+    if [frame['kegs'] for frame in frames] != frame_groups(metadata):
         raise ValueError('Archive dependency frame layout is stale')
     size = archive.stat().st_size - sum(frame['bytes'] for frame in frames)
     if size <= 0:
@@ -122,7 +131,7 @@ def prefixes(archive, metadata):
     with archive.open('rb') as source:
         running = hashlib.sha256(source.read(size))
         for frame in frames:
-            result.append({'bytes': size, 'sha256': running.hexdigest(), 'keg': frame['keg']})
+            result.append({'bytes': size, 'sha256': running.hexdigest(), 'kegs': frame['kegs']})
             data = source.read(frame['bytes'])
             if not data or len(data) != frame['bytes'] or hashlib.sha256(data).hexdigest() != frame['sha256']:
                 raise ValueError('Invalid dependency frame digest')

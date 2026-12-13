@@ -36,18 +36,23 @@ php_darwin_refresh_release_manifest() {
 # Walk backwards from the last frame. A hole ends the selection so even a
 # partially populated prefix needs at most one successful archive response.
 php_darwin_select_prefix() {
-  local manifest=$1 prefix=$2 candidates keg bytes hash previous=$manifest_archive_bytes
+  local manifest=$1 prefix=$2 candidates keg kegs bytes hash previous=$manifest_archive_bytes
   range_bytes=
   range_hash=
   range_kegs=
   candidates=$(jq -er --arg asset "$asset" '
     [.assets[] | select(.name == $asset)] | select(length == 1) | .[0].prefixes |
     select(type == "array" and length > 0) |
-    reverse[] | [.keg,.bytes,.sha256] | @tsv' "$manifest" 2>/dev/null) || return 0
-  while IFS=$'\t' read -r keg bytes hash; do
+    reverse[] | [(.kegs | join(" ")),.bytes,.sha256] | @tsv' "$manifest" 2>/dev/null) || return 0
+  while IFS=$'\t' read -r kegs bytes hash; do
     [[ "$bytes" =~ ^[1-9][0-9]{0,9}$ && "$hash" =~ ^[a-f0-9]{64}$ ]] || break
-    [ "$bytes" -lt "$previous" ] && php_darwin_reusable_keg "$prefix" "$keg" || break
-    range_kegs="${range_kegs:+$range_kegs }$keg"
+    [ "$bytes" -lt "$previous" ] && [ -n "$kegs" ] || break
+    local -a members
+    read -ra members <<< "$kegs"
+    for keg in "${members[@]}"; do
+      php_darwin_reusable_keg "$prefix" "$keg" || break 2
+    done
+    range_kegs="${range_kegs:+$range_kegs }$kegs"
     range_hash=$hash
     range_bytes=$bytes
     previous=$bytes

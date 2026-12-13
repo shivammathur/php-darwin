@@ -253,8 +253,10 @@ extract_base() {
 extract_frame() {
   # The bounded reader can close the upstream pipe at the next frame.
   # Require a successful reader and a complete verified Zstd stream.
-  tail -c "+$(($2 + 1))" "$archive" | head -c "$3" |
-    tar --ignore-zeros -xkmpf - --no-same-owner --numeric-owner -C "$prefix" "$1"
+  local offset=$1 bytes=$2
+  shift 2
+  tail -c "+$((offset + 1))" "$archive" | head -c "$bytes" |
+    tar --ignore-zeros -xkmpf - --no-same-owner --numeric-owner -C "$prefix" "$@"
   local statuses=("${PIPESTATUS[@]}")
   [ "${statuses[1]}" -eq 0 ] && [ "${statuses[2]}" -eq 0 ]
 }
@@ -266,16 +268,23 @@ if [[ "$tar_version" == *bsdtar* ]] && [ -n "$frames" ]; then
     # A compact inclusion can name the rack or the full keg. Do not ask
     # bsdtar to find those records in the base stream.
     awk -F '\t' 'FILENAME == ARGV[1] {
-      if ($1 != "") { omit[$1]=1; sub("/[^/]+$", "", $1); omit[$1]=1 }
+      count=split($1, paths, " ")
+      for (i=1; i<=count; i++) {
+        omit[paths[i]]=1; sub("/[^/]+$", "", paths[i]); omit[paths[i]]=1
+      }
       next
     } !($0 in omit)' <(printf '%s' "$frames") "$extract_inclusions" > "$extract_exclusions" || exit 1
     extract_options=(-T "$extract_exclusions")
   fi
-  while IFS=$'\t' read -r keg start length; do
-    [ -n "$keg" ] || continue
+  while IFS=$'\t' read -r kegs start length; do
+    [ -n "$kegs" ] || continue
     base_bytes=$start
-    grep -Fxq "$keg" "$extract_members" || continue
-    extract_frame "$keg" "$start" "$length" &
+    needed=()
+    for keg in $kegs; do
+      if grep -Fxq "$keg" "$extract_members"; then needed+=("$keg"); fi
+    done
+    [ "${#needed[@]}" -gt 0 ] || continue
+    extract_frame "$start" "$length" "${needed[@]}" &
     frame_pids+=("$!")
   done <<< "$frames"
   head -c "$base_bytes" "$archive" | extract_base -

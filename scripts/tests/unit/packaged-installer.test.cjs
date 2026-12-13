@@ -208,14 +208,14 @@ test('bootstrap selects one authenticated prefix only for a contiguous suffix of
   fs.writeFileSync(path.join(tree, member), 'printf "verified %s\\n" "$PHP_DARWIN_OMITTED_KEGS"\n');
   const compress = data => execFileSync('zstd', ['-qc'], {input:data});
   const base = compress(execFileSync('tar', ['-cf','-','-C',tree,member]));
-  const icu = 'Cellar/icu4c@79/79.1', aspell = 'Cellar/aspell/0.60.8.3_1';
+  const older = 'Cellar/icu4c@78/78.3_1', icu = 'Cellar/icu4c@79/79.1', aspell = 'Cellar/aspell/0.60.8.3_1';
   const middle = Buffer.concat([base,compress('icu')]), full = Buffer.concat([middle,compress('aspell')]);
   const hash = digest(full), name = 'php_8.5-nts-release+darwin_arm64.tar.zst';
   const manifest = path.join(directory,'manifest.json'), output = path.join(directory,'install.sh');
   fs.writeFileSync(manifest, JSON.stringify({schema:1,php_version:'8.5',assets:[{
     architecture:'arm64',build:'release',thread_safety:'nts',minimum_macos:15,name,bytes:full.length,
     download:name.replace('.tar.zst','.'+hash+'.tar.zst'),sha256:hash,
-    prefixes:[{keg:icu,bytes:base.length,sha256:digest(base)},{keg:aspell,bytes:middle.length,sha256:digest(middle)}]
+    prefixes:[{kegs:[older,icu],bytes:base.length,sha256:digest(base)},{kegs:[aspell],bytes:middle.length,sha256:digest(middle)}]
   }]}));
   fs.writeFileSync(output,generate({output,manifest}).replace('select_prefix=/opt/homebrew',`select_prefix='${prefix}'`));
   const requests = [];
@@ -250,7 +250,9 @@ test('bootstrap selects one authenticated prefix only for a contiguous suffix of
   install(icu);
   await run(['full']);
   install(aspell);
-  await run([part],aspell+' '+icu);
+  await run([longer],aspell);
+  install(older);
+  await run([part],aspell+' '+older+' '+icu);
   const receipt = path.join(prefix,icu,'INSTALL_RECEIPT.json');
   fs.writeFileSync(receipt,'invalid');
   await run([longer],aspell);
