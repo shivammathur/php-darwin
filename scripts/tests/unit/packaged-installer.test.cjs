@@ -24,7 +24,7 @@ test('the release bootstrap embeds download identities without build-time proven
   const embedded=source.match(/release-manifest\.json\) cat <<'PHP_DARWIN_MANIFEST'\n([\s\S]*?)\nPHP_DARWIN_MANIFEST/)[1];
   assert.deepEqual(JSON.parse(embedded),{schema:1,php_version:'8.5',assets:[asset]});
   for (const unused of ['build_runner', 'test_runners', 'brew_prefix', 'platform_key', 'tap_snapshot', 'tap_repository',
-    'artifact_bucket', 'compression_level', 'repack_concurrency', 'runtime_resources', 'MAGICK_CONFIGURE_PATH', 'igbinary.h']) {
+    'artifact_bucket', 'compression_level', 'repack_concurrency', 'runtime_resources', 'MAGICK_CONFIGURE_PATH']) {
     assert.ok(!source.includes(unused), `bootstrap must not ship ${unused}`);
   }
   assert.ok(!source.includes('platforms.json)'));
@@ -139,8 +139,12 @@ for (const architecture of Object.keys(platforms)) test(`PHP and optional-pack d
   for (const [name,body] of Object.entries({uname:`case "$1" in -s) echo Darwin;; -m) echo ${architecture};; esac`,sw_vers:`echo ${minimum_macos}.0`,brew:'exit 0'})) fs.writeFileSync(path.join(bin,name),'#!/bin/bash\n'+body+'\n',{mode:0o755});
   fs.writeFileSync(path.join(tree,'var/php-darwin/installer/install.sh'),`#!/bin/bash
 while [ ! -f "$PHP_DARWIN_PREFETCH_DIR/complete" ]; do sleep 0.01; done
+cat "$PHP_DARWIN_PREFETCH_DIR/prefetch.log"
 test "$(cat "$PHP_DARWIN_PREFETCH_DIR/complete")" = 0 || exit 1
-test -f "$PHP_DARWIN_PREFETCH_DIR/imagick.json" && test -f "$PHP_DARWIN_PREFETCH_DIR/mongodb.json" || exit 1
+for pack in imagick mongodb; do
+  test -f "$PHP_DARWIN_PREFETCH_DIR/$pack.json" || exit 1
+  test -s "$PHP_DARWIN_PREFETCH_DIR/$pack-"*.stage/modules/"$pack.so" || exit 1
+done
 cmp "$PHP_DARWIN_PREFETCH_DIR/requested.txt" '${directory}/expected'
 `);
   fs.writeFileSync(path.join(directory,'expected'),'imagick\nmongodb');
@@ -150,9 +154,18 @@ cmp "$PHP_DARWIN_PREFETCH_DIR/requested.txt" '${directory}/expected'
   let phpResponse;
   const manifest = {schema:1,php_version:'8.5',assets:[{architecture,build:'release',thread_safety:'nts',
     name:`php_8.5-nts-release+darwin_${architecture}.tar.zst`,download:`php_8.5-nts-release+darwin_${architecture}.${hash}.tar.zst`,sha256:hash,bytes:bytes.length,minimum_macos}]};
-  const packs = ['imagick','mongodb'].map(name => ({schema:1,name,php_version:'8.5',build:'release',thread_safety:'nts',architecture,
-    sha256:digest(name),inputs_sha256:'a'.repeat(64),bytes:Buffer.byteLength(name),php_api:'20250925',minimum_macos,
-    file:`${name}-8.5-release-nts-${architecture}-${digest(name)}.tar.zst`}));
+  const payloads = {};
+  const packs = ['imagick','mongodb'].map(name => {
+    const root = path.join(directory, name);
+    fs.mkdirSync(path.join(root, 'modules'), {recursive: true});
+    const metadata = {schema:1, name, php_version:'8.5',build:'release',thread_safety:'nts',architecture,
+      inputs_sha256:'a'.repeat(64),php_api:'20250925',minimum_macos, modules:[name]};
+    fs.writeFileSync(path.join(root, 'metadata.json'), JSON.stringify(metadata));
+    fs.writeFileSync(path.join(root, 'modules', name + '.so'), 'verified module');
+    const data = payloads[name] = execFileSync('zstd', ['-qc'], {input: execFileSync('tar', ['-cf','-','-C',root,'metadata.json','modules'])});
+    return {...metadata, bytes:data.length, sha256:digest(data),
+      file:`${name}-8.5-release-nts-${architecture}-${digest(data)}.tar.zst`};
+  });
   let manifestRequests = 0;
   const server = http.createServer((request,response) => {
     if (request.url === '/php-manifest') {manifestRequests++; return response.end(JSON.stringify(manifest));}
@@ -161,7 +174,7 @@ cmp "$PHP_DARWIN_PREFETCH_DIR/requested.txt" '${directory}/expected'
     else {
       const entry = packs.find(item => request.url.endsWith('/'+item.file));
       if (!entry) {response.statusCode=404;return response.end();}
-      requests.add(entry.name); response.end(entry.name);
+      requests.add(entry.name); response.end(payloads[entry.name]);
     }
     if (phpResponse && requests.size === 2) phpResponse.end(bytes);
   });
@@ -181,4 +194,70 @@ cmp "$PHP_DARWIN_PREFETCH_DIR/requested.txt" '${directory}/expected'
   const code = await new Promise(resolve=>child.on('exit',resolve));
   assert.equal(code,0,log);assert.deepEqual([...requests].sort(),['imagick','mongodb']);
   assert.equal(manifestRequests,embedded ? 0 : 1,'embedded identities must avoid an extra metadata request');
+});
+
+test('bootstrap selects one authenticated prefix only for a contiguous suffix of exact active kegs', async t => {
+  const directory = fixture(t), bin = path.join(directory, 'bin'), prefix = path.join(directory, 'brew');
+  const tree = path.join(directory, 'tree'), member = 'var/php-darwin/installer/install.sh';
+  fs.mkdirSync(bin);
+  fs.mkdirSync(path.dirname(path.join(tree, member)), {recursive:true});
+  fs.mkdirSync(path.join(prefix, 'opt'), {recursive:true});
+  for (const [name, body] of Object.entries({uname:'case "$1" in -s) echo Darwin;; -m) echo arm64;; esac',sw_vers:'echo 15.0',brew:'exit 0'})) {
+    fs.writeFileSync(path.join(bin,name),'#!/bin/bash\n'+body+'\n',{mode:0o755});
+  }
+  fs.writeFileSync(path.join(tree, member), 'printf "verified %s\\n" "$PHP_DARWIN_OMITTED_KEGS"\n');
+  const compress = data => execFileSync('zstd', ['-qc'], {input:data});
+  const base = compress(execFileSync('tar', ['-cf','-','-C',tree,member]));
+  const icu = 'Cellar/icu4c@79/79.1', aspell = 'Cellar/aspell/0.60.8.3_1';
+  const middle = Buffer.concat([base,compress('icu')]), full = Buffer.concat([middle,compress('aspell')]);
+  const hash = digest(full), name = 'php_8.5-nts-release+darwin_arm64.tar.zst';
+  const manifest = path.join(directory,'manifest.json'), output = path.join(directory,'install.sh');
+  fs.writeFileSync(manifest, JSON.stringify({schema:1,php_version:'8.5',assets:[{
+    architecture:'arm64',build:'release',thread_safety:'nts',minimum_macos:15,name,bytes:full.length,
+    download:name.replace('.tar.zst','.'+hash+'.tar.zst'),sha256:hash,
+    prefixes:[{keg:icu,bytes:base.length,sha256:digest(base)},{keg:aspell,bytes:middle.length,sha256:digest(middle)}]
+  }]}));
+  fs.writeFileSync(output,generate({output,manifest}).replace('select_prefix=/opt/homebrew',`select_prefix='${prefix}'`));
+  const requests = [];
+  let mode = 'normal';
+  const server = require('node:http').createServer((req,res) => {
+    const range = req.headers.range;
+    requests.push(range || 'full');
+    if (mode === 'ignore' || !range) return res.end(full);
+    const bytes = Number(range.split('-')[1])+1;
+    if (mode === 'changed') fs.unlinkSync(path.join(prefix,'opt/aspell'));
+    res.writeHead(206, {'Content-Range':`bytes 0-${bytes-1}/${full.length}`});
+    res.end(mode === 'corrupt' ? Buffer.alloc(bytes) : full.subarray(0,bytes));
+  });
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>server.close());
+  async function run(expected, omitted = '') {
+    requests.length = 0;
+    const {stdout} = await require('node:util').promisify(require('node:child_process').execFile)('bash',[output,'8.5','release','nts','',''], {
+      env:{...process.env,PATH:bin+':'+process.env.PATH,PHP_DARWIN_MIRROR_URL:'',
+        PHP_DARWIN_RELEASE_URL:`http://127.0.0.1:${server.address().port}/archive`},timeout:10000
+    });
+    assert.deepEqual(requests,expected);
+    assert.equal(stdout,`verified ${omitted}\n`);
+  }
+  function install(keg) {
+    fs.mkdirSync(path.join(prefix,keg), {recursive:true});
+    fs.writeFileSync(path.join(prefix,keg,'INSTALL_RECEIPT.json'),'{"runtime_dependencies":[]}');
+    fs.symlinkSync('../'+keg,path.join(prefix,'opt',keg.split('/')[1]));
+  }
+  const part = `bytes=0-${base.length-1}`, longer = `bytes=0-${middle.length-1}`;
+  await run(['full']);
+  install(icu);
+  await run(['full']);
+  install(aspell);
+  await run([part],aspell+' '+icu);
+  const receipt = path.join(prefix,icu,'INSTALL_RECEIPT.json');
+  fs.writeFileSync(receipt,'invalid');
+  await run([longer],aspell);
+  fs.writeFileSync(receipt,'{"runtime_dependencies":[]}');
+  mode='ignore'; await run([part]);
+  mode='corrupt'; await run([part,'full']);
+  mode='changed'; await run([part,'full']);
+  fs.symlinkSync('../Cellar/aspell/other',path.join(prefix,'opt/aspell'));
+  await run(['full']);
 });

@@ -206,7 +206,7 @@ php_darwin_request_release() {
   local metadata_timeout speed_time speed_limit
   IFS=$'\t' read -r attempts connect_timeout retry_delay retry_after_max metadata_timeout speed_time speed_limit <<< "$policy"
   local headers=(--dump-header "$2.headers")
-  [ -z "${6:-}" ] || range=(--range "$6-")
+  [ -z "${6:-}" ] || range=(--range "$6-${7:-}")
 
   # Retry every failed transfer on either origin, with a fixed attempt limit.
   # Each retry replaces its output at the same requested range offset;
@@ -242,6 +242,20 @@ php_darwin_request_release() {
   fi
   printf '%s\n' "${status:-000}"
   return "$result"
+}
+
+php_darwin_reusable_keg() {
+  local prefix=$1 keg=$2 name receipt
+  [[ "$keg" =~ ^Cellar/(icu4c(@[0-9]+)?|aspell)/[0-9][A-Za-z0-9._+-]*$ ]] || return 1
+  name=${keg#Cellar/}
+  name=${name%/*}
+  receipt="$prefix/$keg/INSTALL_RECEIPT.json"
+  [ ! -L "$prefix/Cellar" ] && [ ! -L "$prefix/Cellar/$name" ] &&
+    [ -d "$prefix/$keg" ] && [ ! -L "$prefix/$keg" ] &&
+    [ ! -L "$prefix/opt" ] && [ -L "$prefix/opt/$name" ] &&
+    [ "$(readlink "$prefix/opt/$name")" = "../$keg" ] &&
+    [ -f "$receipt" ] && [ ! -L "$receipt" ] &&
+    jq -e '.runtime_dependencies | type == "array"' "$receipt" >/dev/null 2>&1
 }
 
 php_darwin_sha256() {
@@ -344,6 +358,27 @@ php_darwin_refresh_release_manifest() {
   manifest_from_embedded=false
 }
 
+# Walk backwards from the last frame. A hole ends the selection so even a
+# partially populated prefix needs at most one successful archive response.
+php_darwin_select_prefix() {
+  local manifest=$1 prefix=$2 candidates keg bytes hash previous=$manifest_archive_bytes
+  range_bytes=
+  range_hash=
+  range_kegs=
+  candidates=$(jq -er --arg asset "$asset" '
+    [.assets[] | select(.name == $asset)] | select(length == 1) | .[0].prefixes |
+    select(type == "array" and length > 0) |
+    reverse[] | [.keg,.bytes,.sha256] | @tsv' "$manifest" 2>/dev/null) || return 0
+  while IFS=$'\t' read -r keg bytes hash; do
+    [[ "$bytes" =~ ^[1-9][0-9]{0,9}$ && "$hash" =~ ^[a-f0-9]{64}$ ]] || break
+    [ "$bytes" -lt "$previous" ] && php_darwin_reusable_keg "$prefix" "$keg" || break
+    range_kegs="${range_kegs:+$range_kegs }$keg"
+    range_hash=$hash
+    range_bytes=$bytes
+    previous=$bytes
+  done <<< "$candidates"
+}
+
 php_darwin_download_release_archive() {
   local archive_http_status
   local mirror_url
@@ -354,6 +389,12 @@ php_darwin_download_release_archive() {
   local resume_bytes='' request_result received_bytes
 
   release_archive_error=
+  omitted_kegs=
+  range_bytes=
+  local select_prefix=${1:-}
+  if [ -n "$select_prefix" ]; then
+    php_darwin_select_prefix "$release_manifest" "$select_prefix"
+  fi
   release_url=${PHP_DARWIN_RELEASE_URL:-https://github.com/$release_repository/releases/download/php-$version/$manifest_download_asset}
   urls+=("$release_url")
   if [ -z "${PHP_DARWIN_RELEASE_URL:-}" ] || [ -n "${PHP_DARWIN_MIRROR_URL:-}" ]; then
@@ -364,6 +405,32 @@ php_darwin_download_release_archive() {
     fi
   fi
   release_archive_error=not-found
+  if [ -n "$range_bytes" ]; then
+    # A range-ignorant origin can satisfy the request with the full archive.
+    # Neither response can authorize execution with the other response's hash.
+    if archive_http_status=$(php_darwin_request_release "${urls[0]}" "$archive" \
+        "$transfer_limit" "$transfer_speed" "$transfer_timeout" 0 "$((range_bytes - 1))") &&
+        { [ "$archive_http_status" = 200 ] || [ "$archive_http_status" = 206 ]; }; then
+      php_darwin_start_archive_hash "$archive"
+      php_darwin_wait_for_archive_hash
+      if [ "$archive_http_status" = 200 ] && [ "$actual_hash" = "$expected_hash" ]; then
+        release_archive_error=
+        return 0
+      fi
+      if [ "$archive_http_status" = 206 ] && [ "$actual_hash" = "$range_hash" ] &&
+          [ "$(wc -c < "$archive")" -eq "$range_bytes" ]; then
+        local keg
+        omitted_kegs=$range_kegs
+        for keg in $range_kegs; do
+          php_darwin_reusable_keg "$select_prefix" "$keg" || { omitted_kegs=; break; }
+        done
+        if [ -n "$omitted_kegs" ]; then release_archive_error=; return 0; fi
+      fi
+    fi
+    # Restart without Range on unsupported responses, corruption or a changed
+    # keg. Never resume a partial selection as if it were the entire asset.
+    rm -f "$archive" || return 1
+  fi
   for release_url in "${urls[@]}"; do
     destination=$archive
     [ -z "$resume_bytes" ] || destination="$archive.remaining"
@@ -424,10 +491,11 @@ if [ -n "$extensions_input" ] && extension_node=$(command -v "${PHP_DARWIN_NODE:
   mkdir -p "$extension_dir" || exit 1
 cat > "$extension_dir/prefetch.cjs" <<'PHP_DARWIN_PREFETCH'
 const fs = require('node:fs'), fsp = fs.promises, path = require('node:path'), crypto = require('node:crypto');
+const {spawn, spawnSync} = require('node:child_process');
 const {pipeline} = require('node:stream/promises');
 const {Readable} = require('node:stream');
 const hex = /^[a-f0-9]{64}$/;
-const configuration = {"versions":["5.6","7.0","7.1","7.2","7.3","7.4","8.0","8.1","8.2","8.3","8.4","8.5","8.6","8.7"],"pack_versions":{"swoole":["5.6","7.0","7.1","7.2","7.3","7.4","8.0","8.1","8.2","8.3","8.4","8.5"]}};
+const configuration = {"versions":["5.6","7.0","7.1","7.2","7.3","7.4","8.0","8.1","8.2","8.3","8.4","8.5","8.6","8.7"],"pack_versions":{"swoole":["5.6","7.0","7.1","7.2","7.3","7.4","8.0","8.1","8.2","8.3","8.4","8.5"]},"headers":{"memcached":{"igbinary":"igbinary.h","msgpack":"php_msgpack.h"},"redis":{"igbinary":"igbinary.h","msgpack":"php_msgpack.h"}}};
 const platforms = {"arm64":{"minimum_macos":15,"minimum_archive_macos":14},"x86_64":{"minimum_macos":15,"minimum_archive_macos":15}};
 const buildConfig = {"extension_max_archive_bytes":180000000};
 const transfers = {"attempts":3,"retry_delay":1,"retry_after_max":30,"metadata":{"timeout":30,"max_bytes":2000000},"archive":{"timeout":300}};
@@ -582,11 +650,103 @@ function selectRequested(input, candidates = packs) {
       token.startsWith(`${module}-`) || token.startsWith(`${module}@`))))
     .map(([name]) => name);
 }
+function command(program, args, options = {}) {
+  const result = spawnSync(program, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });
+  if (result.error || result.status !== 0) throw result.error || new Error(`${program} ${args.join(' ')} failed (${result.status}): ${result.stderr || result.stdout}`);
+  return result.stdout.trim();
+}
+function digest(data) { return crypto.createHash('sha256').update(data).digest('hex'); }
+function inspectTree(root) {
+  function walk(directory) {
+    for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
+      const file = path.join(directory, item.name);
+      if (item.isSymbolicLink()) {
+        const target = fs.readlinkSync(file);
+        if (path.isAbsolute(target) || !path.resolve(path.dirname(file), target).startsWith(root + path.sep) ||
+            !fs.realpathSync(file).startsWith(fs.realpathSync(root) + path.sep)) throw new Error('Unsafe pack symlink');
+      } else if (item.isDirectory()) walk(file);
+      else if (!item.isFile()) throw new Error('Unsupported pack member');
+    }
+  }
+  walk(root);
+}
+function readEntry(directory, name) {
+  if (!Object.hasOwn(packs, name)) throw new Error('Unknown extension pack');
+  const entry = validateEntry(JSON.parse(fs.readFileSync(path.join(directory, `${name}.json`), 'utf8')));
+  if (entry.name !== name) throw new Error('Extension cache name mismatch');
+  return entry;
+}
+function verifyArchive(directory, entry) {
+  const archive = path.join(directory, entry.file);
+  const data = fs.readFileSync(archive);
+  if (data.length !== entry.bytes || digest(data) !== entry.sha256) throw new Error('Extension archive changed after download');
+  return archive;
+}
+function preparedMetadata(stage, entry) {
+  if (!fs.lstatSync(stage).isDirectory()) throw new Error('Invalid extension staging directory');
+  inspectTree(stage);
+  const metadata = JSON.parse(fs.readFileSync(path.join(stage, 'metadata.json'), 'utf8'));
+  if (metadata.schema !== 1 || key(metadata) !== key(entry) || metadata.php_api !== entry.php_api || metadata.release !== entry.release ||
+      metadata.inputs_sha256 !== entry.inputs_sha256 || JSON.stringify(metadata.modules) !== JSON.stringify(packs[entry.name])) {
+    throw new Error('Extension archive metadata mismatch');
+  }
+  for (const module of metadata.modules) {
+    if (!fs.lstatSync(path.join(stage, 'modules', `${module}.so`)).isFile()) throw new Error('Missing extension module');
+  }
+  if (JSON.stringify(metadata.headers) !== JSON.stringify(entry.headers) ||
+      (metadata.headers !== undefined &&
+       JSON.stringify(metadata.headers) !== JSON.stringify(Object.keys(configuration.headers[metadata.name] || {})))) throw new Error('Invalid pack headers');
+  for (const module of metadata.headers || []) {
+    const header = path.join(stage, 'headers', module, configuration.headers[metadata.name][module]);
+    if (!fs.lstatSync(header).isFile()) throw new Error(`Missing ${module} development headers`);
+  }
+  return metadata;
+}
+function prepareArchive(directory, name) {
+  const entry = readEntry(directory, name);
+  const archive = verifyArchive(directory, entry);
+  const ready = path.resolve(directory, `${name}-${entry.sha256}.stage`);
+  const stage = fs.mkdtempSync(path.resolve(directory, `.prepare-${name}-`));
+  try {
+    const listing = command('tar', ['--zstd', '-tf', archive]).split('\n');
+    if (!listing.every(member => safePath(member.replace(/\/$/, '')))) throw new Error('Unsafe extension archive path');
+    command('tar', ['--zstd', '--no-same-owner', '-xf', archive, '-C', stage]);
+    preparedMetadata(stage, entry);
+    fs.renameSync(stage, ready);
+    return ready;
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
+}
+function prepareDownloaded(directory, name) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [__filename, 'prepare', directory, name], { stdio: 'inherit' });
+    child.once('error', reject);
+    child.once('exit', code => code === 0 ? resolve() : reject(new Error(`Preparing ${name} failed (${code})`)));
+  });
+}
 (async () => {
+  if (process.argv[2] === 'prepare') {
+    prepareArchive(process.argv[3], process.argv[4]);
+    return;
+  }
+  // The shell owns this private directory. Drain preparation workers before
+  // allowing it to remove the directory on cancellation.
+  const workers = new Set();
+  process.once('SIGTERM', async () => {
+    await Promise.allSettled([...workers]);
+    process.exit(143);
+  });
   const [directory, input, php_version, build, thread_safety, architecture] = process.argv.slice(2);
   const names = selectRequested(input);
   fs.writeFileSync(path.join(directory, 'requested.txt'), names.join('\n'));
-  if (names.length) await prefetch(directory, {php_version, build, thread_safety, architecture}, names, {prepare: async () => {}});
+  if (names.length) await prefetch(directory, {php_version, build, thread_safety, architecture}, names, {
+    prepare: async (root, name) => {
+      const worker = prepareDownloaded(root, name);
+      workers.add(worker);
+      try { await worker; } finally { workers.delete(worker); }
+    }
+  });
 })().catch(error => {console.error(error.message); process.exitCode = 1;});
 PHP_DARWIN_PREFETCH
 
@@ -603,6 +763,11 @@ fi
 archive="$tmp_dir/$asset"
 release_manifest="$tmp_dir/manifest.json"
 manifest_from_embedded=false
+omitted_kegs=
+case "$arch" in
+  arm64) select_prefix=/opt/homebrew ;;
+  x86_64) select_prefix=/usr/local ;;
+esac
 if [ -n "$local_archive" ]; then
   archive=$(cd "$(dirname "$local_archive")" && pwd)/$(basename "$local_archive")
   expected_hash=$(php_darwin_checksum_from_file "$archive.sha256" "$asset") || php_darwin_die 'missing local archive checksum'
@@ -610,10 +775,10 @@ if [ -n "$local_archive" ]; then
 else
   php_darwin_read_config release-manifest.json > "$release_manifest"
   if php_darwin_use_release_manifest "$release_manifest"; then manifest_from_embedded=true; else php_darwin_refresh_release_manifest; fi
-  if ! php_darwin_download_release_archive; then
+  if ! php_darwin_download_release_archive "$select_prefix"; then
     if [ "$manifest_from_embedded" = true ] && [ "$release_archive_error" = not-found ]; then
       php_darwin_refresh_release_manifest
-      php_darwin_download_release_archive || php_darwin_die 'could not download the current PHP archive'
+      php_darwin_download_release_archive "$select_prefix" || php_darwin_die 'could not download the current PHP archive'
     else php_darwin_die "could not download PHP archive: $release_archive_error"; fi
   fi
 fi
@@ -625,7 +790,7 @@ statuses=("${PIPESTATUS[@]}")
 if [ "${statuses[0]}" -eq 70 ] && grep -Eq '^zstd: error 70 : Write error : .*Broken pipe *$' "$tmp_dir/zstd.log"; then statuses[0]=141; fi
 [ "${statuses[1]}" -eq 0 ] && { [ "${statuses[0]}" -eq 0 ] || [ "${statuses[0]}" -eq 141 ]; } && [ -s "$tmp_dir/install.sh" ] || php_darwin_die 'archive has no readable packaged installer'
 bash -n "$tmp_dir/install.sh" || php_darwin_die 'invalid packaged installer'
-PHP_DARWIN_PREFETCH_DIR="${extension_prefetch_pid:+$extension_dir}" PHP_DARWIN_PREFETCH_PID="$extension_prefetch_pid" \
+PHP_DARWIN_OMITTED_KEGS="$omitted_kegs" PHP_DARWIN_PREFETCH_DIR="${extension_prefetch_pid:+$extension_dir}" PHP_DARWIN_PREFETCH_PID="$extension_prefetch_pid" \
   bash "$tmp_dir/install.sh" "$version" "$build" "$ts" "$archive" "$extensions_input" &
 installer_pid=$!
 status=0

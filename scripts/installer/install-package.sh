@@ -30,6 +30,27 @@ else
   brew_prefix=$(brew --prefix) || php_darwin_die 'could not determine the Homebrew prefix'
 fi
 [ "$brew_prefix" = "$expected_prefix" ] || php_darwin_die "architecture $arch requires Homebrew at $expected_prefix, found $brew_prefix"
+# The authenticated controller knows the exact suffix order and lengths.
+# Older bootstraps and local archive installs always supply every frame.
+remaining_omissions=${PHP_DARWIN_OMITTED_KEGS:-}
+frame_plan=
+if [ -n "$dependency_frames" ]; then
+  frame_end=$(wc -c < "$local_archive" | tr -d '[:space:]') || exit 1
+  while IFS=$'\t' read -r frame_keg frame_bytes; do
+    if [ -n "$remaining_omissions" ]; then
+      [ "${remaining_omissions%% *}" = "$frame_keg" ] &&
+        php_darwin_reusable_keg "$brew_prefix" "$frame_keg" ||
+        php_darwin_die 'dependency changed during download'
+      remaining_omissions=${remaining_omissions#"$frame_keg"}
+      remaining_omissions=${remaining_omissions# }
+      continue
+    fi
+    frame_end=$((frame_end - frame_bytes))
+    [ "$frame_end" -gt 0 ] || php_darwin_die 'invalid dependency frame length'
+    frame_plan="$frame_plan$frame_keg"$'\t'"$frame_end"$'\t'"$frame_bytes"$'\n'
+  done <<< "$dependency_frames"
+fi
+[ -z "$remaining_omissions" ] || php_darwin_die 'invalid dependency frame selection'
 internal_metadata_dir="$brew_prefix/${internal_metadata_path%/*}"
 case "$tap_snapshot" in var/php-darwin/*) ;; *)
   php_darwin_die "unsafe Homebrew tap snapshot path: $tap_snapshot"
@@ -773,7 +794,7 @@ archive_mutation_started=true
 tap_snapshot_extracted=true
 printf '%s\n' var/php-darwin/installer/install.sh >> "$exclude_file" || exit 1
 bash "$script_dir/extract.sh" "$archive" "$brew_prefix" "$exclude_file" \
-  "$managed_paths_file" "$package_kegs_file" || \
+  "$managed_paths_file" "$package_kegs_file" "$frame_plan" || \
   php_darwin_die "could not extract $asset into Homebrew"
 
 PHP_DARWIN_PHASE=homebrew.tap

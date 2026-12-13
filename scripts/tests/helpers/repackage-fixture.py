@@ -55,6 +55,11 @@ with tempfile.TemporaryDirectory() as temporary:
         file = tree / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(data)
+    kegs = ['Cellar/icu4c@79/79.1', 'Cellar/aspell/0.60.8.3_1']
+    for keg in kegs:
+        metadata['packages'].append({'name':keg.split('/')[1], 'opt_target':'../'+keg, 'keg_only':True})
+        write(keg + '/INSTALL_RECEIPT.json', '{"runtime_dependencies":[]}')
+        write(keg + '/lib/sentinel', keg)
     write('var/php-darwin/' + archive_name.replace('.tar.zst','.json'), json.dumps(metadata, indent=2)+'\n')
     write(f'Cellar/php/{SEMVER}/INSTALL_RECEIPT.json', json.dumps({'runtime_dependencies':[]}))
     write(f'Cellar/php/{SEMVER}/bin/php', 'unchanged payload\n')
@@ -98,6 +103,48 @@ with tempfile.TemporaryDirectory() as temporary:
     expected.update(name=archive_name,sha256=module.digest(archive),bytes=archive.stat().st_size)
     proof = module.repack(archive, expected, root/'out', root/'evidence')
     assert proof['payload_members_unchanged'] > 5 and proof['php_rebuilt'] is False
+    from archive_frames import prefixes
+    packaged_path = root/'out'/archive_name
+    packaged_metadata = json.loads((root/'out'/archive_name.replace('.tar.zst','.json')).read_text())
+    frames = packaged_metadata['frames']
+    assert [f['keg'] for f in frames] == kegs
+    boundaries = prefixes(packaged_path, packaged_metadata)
+    data = packaged_path.read_bytes()
+    for index, cut in enumerate(boundaries):
+        part = data[:cut['bytes']]
+        assert hashlib.sha256(part).hexdigest() == cut['sha256']
+        assert cut['keg'] == kegs[index]
+        assert data[cut['bytes']:cut['bytes']+4] == bytes.fromhex('28b52ffd')
+    corrupted = root/'corrupt.tar.zst'
+    corrupted.write_bytes(data[:-1]+bytes([data[-1]^1]))
+    try: prefixes(corrupted, packaged_metadata)
+    except ValueError: pass
+    else: raise AssertionError('published an invalid dependency frame')
+    # Original installers read the complete tar. New controllers can also
+    # read any authenticated prefix and must leave existing kegs untouched.
+    paths = [n for n in run('tar', '-tf', str(packaged_path)).splitlines()
+             if not n.startswith('Cellar/') and n != module.CONTROLLER]
+    (root/'managed').write_text(''.join(n+'\n' for n in paths))
+    (root/'kegs').write_text(''.join(n+'\n' for n in kegs+[f'Cellar/php/{SEMVER}']))
+    for index, (downloaded, present) in enumerate([(2, []),(2, [kegs[0]]),(2, kegs),(1, kegs[1:]),(0, kegs)]):
+        dest = root / f'install-{index}'
+        dest.mkdir()
+        for keg in present:
+            sentinel = dest/keg/'lib/sentinel'
+            sentinel.parent.mkdir(parents=True)
+            sentinel.write_text('preserved')
+        (root/'exclude').write_text(''.join(n+'\n' for n in [module.CONTROLLER,*present]))
+        selected = root/'selected.tar.zst'
+        selected.write_bytes(data[:boundaries[downloaded]['bytes']] if downloaded < 2 else data)
+        plan = ''.join(f"{cut['keg']}\t{cut['bytes']}\t{frame['bytes']}\n" for cut,frame in
+                       reversed(list(zip(boundaries,frames))[:downloaded]))
+        run('bash', str(ROOT/'scripts/installer/extract.sh'), str(selected), str(dest),
+            str(root/'exclude'), str(root/'managed'), str(root/'kegs'), plan)
+        for keg in kegs:
+            assert (dest/keg/'lib/sentinel').read_text() == ('preserved' if keg in present else keg)
+        assert (dest/'bin/php').read_text() == 'unchanged payload\n'
+        assert not (dest/module.CONTROLLER).exists()
+
     packaged = list(module.members(root/'out'/archive_name)) # first two member identities, bodies read below independently
     assert packaged[0][0].name.endswith('.json') and packaged[1][0].name == module.CONTROLLER
     def inventory(file):

@@ -2,9 +2,8 @@
 """Linux packaging migration. Preserve all payload bytes and tar attributes."""
 import argparse
 import concurrent.futures
-import copy
 import hashlib
-import io
+import sys
 import json
 import os
 from pathlib import Path
@@ -15,7 +14,8 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTROLLER = 'var/php-darwin/installer/install.sh'
+sys.path.insert(0, str(ROOT / 'scripts/build'))
+from archive_frames import CONTROLLER, package as package_archive
 TRANSFERS = json.loads((ROOT / 'conf/transfers.json').read_text())
 
 def digest(file):
@@ -62,7 +62,6 @@ def repack(archive, expected, output, evidence, baseline=False):
     with tempfile.TemporaryDirectory(prefix='php-repack-') as directory:
         directory = Path(directory)
         metadata = None
-        original_metadata = None
         for member, stream in members(archive):
             if member.name in before:
                 raise ValueError(f'Duplicate archive member: {member.name}')
@@ -70,7 +69,7 @@ def repack(archive, expected, output, evidence, baseline=False):
             before[member.name] = record(member, content)
             if member.name == metadata_member:
                 metadata = json.loads(content)
-                original_metadata = member
+                if not member.isfile(): raise ValueError("Invalid metadata")
             elif (member.isfile() and member.name.endswith('/INSTALL_RECEIPT.json')) or member.name.startswith('var/php-darwin/homebrew-php/'):
                 receipt = directory / member.name
                 receipt.parent.mkdir(parents=True, exist_ok=True)
@@ -88,7 +87,7 @@ def repack(archive, expected, output, evidence, baseline=False):
                 elif member.isdir():
                     receipt.mkdir(exist_ok=True)
                 else: raise ValueError('Unsupported tap member')
-        if not metadata or not original_metadata.isfile():
+        if not metadata:
             raise ValueError('Missing archive metadata')
         for field in ('architecture', 'build', 'thread_safety', 'minimum_macos'):
             if metadata[field] != expected[field]:
@@ -116,42 +115,18 @@ def repack(archive, expected, output, evidence, baseline=False):
         subprocess.run(['bash', str(ROOT / 'scripts/installer/validate-tap.sh'), str(directory / metadata['tap_snapshot']),
                         metadata['php_version'], metadata['source_hash'], package['tap_repository'],
                         metadata['homebrew_php_commit'], package['tap_branch']], check=True, stdout=subprocess.DEVNULL)
-        controller = directory / 'install.sh' 
-        subprocess.run(['node', str(ROOT / 'scripts/installer/generate-install.cjs'), str(controller), str(metadata_file), str(directory)], check=True)
         configuration = json.loads((ROOT / 'conf/build.json').read_text())
         output.mkdir(parents=True, exist_ok=True)
         destination = output / name
-        compressor = subprocess.Popen(['zstd', '--ultra', '-' + str(configuration['compression_level']), '--long=' + str(configuration['compression_long']), '-T2', '-q', '-f', '-o', str(destination)], stdin=subprocess.PIPE)
-        try:
-            with tarfile.open(fileobj=compressor.stdin, mode='w|', format=tarfile.PAX_FORMAT) as target:
-                info = copy.deepcopy(original_metadata)
-                content = metadata_file.read_bytes()
-                info.size = len(content)
-                if 'size' in info.pax_headers: info.pax_headers['size'] = str(info.size)
-                target.addfile(info, io.BytesIO(content))
-                info = tarfile.TarInfo(CONTROLLER)
-                content = controller.read_bytes()
-                info.size, info.mode, info.mtime = len(content), 0o755, original_metadata.mtime
-                target.addfile(info, io.BytesIO(content))
-                for member, stream in members(archive):
-                    if member.name in (metadata_member, CONTROLLER):
-                        if stream: stream.read()
-                        continue
-                    # PAX_FORMAT introduces a new `path` field for long USTAR
-                    # names. Keep members without PAX attributes in GNU format,
-                    # which supports long names without adding PAX attributes.
-                    target.format = tarfile.PAX_FORMAT if member.pax_headers else tarfile.GNU_FORMAT
-                    target.addfile(member, stream)
-        finally:
-            compressor.stdin.close()
-            if compressor.wait() != 0:
-                raise RuntimeError('Compression failed')
+        raw = directory / 'payload.tar'
+        subprocess.run(['zstd', '-qd', archive, '-o', raw], check=True)
+        controller_sha = package_archive(raw, metadata_file, directory, destination)
         after = {}
         for member, stream in members(destination):
             if member.name in after: raise ValueError('Duplicate output member')
             after[member.name] = record(member, stream.read() if stream else None)
         payload_count = verify_payload(before, after, (metadata_member, CONTROLLER))
-        if after[metadata_member]['sha256'] != digest(metadata_file) or after[CONTROLLER]['sha256'] != digest(controller):
+        if after[metadata_member]['sha256'] != digest(metadata_file) or after[CONTROLLER]['sha256'] != controller_sha:
             raise ValueError('Installer/metadata verification failed')
         if list(after)[:2] != [metadata_member, CONTROLLER] or after[CONTROLLER]['mode'] != 0o755:
             raise ValueError('Packaged installer must be executable and immediately follow metadata')
@@ -162,7 +137,7 @@ def repack(archive, expected, output, evidence, baseline=False):
         (output / (name + '.sha256')).write_text(f'{sha}  {name}\n')
         evidence.mkdir(parents=True, exist_ok=True)
         proof = {'archive': name, 'input_sha256': expected['sha256'], 'sha256': sha, 'payload_members_unchanged': payload_count,
-                 'installer_sha256': digest(controller), 'php_rebuilt': False, 'platform': os.uname().sysname,
+                 'installer_sha256': controller_sha, 'php_rebuilt': False, 'platform': os.uname().sysname,
                  'previous_baseline': original_baseline,
                  'baseline': {field: metadata[field] for field in ('minimum_macos', 'platform_key')}}
         (evidence / (name + '.json')).write_text(json.dumps(proof, indent=2) + '\n')

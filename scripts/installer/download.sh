@@ -33,6 +33,27 @@ php_darwin_refresh_release_manifest() {
   manifest_from_embedded=false
 }
 
+# Walk backwards from the last frame. A hole ends the selection so even a
+# partially populated prefix needs at most one successful archive response.
+php_darwin_select_prefix() {
+  local manifest=$1 prefix=$2 candidates keg bytes hash previous=$manifest_archive_bytes
+  range_bytes=
+  range_hash=
+  range_kegs=
+  candidates=$(jq -er --arg asset "$asset" '
+    [.assets[] | select(.name == $asset)] | select(length == 1) | .[0].prefixes |
+    select(type == "array" and length > 0) |
+    reverse[] | [.keg,.bytes,.sha256] | @tsv' "$manifest" 2>/dev/null) || return 0
+  while IFS=$'\t' read -r keg bytes hash; do
+    [[ "$bytes" =~ ^[1-9][0-9]{0,9}$ && "$hash" =~ ^[a-f0-9]{64}$ ]] || break
+    [ "$bytes" -lt "$previous" ] && php_darwin_reusable_keg "$prefix" "$keg" || break
+    range_kegs="${range_kegs:+$range_kegs }$keg"
+    range_hash=$hash
+    range_bytes=$bytes
+    previous=$bytes
+  done <<< "$candidates"
+}
+
 php_darwin_download_release_archive() {
   local archive_http_status
   local mirror_url
@@ -43,6 +64,12 @@ php_darwin_download_release_archive() {
   local resume_bytes='' request_result received_bytes
 
   release_archive_error=
+  omitted_kegs=
+  range_bytes=
+  local select_prefix=${1:-}
+  if [ -n "$select_prefix" ]; then
+    php_darwin_select_prefix "$release_manifest" "$select_prefix"
+  fi
   release_url=${PHP_DARWIN_RELEASE_URL:-https://github.com/$release_repository/releases/download/php-$version/$manifest_download_asset}
   urls+=("$release_url")
   if [ -z "${PHP_DARWIN_RELEASE_URL:-}" ] || [ -n "${PHP_DARWIN_MIRROR_URL:-}" ]; then
@@ -53,6 +80,32 @@ php_darwin_download_release_archive() {
     fi
   fi
   release_archive_error=not-found
+  if [ -n "$range_bytes" ]; then
+    # A range-ignorant origin can satisfy the request with the full archive.
+    # Neither response can authorize execution with the other response's hash.
+    if archive_http_status=$(php_darwin_request_release "${urls[0]}" "$archive" \
+        "$transfer_limit" "$transfer_speed" "$transfer_timeout" 0 "$((range_bytes - 1))") &&
+        { [ "$archive_http_status" = 200 ] || [ "$archive_http_status" = 206 ]; }; then
+      php_darwin_start_archive_hash "$archive"
+      php_darwin_wait_for_archive_hash
+      if [ "$archive_http_status" = 200 ] && [ "$actual_hash" = "$expected_hash" ]; then
+        release_archive_error=
+        return 0
+      fi
+      if [ "$archive_http_status" = 206 ] && [ "$actual_hash" = "$range_hash" ] &&
+          [ "$(wc -c < "$archive")" -eq "$range_bytes" ]; then
+        local keg
+        omitted_kegs=$range_kegs
+        for keg in $range_kegs; do
+          php_darwin_reusable_keg "$select_prefix" "$keg" || { omitted_kegs=; break; }
+        done
+        if [ -n "$omitted_kegs" ]; then release_archive_error=; return 0; fi
+      fi
+    fi
+    # Restart without Range on unsupported responses, corruption or a changed
+    # keg. Never resume a partial selection as if it were the entire asset.
+    rm -f "$archive" || return 1
+  fi
   for release_url in "${urls[@]}"; do
     destination=$archive
     [ -z "$resume_bytes" ] || destination="$archive.remaining"

@@ -16,6 +16,8 @@ permission_records=
 extract_exclusions=
 extract_inclusions=
 stat_style=
+frame_pids=()
+frames=${6:-}
 
 path_uid() {
   case "$stat_style" in
@@ -79,6 +81,8 @@ cleanup() {
   local temporary_file
 
   trap '' HUP INT TERM
+  # Never let an extraction worker race permission restoration or rollback.
+  for pid in "${frame_pids[@]}"; do wait "$pid" 2>/dev/null || true; done
   restore_permissions || true
   for temporary_file in "$archive_members" "$extract_members" "$permission_records" \
     "$extract_exclusions" "$extract_inclusions"; do
@@ -114,6 +118,11 @@ if [[ "$tar_version" == *bsdtar* ]] && [ -n "${4:-}" ] && [ -n "${5:-}" ]; then
   # are whole subtrees. Existing kegs are excluded and replacement kegs have
   # been moved aside, so only these roots can have pre-existing parents.
   cat "$4" "$5" > "$archive_members" || exit 1
+  # This member is consumed by the bootstrap, not installed in the prefix.
+  # Account for it when compacting both the inclusion and exclusion trees.
+  if grep -Fxq var/php-darwin/installer/install.sh "$exclude_file"; then
+    printf '%s\n' var/php-darwin/installer/install.sh >> "$archive_members" || exit 1
+  fi
 else
   tar --ignore-zeros -tf "$archive" > "$archive_members" || {
     printf 'Could not list archive members: %s\n' "$archive" >&2
@@ -237,7 +246,47 @@ case "$tar_version" in
 esac
 # Archive owner names can trigger slow OpenDirectory lookups on self-hosted
 # Macs, even with --no-same-owner. Extraction still belongs to the current user.
-tar --ignore-zeros -xkmpf "$archive" --no-same-owner --numeric-owner -C "$prefix" "${extract_options[@]}"
-extract_status=$?
+extract_base() {
+  tar --ignore-zeros -xkmpf "$1" --no-same-owner --numeric-owner -C "$prefix" "${extract_options[@]}"
+}
+
+extract_frame() {
+  # The bounded reader can close the upstream pipe at the next frame.
+  # Require a successful reader and a complete verified Zstd stream.
+  tail -c "+$(($2 + 1))" "$archive" | head -c "$3" |
+    tar --ignore-zeros -xkmpf - --no-same-owner --numeric-owner -C "$prefix" "$1"
+  local statuses=("${PIPESTATUS[@]}")
+  [ "${statuses[1]}" -eq 0 ] && [ "${statuses[2]}" -eq 0 ]
+}
+
+if [[ "$tar_version" == *bsdtar* ]] && [ -n "$frames" ]; then
+  # Only whole immutable kegs are split. All prefix links, shared state,
+  # receipts for other packages and the tap stay in the main stream.
+  if [ "${extract_options[0]}" = -T ]; then
+    # A compact inclusion can name the rack or the full keg. Do not ask
+    # bsdtar to find those records in the base stream.
+    awk -F '\t' 'FILENAME == ARGV[1] {
+      if ($1 != "") { omit[$1]=1; sub("/[^/]+$", "", $1); omit[$1]=1 }
+      next
+    } !($0 in omit)' <(printf '%s' "$frames") "$extract_inclusions" > "$extract_exclusions" || exit 1
+    extract_options=(-T "$extract_exclusions")
+  fi
+  while IFS=$'\t' read -r keg start length; do
+    [ -n "$keg" ] || continue
+    base_bytes=$start
+    grep -Fxq "$keg" "$extract_members" || continue
+    extract_frame "$keg" "$start" "$length" &
+    frame_pids+=("$!")
+  done <<< "$frames"
+  head -c "$base_bytes" "$archive" | extract_base -
+  statuses=("${PIPESTATUS[@]}")
+  extract_status=0
+  [ "${statuses[0]}" -eq 0 ] && [ "${statuses[1]}" -eq 0 ] || extract_status=1
+  for pid in "${frame_pids[@]}"; do wait "$pid" || extract_status=1; done
+  frame_pids=()
+else
+  extract_base "$archive"
+  extract_status=$?
+fi
 restore_permissions || exit 1
 exit "$extract_status"

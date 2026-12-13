@@ -262,8 +262,6 @@ package_cache() {
   local keg_path
   local keg_relative
   local metadata_path
-  local internal_metadata_path
-  local internal_metadata_dir
   local link_formula
   local link_formulae=()
   local link_path
@@ -301,8 +299,6 @@ package_cache() {
   local tap_formulae
   local tar_paths
   local pipeline_status
-  local compression_level
-  local compression_long
   local semver
   local tap_commit
   local tap_branch
@@ -653,40 +649,19 @@ package_cache() {
 
   "${PHP_DARWIN_NODE:-node}" "$script_dir/package-inputs.cjs" capture "$metadata_path" || \
     php_darwin_die 'could not record package dependency inputs'
-  jq '.installer={schema:1,path:"var/php-darwin/installer/install.sh"}' "$metadata_path" > "$work_dir/installer-metadata.json" || exit 1
-  mv "$work_dir/installer-metadata.json" "$metadata_path" || exit 1
-  installer_path="$brew_prefix/var/php-darwin/installer/install.sh"
-  bash "$script_dir/../installer/generate-install.sh" "$installer_path" "$metadata_path" "$brew_prefix" || \
-    php_darwin_die 'could not generate the packaged installer'
-  internal_metadata_path=$(php_darwin_metadata_path "$asset") || exit 1
-  internal_metadata_dir="$brew_prefix/${internal_metadata_path%/*}"
-  [ ! -L "$internal_metadata_dir" ] || php_darwin_die 'embedded metadata directory is a symlink'
-  [ ! -e "$internal_metadata_dir" ] || [ -d "$internal_metadata_dir" ] || \
-    php_darwin_die 'embedded metadata path is not a directory'
-  mkdir -p "$internal_metadata_dir" || \
-    php_darwin_die 'could not create the embedded metadata directory'
-  cp "$metadata_path" "$brew_prefix/$internal_metadata_path" || \
-    php_darwin_die 'could not stage embedded archive metadata'
   tar_paths="$work_dir/tar-paths.txt"
-  printf '%s\n' "$internal_metadata_path" var/php-darwin/installer/install.sh > "$tar_paths" || php_darwin_die 'could not create archive inputs'
   awk 'FILENAME == ARGV[1] { staged[$0]=1; next } !($0 in staged)' \
-    "$openssl_defaults_paths" "$archive_paths" >> "$tar_paths" || php_darwin_die 'could not add archive inputs'
+    "$openssl_defaults_paths" "$archive_paths" > "$tar_paths" || php_darwin_die 'could not add archive inputs'
   # BSD tar accepts only one -T input. Switch roots inside that list so adding
   # clean defaults does not discard the runtime files collected above.
   printf '%s\n' -C "$openssl_defaults_dir" >> "$tar_paths" || exit 1
   cat "$openssl_defaults_paths" >> "$tar_paths" || exit 1
 
   output="${GITHUB_WORKSPACE:?}/builds/$asset"
-  compression_level=$(jq -er '.compression_level | select(type == "number" and floor == . and . >= 1 and . <= 22)' \
-    "$script_dir/../../conf/build.json") || php_darwin_die 'archive compression level is not configured'
-  compression_long=$(jq -er '.compression_long | select(type == "number" and floor == . and . > 0)' \
-    "$script_dir/../../conf/build.json") || php_darwin_die 'archive compression window is not configured'
-  tar --no-recursion -cf - -C "$brew_prefix" -T "$tar_paths" | \
-    zstd --ultra -"$compression_level" --long="$compression_long" -T0 -q -o "$output"
-  pipeline_status=("${PIPESTATUS[@]}")
-  [ "${pipeline_status[0]}" -eq 0 ] && [ "${pipeline_status[1]}" -eq 0 ] || \
-    php_darwin_die 'could not compress the archive'
-  rm -f "$installer_path" "$brew_prefix/$internal_metadata_path" || php_darwin_die 'could not remove staged archive metadata'
+  tar --no-recursion -cf "$work_dir/payload.tar" -C "$brew_prefix" -T "$tar_paths" || \
+    php_darwin_die 'could not collect the archive payload'
+  python3 "$script_dir/archive_frames.py" package "$work_dir/payload.tar" "$metadata_path" "$brew_prefix" "$output" || \
+    php_darwin_die 'could not package the archive frames'
   find "$tap_snapshot_path" -mindepth 1 -delete || php_darwin_die 'could not clean the staged Homebrew tap snapshot'
   rmdir "$tap_snapshot_path" || php_darwin_die 'could not remove the staged Homebrew tap snapshot'
   cp "$metadata_path" "${GITHUB_WORKSPACE:?}/builds/${asset%.tar.zst}.json" || \

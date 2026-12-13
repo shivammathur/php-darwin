@@ -1,4 +1,5 @@
 {
+  "frame_formulae": ["icu4c", "aspell"],
   "compression_level": 19,
   "compression_long": 27,
   "max_archive_bytes": {

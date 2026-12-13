@@ -162,8 +162,9 @@ snapshot_roots=$(awk '!/^#/ && NF { printf "%s%s", separator, $1; separator=" " 
 [ "$snapshot_roots" = 'etc var' ] || php_darwin_die 'snapshot roots must be etc and var'
 
 jq -e --argjson versions "$configured_versions" '
-  keys == ["compression_level", "compression_long", "extension_max_archive_bytes", "max_archive_bytes", "repack_concurrency"] and
+  keys == ["compression_level", "compression_long", "extension_max_archive_bytes", "frame_formulae", "max_archive_bytes", "repack_concurrency"] and
   (.compression_level | type == "number" and . >= 1 and . <= 22 and . == floor) and
+  .frame_formulae == ["icu4c", "aspell"] and
   .compression_level == 19 and .compression_long == 27 and
   (.max_archive_bytes | keys | sort) == $versions and
   all(.max_archive_bytes | to_entries[];

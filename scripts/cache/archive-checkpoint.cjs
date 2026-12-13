@@ -8,8 +8,8 @@ const { command, brewSource, environment, recipeHash, pinnedPhpCommit } = requir
 const { ReleaseCache } = require('./source-bottle-releases.cjs');
 const { recordMetric } = require('../lib/build-metrics.cjs');
 
-// Earlier archives omitted PHP opt aliases even when their receipts declared them.
-const INPUT_SCHEMA = 2;
+// Older checkpoints lack independently compressed dependency frames.
+const INPUT_SCHEMA = 3;
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);
@@ -104,7 +104,7 @@ function verifyCheckpoint(directory, expected) {
       metadata.homebrew_extensions_commit !== expected.extensionsCommit) throw new Error('Archive checkpoint integrity/input mismatch');
   // Workflow revisions do not invalidate reusable software. However, archives
   // predating the packaged controller must be repackaged from cached bottles.
-  if (metadata.installer?.schema !== 1 || metadata.installer?.path !== 'var/php-darwin/installer/install.sh') {
+  if (!Array.isArray(metadata.frames) || metadata.installer?.schema !== 1 || metadata.installer?.path !== 'var/php-darwin/installer/install.sh') {
     throw new Error('Archive checkpoint lacks a supported packaged installer');
   }
   return {...item, name: item.prefix + checkpoint.key};

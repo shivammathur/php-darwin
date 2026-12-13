@@ -46,7 +46,7 @@ function standaloneSource() {
 function prefetchSource() {
   // Small read-only bootstrap worker, sharing selection/validation/transfer code.
   const declarations = {
-    configuration: {versions: configuration.versions, pack_versions: configuration.pack_versions},
+    configuration: {versions: configuration.versions, pack_versions: configuration.pack_versions, headers: configuration.headers},
     platforms: Object.fromEntries(Object.entries(platforms).map(([arch, value]) => [arch,
       {minimum_macos: value.minimum_macos, minimum_archive_macos: value.minimum_archive_macos}])),
     buildConfig: {extension_max_archive_bytes: buildConfig.extension_max_archive_bytes},
@@ -55,16 +55,35 @@ function prefetchSource() {
     variants, packs, origins,
   };
   return `const fs = require('node:fs'), fsp = fs.promises, path = require('node:path'), crypto = require('node:crypto');
+const {spawn, spawnSync} = require('node:child_process');
 const {pipeline} = require('node:stream/promises');
 const {Readable} = require('node:stream');
 const hex = /^[a-f0-9]{64}$/;
 ` + Object.entries(declarations).map(([name, value]) => `const ${name} = ${JSON.stringify(value)};`).join('\n') + '\n' +
-    [supportsPack, safePath, validateContext, key, validateEntry, archiveOrigins, download, prefetch, selectRequested].map(fn => fn.toString()).join('\n') + `
+    [supportsPack, safePath, validateContext, key, validateEntry, archiveOrigins, download, prefetch, selectRequested,
+      command, digest, inspectTree, readEntry, verifyArchive, preparedMetadata, prepareArchive, prepareDownloaded].map(fn => fn.toString()).join('\n') + `
 (async () => {
+  if (process.argv[2] === 'prepare') {
+    prepareArchive(process.argv[3], process.argv[4]);
+    return;
+  }
+  // The shell owns this private directory. Drain preparation workers before
+  // allowing it to remove the directory on cancellation.
+  const workers = new Set();
+  process.once('SIGTERM', async () => {
+    await Promise.allSettled([...workers]);
+    process.exit(143);
+  });
   const [directory, input, php_version, build, thread_safety, architecture] = process.argv.slice(2);
   const names = selectRequested(input);
   fs.writeFileSync(path.join(directory, 'requested.txt'), names.join('\\n'));
-  if (names.length) await prefetch(directory, {php_version, build, thread_safety, architecture}, names, {prepare: async () => {}});
+  if (names.length) await prefetch(directory, {php_version, build, thread_safety, architecture}, names, {
+    prepare: async (root, name) => {
+      const worker = prepareDownloaded(root, name);
+      workers.add(worker);
+      try { await worker; } finally { workers.delete(worker); }
+    }
+  });
 })().catch(error => {console.error(error.message); process.exitCode = 1;});
 `;
 }

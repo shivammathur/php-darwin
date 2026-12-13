@@ -21,7 +21,7 @@ function fixture(t) {
   fs.writeFileSync(path.join(builds, item.archive), bytes);
   fs.writeFileSync(path.join(builds, item.archive + '.sha256'), crypto.createHash('sha256').update(bytes).digest('hex') + '  ' + item.archive + '\n');
   fs.writeFileSync(path.join(builds, item.metadata), JSON.stringify({ archive: item.archive,
-    installer: {schema: 1, path: 'var/php-darwin/installer/install.sh'},
+    frames: [], installer: {schema: 1, path: 'var/php-darwin/installer/install.sh'},
     php_version: inputs.php, architecture: inputs.arch, build: inputs.build, thread_safety: inputs.ts,
     homebrew_php_commit: inputs.phpCommit, homebrew_extensions_commit: inputs.extensionsCommit }));
   stageCheckpoint(inputs, builds, staged);
@@ -73,9 +73,9 @@ test('archive fingerprints ignore php-darwin revisions but cover software and pl
   assert.equal(checkpointKey({ a: 1, b: { c: 2, d: 3 } }), checkpointKey({ b: { d: 3, c: 2 }, a: 1 }));
 });
 
-test('archives from before PHP alias retention cannot be reused through either checkpoint path', async t => {
+test('archives from before framed packaging cannot be reused through either checkpoint path', async t => {
   const f = fixture(t);
-  const expected = {...f.inputs, schema: 2};
+  const expected = {...f.inputs, schema: 3};
   assert.notEqual(checkpointKey(f.inputs), checkpointKey(expected));
   const restored = path.join(f.root, 'restore');
   assert.equal((await restoreCheckpoint(f.cache, expected, restored, {temporary: f.root})).hit, false);

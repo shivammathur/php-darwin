@@ -55,6 +55,11 @@ fi
 archive="$tmp_dir/$asset"
 release_manifest="$tmp_dir/manifest.json"
 manifest_from_embedded=false
+omitted_kegs=
+case "$arch" in
+  arm64) select_prefix=/opt/homebrew ;;
+  x86_64) select_prefix=/usr/local ;;
+esac
 if [ -n "$local_archive" ]; then
   archive=$(cd "$(dirname "$local_archive")" && pwd)/$(basename "$local_archive")
   expected_hash=$(php_darwin_checksum_from_file "$archive.sha256" "$asset") || php_darwin_die 'missing local archive checksum'
@@ -62,10 +67,10 @@ if [ -n "$local_archive" ]; then
 else
   php_darwin_read_config release-manifest.json > "$release_manifest"
   if php_darwin_use_release_manifest "$release_manifest"; then manifest_from_embedded=true; else php_darwin_refresh_release_manifest; fi
-  if ! php_darwin_download_release_archive; then
+  if ! php_darwin_download_release_archive "$select_prefix"; then
     if [ "$manifest_from_embedded" = true ] && [ "$release_archive_error" = not-found ]; then
       php_darwin_refresh_release_manifest
-      php_darwin_download_release_archive || php_darwin_die 'could not download the current PHP archive'
+      php_darwin_download_release_archive "$select_prefix" || php_darwin_die 'could not download the current PHP archive'
     else php_darwin_die "could not download PHP archive: $release_archive_error"; fi
   fi
 fi
@@ -77,7 +82,7 @@ statuses=("${PIPESTATUS[@]}")
 if [ "${statuses[0]}" -eq 70 ] && grep -Eq '^zstd: error 70 : Write error : .*Broken pipe *$' "$tmp_dir/zstd.log"; then statuses[0]=141; fi
 [ "${statuses[1]}" -eq 0 ] && { [ "${statuses[0]}" -eq 0 ] || [ "${statuses[0]}" -eq 141 ]; } && [ -s "$tmp_dir/install.sh" ] || php_darwin_die 'archive has no readable packaged installer'
 bash -n "$tmp_dir/install.sh" || php_darwin_die 'invalid packaged installer'
-PHP_DARWIN_PREFETCH_DIR="${extension_prefetch_pid:+$extension_dir}" PHP_DARWIN_PREFETCH_PID="$extension_prefetch_pid" \
+PHP_DARWIN_OMITTED_KEGS="$omitted_kegs" PHP_DARWIN_PREFETCH_DIR="${extension_prefetch_pid:+$extension_dir}" PHP_DARWIN_PREFETCH_PID="$extension_prefetch_pid" \
   bash "$tmp_dir/install.sh" "$version" "$build" "$ts" "$archive" "$extensions_input" &
 installer_pid=$!
 status=0

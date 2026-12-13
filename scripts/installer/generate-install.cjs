@@ -37,7 +37,8 @@ function context(metadata, prefix, metadataSource) {
   const id = v + (metadata.build === 'debug' ? '-debug' : '') + (metadata.thread_safety === 'zts' ? '-zts' : '');
   const channel = read('conf/versions').split('\n').map(line => line.trim().split(/\s+/)).find(parts => parts.includes(v))?.[0];
   if (!['stable', 'nightly'].includes(channel)) throw new Error('Unknown PHP channel');
-  const values = {arch: metadata.architecture, expected_prefix: metadata.brew_prefix, minimum_macos: metadata.minimum_macos,
+  const frames = (metadata.frames || []).slice().reverse().map(frame => [frame.keg, frame.bytes].join('\t')).join('\n');
+  const values = {dependency_frames: frames, arch: metadata.architecture, expected_prefix: metadata.brew_prefix, minimum_macos: metadata.minimum_macos,
     platform_key: metadata.platform_key, current_version: packageConfig.current_version, channel, formula, requested_formula: metadata.requested_formula,
     config_id: id, asset: metadata.archive, pear_path: metadata.pear_path, internal_metadata_path: `var/php-darwin/${metadata.archive.replace('.tar.zst', '.json')}`,
     tap: packageConfig.tap, tap_repository: packageConfig.tap_repository, tap_branch: packageConfig.tap_branch, tap_snapshot: metadata.tap_snapshot,
@@ -105,7 +106,7 @@ function generate({output = path.join(root, 'scripts/install.sh'), metadata, pre
     const release = JSON.parse(fs.readFileSync(manifest, 'utf8'));
     // Provenance is published separately. The bootstrap needs only immutable
     // identities, compatibility bounds and checksums to select its download.
-    const fields = ['name', 'download', 'architecture', 'build', 'thread_safety', 'minimum_macos', 'sha256', 'bytes'];
+    const fields = ['name', 'download', 'architecture', 'build', 'thread_safety', 'minimum_macos', 'sha256', 'bytes', 'prefixes'];
     // One identity per line stays readable without repeating JSON indentation.
     selection = `{\n  "schema": ${JSON.stringify(release.schema)},\n  "php_version": ${JSON.stringify(release.php_version)},\n  "assets": [\n` +
       release.assets.map(asset => '    ' + JSON.stringify(Object.fromEntries(fields.map(field => [field, asset[field]])))).join(',\n') + '\n  ]\n}\n';

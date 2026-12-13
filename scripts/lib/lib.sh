@@ -603,6 +603,22 @@ php_darwin_download_asset() {
   printf '%s.%s.tar.zst\n' "${asset%.tar.zst}" "$sha256"
 }
 
+# Only skip a complete, active, exact Homebrew keg. A newer opt link still
+# goes through the controller's normal preservation and dependency checks.
+php_darwin_reusable_keg() {
+  local prefix=$1 keg=$2 name receipt
+  [[ "$keg" =~ ^Cellar/(icu4c(@[0-9]+)?|aspell)/[0-9][A-Za-z0-9._+-]*$ ]] || return 1
+  name=${keg#Cellar/}
+  name=${name%/*}
+  receipt="$prefix/$keg/INSTALL_RECEIPT.json"
+  [ ! -L "$prefix/Cellar" ] && [ ! -L "$prefix/Cellar/$name" ] &&
+    [ -d "$prefix/$keg" ] && [ ! -L "$prefix/$keg" ] &&
+    [ ! -L "$prefix/opt" ] && [ -L "$prefix/opt/$name" ] &&
+    [ "$(readlink "$prefix/opt/$name")" = "../$keg" ] &&
+    [ -f "$receipt" ] && [ ! -L "$receipt" ] &&
+    jq -e '.runtime_dependencies | type == "array"' "$receipt" >/dev/null 2>&1
+}
+
 php_darwin_sha256() {
   local hash_output
 
@@ -702,7 +718,7 @@ php_darwin_request_release() {
   local metadata_timeout speed_time speed_limit
   IFS=$'\t' read -r attempts connect_timeout retry_delay retry_after_max metadata_timeout speed_time speed_limit <<< "$policy"
   local headers=(--dump-header "$2.headers")
-  [ -z "${6:-}" ] || range=(--range "$6-")
+  [ -z "${6:-}" ] || range=(--range "$6-${7:-}")
 
   # Retry every failed transfer on either origin, with a fixed attempt limit.
   # Each retry replaces its output at the same requested range offset;
