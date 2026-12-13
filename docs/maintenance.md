@@ -215,7 +215,8 @@ Partial reruns can restore a checkpoint before installing PHP when the run,
 pinned taps/core, architecture, variant and toolchain match. Other runs retain
 the installed-payload comparison. Missing or invalid checkpoints fall through
 to the normal cache/build path.
-Checkpoint schema 4 requires the packaged controller with local range reads.
+Checkpoint schema 5 requires a controller that recognizes both the inline and
+split Homebrew trust store. Unknown layouts still use the Homebrew CLI.
 Source bottles remain reusable.
 Normal packaging and Linux repackaging use the same tar writer. The first frame
 contains the metadata, controller and shared paths. Aspell and ICU follow in

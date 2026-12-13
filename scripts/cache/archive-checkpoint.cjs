@@ -8,8 +8,8 @@ const { command, brewSource, environment, recipeHash, pinnedPhpCommit } = requir
 const { ReleaseCache } = require('./source-bottle-releases.cjs');
 const { recordMetric } = require('../lib/build-metrics.cjs');
 
-// Older archives embed a controller that streams frames through macOS tail.
-const INPUT_SCHEMA = 4;
+// Older controllers always invoke brew for the split Trust::Store layout.
+const INPUT_SCHEMA = 5;
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);

@@ -50,7 +50,7 @@ begin
   unsupported if Process.euid.zero? || ENV['HOMEBREW_FORCE_BREW_WRAPPER'] || ENV['HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY']
   repository = File.dirname(File.dirname(File.realpath(File.join(prefix, 'bin/brew'))))
   source_path = File.join(repository, 'Library/Homebrew/trust.rb')
-  unsupported unless File.file?(source_path)
+  unsupported unless File.file?(source_path) && !File.symlink?(source_path)
   source = File.read(source_path)
   # Only the JSON storage protocol with Homebrew's flock/atomic-write contract
   # is supported. Unrecognized storage implementations use the CLI instead.
@@ -62,8 +62,25 @@ begin
     'write_trust_store' => ['write_path.atomic_write', 'write_path.chmod(0600)'],
     'with_trust_store_lock' => ['"#{trust_file}.lock"', 'File::RDWR | File::CREAT, 0600', 'lock_file.flock(File::LOCK_EX)']
   }
+  # Newer Homebrew extends Trust with Store. Keys and normalization still
+  # belong to Trust. Inspect the sources without loading Homebrew into Ruby.
+  requires_store = source.match?(/^require "trust\/store"$/)
+  extends_store = source.match?(/^    extend Store$/)
+  unsupported unless requires_store == extends_store
+  if requires_store
+    store_path = File.join(repository, 'Library/Homebrew/trust/store.rb')
+    unsupported unless File.file?(store_path) && !File.symlink?(store_path)
+    storage = File.read(store_path)
+    unsupported unless storage.match?(/^module Homebrew\n  module Trust$/) && storage.match?(/^    module Store$/) &&
+      storage.match?(/^      requires_ancestor \{ T\.class_of\(Trust\) \}$/)
+  end
   protocol.each do |name, markers|
-    method = source[/^    def self\.#{name}\b.*?^    end$/m]
+    method = if storage && %w[trust_file trust_store write_trust_store with_trust_store_lock].include?(name)
+      unsupported if source.match?(/^    def self\.#{name}\b/)
+      storage[/^      def #{name}\b.*?^      end$/m]
+    else
+      source[/^    def self\.#{name}\b.*?^    end$/m]
+    end
     unsupported unless method && markers.all? { |marker| method.include?(marker) }
   end
   %w[tap:trustedtaps formula:trustedformulae cask:trustedcasks command:trustedcommands].each do |mapping|

@@ -74,6 +74,77 @@ test('snapshot is read-only; merge preserves every other trust collection; rollb
   assert.deepEqual(f.read(), original);
 });
 
+function splitStore(f) {
+  const storage = path.join(f.prefix, 'Library/Homebrew/trust/store.rb');
+  const methods = protocol.match(/^    def self\.(?:trust_file|trust_store|write_trust_store|with_trust_store_lock)\b[^]*?^    end$/gm);
+  const main = `require "trust/store"
+module Homebrew
+  module Trust
+    extend Store
+${methods.reduce((text, method) => text.replace(method, ''), protocol)}
+  end
+end
+`;
+  const moduleSource = `module Homebrew
+  module Trust
+    module Store
+      requires_ancestor { T.class_of(Trust) }
+${methods.join('\n').replace(/def self\./g, 'def ').replace(/^/gm, '  ')}
+    end
+  end
+end
+`;
+  fs.mkdirSync(path.dirname(storage));
+  fs.writeFileSync(f.source, main);
+  fs.writeFileSync(storage, moduleSource);
+  return {storage, main, moduleSource};
+}
+
+test('split Homebrew Trust::Store snapshots, merges and rolls back only new formulae', t => {
+  const f = fixture(t);
+  splitStore(f);
+  const original = {trustedformulae: ['example/php/php@8.4'], trustedtaps: ['other/tap']};
+  f.write(original);
+  const snapshot = f.run('snapshot');
+  assert.equal(snapshot.status, 0, snapshot.stderr);
+  assert.deepEqual(JSON.parse(snapshot.stdout), {taps: original.trustedtaps, formulae: original.trustedformulae});
+  const added = f.run('add', ['example/php/php', 'example/php/php@8.4']);
+  assert.equal(added.status, 0, added.stderr);
+  assert.deepEqual(f.read(), {...original, trustedformulae: ['example/php/php', 'example/php/php@8.4']});
+  assert.equal(fs.readFileSync(f.journal, 'utf8'), 'example/php/php\n');
+  assert.equal(f.run('remove').status, 0);
+  assert.deepEqual(f.read(), original);
+});
+
+test('partial, overridden, changed or symlinked Store implementations defer to brew before writing', t => {
+  const f = fixture(t);
+  const {storage, main, moduleSource} = splitStore(f);
+  f.write({trustedformulae: []});
+  const bytes = fs.readFileSync(f.store);
+  const check = () => {
+    const result = f.run('add');
+    assert.equal(result.status, 78, result.stderr);
+    assert.deepEqual(fs.readFileSync(f.store), bytes);
+    assert.equal(fs.existsSync(f.journal), false);
+    assert.equal(fs.existsSync(f.store + '.lock'), false);
+  };
+  for (const source of [main.replace('extend Store', ''), main.replace('require "trust/store"', ''),
+    main.replace('name.downcase', 'name'), main + '    def self.trust_file\n    end\n']) {
+    fs.writeFileSync(f.source, source);
+    check();
+  }
+  fs.writeFileSync(f.source, main);
+  for (const marker of ['module Store', 'T.class_of(Trust)', 'File::LOCK_EX', 'atomic_write', 'trust_path.read', 'trust.json']) {
+    fs.writeFileSync(storage, moduleSource.replaceAll(marker, 'unknown'));
+    check();
+  }
+  fs.unlinkSync(storage);
+  check();
+  fs.writeFileSync(storage + '.target', moduleSource);
+  fs.symlinkSync(storage + '.target', storage);
+  check();
+});
+
 test('empty store is created securely and removed on rollback', t => {
   const f = fixture(t);
   fs.rmdirSync(f.config);

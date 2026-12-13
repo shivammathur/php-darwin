@@ -73,8 +73,8 @@ test('archive fingerprints ignore php-darwin revisions but cover software and pl
   assert.equal(checkpointKey({ a: 1, b: { c: 2, d: 3 } }), checkpointKey({ b: { d: 3, c: 2 }, a: 1 }));
 });
 
-test('neither checkpoint path reuses an archive with the previous frame reader', async t => {
-  const f = fixture(t, 3);
+test('neither checkpoint path reuses an archive with the previous installer', async t => {
+  const f = fixture(t, INPUT_SCHEMA - 1);
   const expected = {...f.inputs, schema: INPUT_SCHEMA};
   assert.notEqual(checkpointKey(f.inputs), checkpointKey(expected));
   const restored = path.join(f.root, 'restore');
