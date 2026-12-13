@@ -34,6 +34,9 @@ php_fpm="$brew_prefix/opt/$formula/sbin/php-fpm"
 pear_path=$(php_darwin_pear_path "$version" "$formula") || exit 1
 config_id=$(php_darwin_config_id "$version" "$build" "$ts") || exit 1
 pear_fixture="$brew_prefix/$pear_path/php-darwin-user-package-$fixture_id.php"
+pear_config="etc/php/$config_id/pear.conf"
+pear_before="$RUNNER_TEMP/php-darwin-pear-$fixture_id.conf"
+paths_before="$RUNNER_TEMP/php-darwin-paths-$fixture_id.txt"
 tap_trust_before="${RUNNER_TEMP:?}/php-darwin-tap-trust-before-$fixture_id.txt"
 
 php_darwin_configure_homebrew_environment
@@ -70,9 +73,15 @@ php_darwin_test_tap_trust_state() {
   fi
 }
 
+managed_test_paths() {
+  php_darwin_postinstall_paths "$version" "$formula" "$build" "$ts"
+  printf '%s\n' "${pear_path:?}" "etc/php/${config_id:?}"
+}
+
 prepare_homebrew() {
   local default_target
   local extension_path
+  local managed_path
   local previous_default
   local tap_trust_state
 
@@ -86,6 +95,17 @@ prepare_homebrew() {
     php_darwin_die "could not read the initial $tap trust state"
   printf '%s\n' "$tap_trust_state" > "$tap_trust_before" || \
     php_darwin_die "could not record the initial $tap trust state"
+  # A previous unversioned PHP can own the same configuration as the
+  # versioned formula under test, even when the target formula is absent.
+  : > "$paths_before" || php_darwin_die 'could not record existing Homebrew paths'
+  while IFS= read -r managed_path; do
+    if [ -e "$brew_prefix/$managed_path" ] || [ -L "$brew_prefix/$managed_path" ]; then
+      printf '%s\n' "$managed_path" >> "$paths_before" || exit 1
+    fi
+  done < <(managed_test_paths)
+  if grep -Fxq "$pear_config" "$paths_before"; then
+    (umask 077; cat "$brew_prefix/$pear_config" > "$pear_before") || php_darwin_die 'could not snapshot existing PEAR configuration'
+  fi
   php_darwin_record_formulae "$installed_before"
   LC_ALL=C sort -u "$installed_before" -o "$installed_before" || \
     php_darwin_die 'could not sort the initial Homebrew formulae'
@@ -148,26 +168,37 @@ install_cache() {
   preserved_homebrew_state check
 }
 
+validate_pear() {
+  local pear="$brew_prefix/opt/$formula/bin/pear" expected="$brew_prefix/$pear_path" actual
+  local defaults="$RUNNER_TEMP/php-darwin-pear-defaults-$fixture_id.conf"
+  local user_config="$RUNNER_TEMP/php-darwin-no-user-$fixture_id.conf"
+  local PHP_PEAR_PHP_BIN="$php_bin -d display_errors=stderr"
+  export PHP_PEAR_PHP_BIN
+  [ -f "$paths_before" ] || php_darwin_die 'initial Homebrew path snapshot is missing'
+  # Check the packaged defaults independently when the installer correctly
+  # preserved a different PEAR path. Isolate both checks from ~/.pearrc.
+  if grep -Fxq "$pear_config" "$paths_before"; then
+    cmp -s "$pear_before" "$brew_prefix/$pear_config" || php_darwin_die 'existing PEAR configuration changed'
+    tar -xOf "$archive" "$pear_config" > "$defaults" || php_darwin_die 'could not read archived PEAR configuration'
+    actual=$("$pear" -c "$user_config" -C "$defaults" config-get php_dir) || php_darwin_die 'could not read PEAR defaults'
+    [ "$actual" = "$expected" ] && [ -d "$expected" ] || php_darwin_die 'invalid packaged PEAR directory'
+    expected=$("$pear" -c "$user_config" -C "$pear_before" config-get php_dir) || php_darwin_die 'invalid prior PEAR configuration'
+  fi
+  actual=$("$pear" -c "$user_config" config-get php_dir) || php_darwin_die 'PEAR could not read its Homebrew configuration'
+  [ "$actual" = "$expected" ] && [ -d "$actual" ] || php_darwin_die 'the shared Homebrew PEAR directory is missing or misconfigured'
+  [ "$(cat "$pear_fixture")" = preserve-user-pear-package ] || \
+    php_darwin_die 'cache installation did not preserve the existing PEAR packages'
+}
+
 validate_runtime() {
   local cached_php_link
-  local expected_pear_dir
-  local pear_dir
   local php_info
 
   [ -d "$brew_prefix/lib/php/pecl" ] || \
     php_darwin_die 'the shared Homebrew PECL directory is missing'
   [ -L "$brew_prefix/opt/$formula/pecl" ] && [ -d "$brew_prefix/opt/$formula/pecl" ] || \
     php_darwin_die 'the cached PHP PECL link has no directory target'
-  # Preserved user INI files may warn about optional extensions. Keep those
-  # warnings visible on stderr instead of comparing them to PEAR's data.
-  pear_dir=$(PHP_PEAR_PHP_BIN="$php_bin -d display_errors=stderr" \
-    "$brew_prefix/opt/$formula/bin/pear" config-get php_dir) || \
-    php_darwin_die 'PEAR could not read its Homebrew configuration'
-  expected_pear_dir="$brew_prefix/$(php_darwin_pear_path "$version" "$formula")"
-  [ "$pear_dir" = "$expected_pear_dir" ] && [ -d "$pear_dir" ] || \
-    php_darwin_die 'the shared Homebrew PEAR directory is missing or misconfigured'
-  [ "$(cat "$pear_fixture")" = preserve-user-pear-package ] || \
-    php_darwin_die 'cache installation did not preserve the existing PEAR packages'
+  validate_pear
   "$brew_prefix/opt/$formula/bin/pecl" version >/dev/null || php_darwin_die 'PECL failed after cache installation'
   cached_php_link=$(jq -er '[.links[] | select(.path == "bin/php") | .target] | select(length == 1) | .[0]' \
     "$cache_metadata") || php_darwin_die 'the cache does not contain a default PHP link'
@@ -287,15 +318,13 @@ reset_homebrew() {
   done < <(jq -r '(.extensions // [])[] | [.name,.type,.path] | @tsv' "$cache_metadata")
   rm -f "$pear_fixture" || php_darwin_die 'could not remove the PEAR fixture'
   if [ "$target_preinstalled" = false ]; then
-    rm -rf "${brew_prefix:?}/${pear_path:?}" || \
-      php_darwin_die 'could not reset formula-managed PEAR state'
+    [ -f "$paths_before" ] || php_darwin_die 'initial Homebrew path snapshot is missing'
     while IFS= read -r postinstall_path; do
       [ -n "$postinstall_path" ] || continue
+      grep -Fxq "$postinstall_path" "$paths_before" && continue
       rm -rf "${brew_prefix:?}/${postinstall_path:?}" || \
         php_darwin_die "could not reset $postinstall_path"
-    done < <(php_darwin_postinstall_paths "$version" "$formula" "$build" "$ts")
-    rm -rf "${brew_prefix:?}/etc/php/${config_id:?}" || \
-      php_darwin_die 'could not reset formula-managed PHP configuration'
+    done < <(managed_test_paths)
   fi
   if [ -f "$default_php_before" ]; then
     previous_default=$(cat "$default_php_before") || \

@@ -107,3 +107,43 @@ test('PEAR restoration preserves custom settings while rejecting malformed archi
   result = run();
   assert.equal(result.status, 0, result.stderr);
 });
+
+test('native PEAR checks distinguish retained configuration from packaged defaults', t => {
+  const f = fixture(t);
+  const source = fs.readFileSync(path.resolve(__dirname, '../native/install.test.sh'), 'utf8');
+  const validate = source.slice(source.indexOf('validate_pear() {'), source.indexOf('validate_runtime() {'));
+  const config = 'etc/php/8.5/pear.conf', current = path.join(f.prefix, config);
+  const retained = path.join(f.prefix, 'share/pear'), expected = retained + '@8.5';
+  const bin = path.join(f.prefix, 'opt/php@8.5/bin');
+  for (const dir of [path.dirname(current), retained, expected, bin]) fs.mkdirSync(dir, {recursive:true});
+  fs.writeFileSync(path.join(bin, 'pear'), `#!/bin/bash
+    test "$1" = -c || exit 1
+    shift 2
+    if [ "$1" = -C ]; then cat "$2"; else cat "$SYSTEM_PEAR"; fi
+  `, {mode:0o755});
+  fs.writeFileSync(path.join(f.root, 'fixture'), 'preserve-user-pear-package\n');
+  fs.writeFileSync(path.join(f.root, 'paths'), '');
+  const run = () => spawnSync('bash', ['-c', `
+    RUNNER_TEMP=$1; brew_prefix=$2; pear_config=$3; archive=$1/cache.tar
+    paths_before=$1/paths; pear_before=$1/before; pear_fixture=$1/fixture
+    pear_path=share/pear@8.5; formula=php@8.5; fixture_id=fixture; php_bin=php
+    export SYSTEM_PEAR=$brew_prefix/$pear_config
+    php_darwin_die() { echo "$*" >&2; exit 1; }
+    ${validate}
+    validate_pear
+  `, 'test', f.root, f.prefix, config], {encoding:'utf8'});
+  fs.writeFileSync(current, expected);
+  { const result = run(); assert.equal(result.status, 0, result.stderr); }
+  const pack = () => assert.equal(spawnSync('tar', ['-cf', path.join(f.root, 'cache.tar'), '-C', f.prefix, config]).status, 0);
+  pack();
+  fs.writeFileSync(current, retained);
+  assert.match(run().stderr, /missing or misconfigured/);
+  fs.writeFileSync(path.join(f.root, 'paths'), config + '\n');
+  fs.copyFileSync(current, path.join(f.root, 'before'));
+  { const result = run(); assert.equal(result.status, 0, result.stderr); }
+  fs.writeFileSync(current, expected);
+  assert.match(run().stderr, /existing PEAR configuration changed/);
+  fs.writeFileSync(current, retained);
+  pack();
+  assert.match(run().stderr, /invalid packaged PEAR directory/);
+});
