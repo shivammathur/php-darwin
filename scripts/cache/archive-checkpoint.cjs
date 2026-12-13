@@ -8,8 +8,8 @@ const { command, brewSource, environment, recipeHash, pinnedPhpCommit } = requir
 const { ReleaseCache } = require('./source-bottle-releases.cjs');
 const { recordMetric } = require('../lib/build-metrics.cjs');
 
-// Older checkpoints lack independently compressed dependency frames.
-const INPUT_SCHEMA = 3;
+// Older archives embed a controller that streams frames through macOS tail.
+const INPUT_SCHEMA = 4;
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);
@@ -277,4 +277,4 @@ async function main(stage) {
 }
 
 if (require.main === module) main(process.argv[2]).catch(error => { console.error(error); process.exitCode = 1; });
-module.exports = { verifyPhpSource, checkpointKey, identity, kegDigest, verifyCheckpoint, downloadCheckpoint, restoreCheckpoint, stageCheckpoint, pruneCheckpoints, earlyCompatible, restoreEarly };
+module.exports = { INPUT_SCHEMA, verifyPhpSource, checkpointKey, identity, kegDigest, verifyCheckpoint, downloadCheckpoint, restoreCheckpoint, stageCheckpoint, pruneCheckpoints, earlyCompatible, restoreEarly };

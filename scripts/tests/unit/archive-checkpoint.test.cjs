@@ -5,12 +5,12 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { command } = require('../../cache/source-bottle-cache.cjs');
-const { verifyPhpSource, checkpointKey, identity, kegDigest, verifyCheckpoint, restoreCheckpoint, stageCheckpoint, pruneCheckpoints, restoreEarly } = require('../../cache/archive-checkpoint.cjs');
+const { INPUT_SCHEMA, verifyPhpSource, checkpointKey, identity, kegDigest, verifyCheckpoint, restoreCheckpoint, stageCheckpoint, pruneCheckpoints, restoreEarly } = require('../../cache/archive-checkpoint.cjs');
 
-function fixture(t) {
+function fixture(t, schema = INPUT_SCHEMA) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'checkpoint-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const inputs = { schema: 1, php: '8.6', arch: 'arm64', build: 'debug', ts: 'zts',
+  const inputs = { schema, php: '8.6', arch: 'arm64', build: 'debug', ts: 'zts',
     revision: 'a'.repeat(40), phpCommit: 'b'.repeat(40), extensionsCommit: 'c'.repeat(40), coreCommit: 'd'.repeat(40),
     platform: { compiler: 'clang-1', sdk: '14', macos: '14' }, packages: [{ name: 'libxml2', version: '1', payload: 'abc' }] };
   const item = identity(inputs);
@@ -73,9 +73,9 @@ test('archive fingerprints ignore php-darwin revisions but cover software and pl
   assert.equal(checkpointKey({ a: 1, b: { c: 2, d: 3 } }), checkpointKey({ b: { d: 3, c: 2 }, a: 1 }));
 });
 
-test('archives from before framed packaging cannot be reused through either checkpoint path', async t => {
-  const f = fixture(t);
-  const expected = {...f.inputs, schema: 3};
+test('neither checkpoint path reuses an archive with the previous frame reader', async t => {
+  const f = fixture(t, 3);
+  const expected = {...f.inputs, schema: INPUT_SCHEMA};
   assert.notEqual(checkpointKey(f.inputs), checkpointKey(expected));
   const restored = path.join(f.root, 'restore');
   assert.equal((await restoreCheckpoint(f.cache, expected, restored, {temporary: f.root})).hit, false);

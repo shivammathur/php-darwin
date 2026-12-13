@@ -215,7 +215,8 @@ Partial reruns can restore a checkpoint before installing PHP when the run,
 pinned taps/core, architecture, variant and toolchain match. Other runs retain
 the installed-payload comparison. Missing or invalid checkpoints fall through
 to the normal cache/build path.
-Checkpoint schema 3 requires the framed archive layout. Source bottles remain reusable.
+Checkpoint schema 4 requires the packaged controller with local range reads.
+Source bottles remain reusable.
 Normal packaging and Linux repackaging use the same tar writer. The first frame
 contains the metadata, controller and shared paths. Aspell and ICU follow in
 separate frames, with one tar end marker after the last frame. ICU versions
@@ -224,8 +225,11 @@ checks each frame digest and records the SHA-256 of each downloadable prefix.
 Only a contiguous suffix of exact active kegs with valid receipts can be omitted.
 The bootstrap authenticates the whole selected response before running the
 controller. A full response to a range request uses the full archive hash.
-The controller rechecks omitted kegs before mutation and waits for all parallel
-extractions before restoring permissions, checking links or rolling back.
+The controller rechecks omitted kegs before mutation. Each parallel dependency
+worker uses the system curl with only the file protocol enabled to seek within
+the authenticated local archive. If the local range probe fails, a single tar
+reads the archive. All workers finish before the controller restores permissions,
+checks links or rolls back.
 Archives use Zstd level 19 with `--long=27`; Actions uploads use compression level
 zero. Preserve runtime/development files and licenses under the archive policy.
 PHP aliases come from the installed `INSTALL_RECEIPT.json`. Packaging verifies

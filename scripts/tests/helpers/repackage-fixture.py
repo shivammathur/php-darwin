@@ -135,12 +135,40 @@ with tempfile.TemporaryDirectory() as temporary:
             sentinel.parent.mkdir(parents=True)
             sentinel.write_text('preserved')
         (root/'exclude').write_text(''.join(n+'\n' for n in [module.CONTROLLER,*present]))
-        selected = root/'selected.tar.zst'
+        selected = root/'selected #100%?.tar.zst'
         selected.write_bytes(data[:boundaries[downloaded]['bytes']] if downloaded < 2 else data)
         plan = ''.join(f"{' '.join(cut['kegs'])}\t{cut['bytes']}\t{frame['bytes']}\n" for cut,frame in
                        reversed(list(zip(boundaries,frames))[:downloaded]))
-        run('bash', str(ROOT/'scripts/installer/extract.sh'), str(selected), str(dest),
-            str(root/'exclude'), str(root/'managed'), str(root/'kegs'), plan)
+        extractor = str(ROOT/'scripts/installer/extract.sh')
+        inputs = [str(root/'exclude'), str(root/'managed'), str(root/'kegs'), plan]
+        run('bash', extractor, str(selected), str(dest), *inputs)
+        if index == 0 and 'bsdtar' in run('tar', '--version'):
+            # A missing file protocol must fall back before starting workers.
+            # A reader failing after delivering a valid frame must still fail
+            # the install, even if tar itself succeeded.
+            shim = r'''
+function /usr/bin/curl() {
+  printf '%s\n' "$6" >> "$RANGES"
+  [ "$MODE" != unsupported ] || return 1
+  command /usr/bin/curl "$@" || return 1
+  [ "$6" = 1-1 ] || return 1
+}
+. "$@"
+'''
+            (root/'.curlrc').write_text('proto = "=https"\n')
+            for mode in ['unsupported', 'reader-error']:
+                trial = root/mode
+                trial.mkdir()
+                ranges = root/(mode+'.log')
+                result = subprocess.run(['bash', '-c', shim, 'test', extractor, str(selected), str(trial), *inputs],
+                                        env={**os.environ, 'MODE': mode, 'RANGES': str(ranges), 'CURL_HOME': str(root)})
+                expected_ranges = ['1-1']
+                if mode == 'reader-error':
+                    expected_ranges += [f"{cut['bytes']}-{cut['bytes'] + frame['bytes'] - 1}"
+                                        for cut, frame in zip(boundaries, frames)]
+                assert sorted(ranges.read_text().splitlines()) == sorted(expected_ranges)
+                assert result.returncode == (0 if mode == 'unsupported' else 1)
+                assert all((trial/keg/'lib/sentinel').read_text() == keg for keg in kegs)
         for keg in kegs:
             assert (dest/keg/'lib/sentinel').read_text() == ('preserved' if keg in present else keg)
         assert (dest/'bin/php').read_text() == 'unchanged payload\n'
