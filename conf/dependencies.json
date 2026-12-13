@@ -283,13 +283,13 @@
           }
         },
         "curl": {
-          "version": "8.23.0",
+          "version": "8.24.0",
           "bottle": {
             "formula": "curl",
-            "version": "8.23.0",
+            "version": "8.24.0",
             "tag": "arm64_sequoia",
-            "sha256": "d0245613b94f81fbb069090f4310a6a0c71830a3bf6b3f14ebef30c6ae49b957",
-            "url": "https://ghcr.io/v2/homebrew/core/curl/blobs/sha256:d0245613b94f81fbb069090f4310a6a0c71830a3bf6b3f14ebef30c6ae49b957"
+            "sha256": "2a71236b6923700c42a788452b6d585c628f434b182b73b1f6a0f71c39615025",
+            "url": "https://ghcr.io/v2/homebrew/core/curl/blobs/sha256:2a71236b6923700c42a788452b6d585c628f434b182b73b1f6a0f71c39615025"
           }
         },
         "libtool": {
@@ -2722,17 +2722,17 @@
           }
         },
         "curl": {
-          "version": "8.23.0",
+          "version": "8.24.0",
           "source": {
-            "key": "php-darwin-source-v1-6fa15e464609d19fedfa66667a3918362d91c371fbfadd483f95882d0b029da5",
+            "key": "php-darwin-source-v1-6aa42e61027241f25975772bfc2fba972e8e9f8617da29f063a26f51e9f0a67e",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
                 "homebrew": "Homebrew 7",
-                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "26.2",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "15.5",
                 "buildEnv": {
                   "CC": "",
                   "CXX": "",
@@ -2748,8 +2748,8 @@
                 }
               },
               "formula": "curl",
-              "version": "8.23.0",
-              "recipe": "6233b71fcf923fb0a5a5a4c8aee61ab837863532dbf3d0352c66d4bc4c5956e2",
+              "version": "8.24.0",
+              "recipe": "ffa6c14f192862fa4755a8e134c17a557d1a184f99a9316f4c48a93c424b5982",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
@@ -2763,8 +2763,8 @@
                 },
                 {
                   "name": "ca-certificates",
-                  "version": "2026-11-05",
-                  "recipe": "5fe801a9e127cdd083e9f8879281228ed6cc2c680fbf62e001e292166927033f",
+                  "version": "2026-12-03",
+                  "recipe": "4d89d5d385227dcb23a38aa2bacc744f9799d5f990bed31c86877e91b5172554",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -2794,18 +2794,18 @@
                   "runtime_dependencies": [
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "openssl@4",
-                      "version": "4.1.0",
+                      "version": "4.1.1",
                       "revision": 0,
-                      "pkg_version": "4.1.0",
+                      "pkg_version": "4.1.1",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -2828,18 +2828,18 @@
                   "runtime_dependencies": [
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "openssl@4",
-                      "version": "4.1.0",
+                      "version": "4.1.1",
                       "revision": 0,
-                      "pkg_version": "4.1.0",
+                      "pkg_version": "4.1.1",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -2847,25 +2847,25 @@
                 },
                 {
                   "name": "lz4",
-                  "version": "1.11.0",
-                  "recipe": "277ba6c4a66bc5b36e726eded77465e075a6f3889627a131862289f9c1d22c08",
+                  "version": "1.11.1",
+                  "recipe": "7f2c22723df560284fc7e643892b61fc4e8f15859fada61c4e20ca4aac9f0ef4",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "openssl@4",
-                  "version": "4.1.0",
-                  "recipe": "af2abcf4c07a85eb2c873cde9c22122b2453a7a183965d8ba8fc9995294cd75f",
+                  "version": "4.1.1",
+                  "recipe": "7ad4d70d3505ca028bf8c9634d98fd0688a68a8229effebc70aa9d986d188bd2",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -2873,40 +2873,40 @@
                 },
                 {
                   "name": "pkgconf",
-                  "version": "3.0.7",
-                  "recipe": "18650320e9599caed229bbd6dec72d42944df0e2cbe571c659e0ab2b59050b50",
+                  "version": "3.0.11",
+                  "recipe": "6e9871410d274300bd70cb1c88dd9658da155ec8f135a99bfb9d69ef567172f4",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "xz",
-                  "version": "5.8.4",
-                  "recipe": "0a0ec0394575eadc853cdb509c8ababc01c8926b973bd76841a1f6f254e1ebdf",
+                  "version": "5.8.5",
+                  "recipe": "75a97fed10491f97f2934ed98fbd9d3c002c71972bb34f96e29f47798f63222c",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "zstd",
-                  "version": "1.5.7_1",
-                  "recipe": "9a9b0183896886e82b915af4db576f27d34d1cee7757d6c5beb0e1eb74c68e0d",
+                  "version": "1.6.0",
+                  "recipe": "4c5128ea49d4bb18f44acb352d80c7143a9c088205ffe6b885e364db498ab914",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
                     {
                       "full_name": "lz4",
-                      "version": "1.11.0",
+                      "version": "1.11.1",
                       "revision": 0,
-                      "pkg_version": "1.11.0",
+                      "pkg_version": "1.11.1",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -2914,7 +2914,7 @@
                 }
               ]
             },
-            "sha256": "46b45be8c672350e73096c86d8a396d4c08051364ccda6e1c7be9f0ae63d352e"
+            "sha256": "ff81d50a3fd5b5ad72f084e5dc4207b39fde78d7a73936bb0e1944608d4ac091"
           }
         },
         "libtool": {
@@ -7695,7 +7695,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "c0bf63064021844e24acc5694a0276e0c496cb9d8ee1359f36982f24b4370cbd",
+    "sha256": "24d39d6f38f00efff9588ca97f7a39f2a2def155d9fe103faf799fc395875af9",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13175,10 +13175,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "17225e75d182db52b9c58ce4d7935913e4404a92171c2385e7dffc44270d3132",
       "homebrew-php/Formula/php@8.5-zts.rb": "7b88825c71e86021bdbd2b64f3a9f6d6be374d12e5740f60a741a190f4fd758e",
       "homebrew-php/Formula/php@8.5.rb": "50cd23bc01b6dd5b1a58d35fcb684054dcc1be9a29426aed7684516d1210a299",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "5ea47759b6e4feb92dd099f340fe9c3d4dd6951d4e5c78dddcb73955cd517c7d",
-      "homebrew-php/Formula/php@8.7-debug.rb": "4e040917de21e6d87a935dd802b02a9e488071a2d05f432038e038611db42761",
-      "homebrew-php/Formula/php@8.7-zts.rb": "8ad30b86fcb3d4544f5f86b18e4d26a332a211368d25a385e74c2b6c5f2fc8e3",
-      "homebrew-php/Formula/php@8.7.rb": "5e75b44e5014590add959c2babb35561aab044eab571c579962b88b3e23822cc",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "23426894a052f4cd5df5c6d6a6ef1fcd58231ed1464e4b92f6c1fa7ba11a6063",
+      "homebrew-php/Formula/php@8.7-debug.rb": "850b1b256e372f807954e8be41b4bd44015b07dce0f0648e47dfa98fa7f55d0a",
+      "homebrew-php/Formula/php@8.7-zts.rb": "be5c632d8da1cdd45c1239023db236522ce3fa1ed59e85910cce7e0e11412c9f",
+      "homebrew-php/Formula/php@8.7.rb": "50477e081a0f73c1a573ccd6597d4035df447891b0bd5084a319f138d0be90e6",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -14014,7 +14014,7 @@
     "brotli": "62b56d1ba43fd195950eded4820ad56f94f1a515",
     "c-ares": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "ca-certificates": "a78433e4127b6c565253066b4cc3a07c08af871e",
-    "curl": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "curl": "d62feca531e47845c4f77a6c0a3fbda44f4a0ec7",
     "cyrus-sasl": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "dav1d": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "fontconfig": "9223d9ce00fb27d1f1d11f6ca06269f8fcb6cbb7",
