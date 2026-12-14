@@ -612,7 +612,12 @@ async function prefetch(directory, context, requested, options = {}) {
     const candidates = manifest.assets.filter(entry => entry.name === name &&
       Object.entries(context).every(([field, value]) => entry[field] === value));
     if (candidates.length !== 1) throw new Error(`No unique compatible archive for ${name}`);
-    return validateEntry(candidates[0]);
+    const entry = validateEntry(candidates[0]);
+    // Clients without the packaged PHP inventory still get the original pack.
+    if (!options.compact || !entry.compact) return entry;
+    const {compact, ...original} = entry;
+    const {file, bytes, sha256, release} = compact;
+    return validateEntry({...original, file, bytes, sha256, release, fallback: original});
   };
   const results = await Promise.allSettled(names.map(async name => {
     let entry = select(manifest, name);
@@ -661,12 +666,13 @@ function command(program, args, options = {}) {
   return result.stdout.trim();
 }
 function digest(data) { return crypto.createHash('sha256').update(data).digest('hex'); }
-function inspectTree(root) {
+function inspectTree(root, shared = new Map()) {
   function walk(directory) {
     for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
       const file = path.join(directory, item.name);
       if (item.isSymbolicLink()) {
         const target = fs.readlinkSync(file);
+        if (target === shared.get(path.relative(root, file)) && fs.realpathSync(file) === target) continue;
         if (path.isAbsolute(target) || !path.resolve(path.dirname(file), target).startsWith(root + path.sep) ||
             !fs.realpathSync(file).startsWith(fs.realpathSync(root) + path.sep)) throw new Error('Unsafe pack symlink');
       } else if (item.isDirectory()) walk(file);
@@ -746,6 +752,7 @@ function prepareDownloaded(directory, name) {
   const names = selectRequested(input);
   fs.writeFileSync(path.join(directory, 'requested.txt'), names.join('\n'));
   if (names.length) await prefetch(directory, {php_version, build, thread_safety, architecture}, names, {
+    compact: false,
     prepare: async (root, name) => {
       const worker = prepareDownloaded(root, name);
       workers.add(worker);

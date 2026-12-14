@@ -796,7 +796,7 @@ archive_mutation_started=true
 tap_snapshot_extracted=true
 printf '%s\n' var/php-darwin/installer/install.sh >> "$exclude_file" || exit 1
 bash "$script_dir/extract.sh" "$archive" "$brew_prefix" "$exclude_file" \
-  "$managed_paths_file" "$package_kegs_file" "$frame_plan" || \
+  "$managed_paths_file" "$package_kegs_file" "$frame_plan" "$base_frame_bytes" "$arch" || \
   php_darwin_die "could not extract $asset into Homebrew"
 
 PHP_DARWIN_PHASE=homebrew.tap

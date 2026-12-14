@@ -1,4 +1,4 @@
-"""Build a single tar stream with independently decodable dependency kegs at its end."""
+"""Build one tar stream with independently decodable base and dependency frames."""
 import hashlib
 import json
 import os
@@ -58,6 +58,23 @@ def member_bytes(name, data, mode, timestamp):
     return item.tobuf() + data + bytes(-len(data) % 512)
 
 
+def partition_base(spans, names, formula, links):
+    # Boundaries measured on both architectures. Keep each keg together and
+    # leave prefix links, configuration and the tap in the last partition.
+    anchors = ['Cellar/libpq/', f'Cellar/{formula}/', 'bin/']
+    cuts = [next((i for i, name in enumerate(names) if name.startswith(anchor)), -1)
+            for anchor in anchors]
+    if not 0 < cuts[0] < cuts[1] < cuts[2]:
+        return [spans]
+    boundaries = [0, *cuts, len(names)]
+    groups = list(zip(boundaries, boundaries[1:]))
+    if links:
+        owners = {name: i for i, (start, end) in enumerate(groups) for name in names[start:end]}
+        if any(owners[name] != owners.get(target) for name, target in links):
+            return [spans]
+    return [spans[start:end] for start, end in groups]
+
+
 def package(raw, metadata_path, prefix, output, threads=2):
     metadata = json.loads(metadata_path.read_text())
     metadata_name = 'var/php-darwin/' + metadata['archive'].replace('.tar.zst', '.json')
@@ -65,6 +82,7 @@ def package(raw, metadata_path, prefix, output, threads=2):
     by_keg = {keg: i for i, family in enumerate(families) for keg in family}
     groups = [[] for _ in families] + [[]]
     seen = set()
+    base_names, base_links = [], []
 
     def group(name):
         key = '/'.join(name.split('/')[:3])
@@ -83,6 +101,10 @@ def package(raw, metadata_path, prefix, output, threads=2):
             key = group(item.name)
             if key != -1:
                 seen.add('/'.join(item.name.split('/')[:3]))
+            else:
+                base_names.append(item.name)
+                if item.islnk():
+                    base_links.append((item.name, item.linkname))
             if item.islnk() and key != group(item.linkname):
                 raise ValueError(f'Hardlink crosses frame boundary: {item.name}')
             if item.issparse() or item.isdir():
@@ -105,17 +127,28 @@ def package(raw, metadata_path, prefix, output, threads=2):
                     digest.update(chunk)
                 sha = digest.hexdigest()
             metadata['frames'].append({'kegs': kegs, 'bytes': frame.stat().st_size, 'sha256': sha})
+        base = partition_base(groups[-1], base_names, metadata['formula'], base_links)
+        # The first frame embeds its own metadata. Record only the other
+        # lengths and calculate the first by subtraction after download.
+        parts = []
+        metadata.pop('base_frames', None)
+        for index, spans in enumerate(base[1:], 1):
+            frame = directory / f'base-{index}'
+            compress(source, spans, frame, not families and index == len(base) - 1, threads=threads)
+            parts.append(frame)
+        if parts:
+            metadata['base_frames'] = [frame.stat().st_size for frame in parts]
         metadata_path.write_text(json.dumps(metadata, indent=2) + '\n')
         controller = directory / 'install.sh'
         subprocess.run([os.getenv('PHP_DARWIN_NODE') or 'node', str(ROOT / 'scripts/installer/generate-install.cjs'),
                         controller, metadata_path, prefix], cwd=ROOT, check=True)
         headers = member_bytes(metadata_name, metadata_path.read_bytes(), 0o644, timestamp)
         headers += member_bytes(CONTROLLER, controller.read_bytes(), 0o755, timestamp)
-        compress(source, groups[-1], output, not families, headers, threads)
+        compress(source, base[0], output, not parts and not families, headers, threads)
         with output.open('ab') as dest:
-            for index in range(len(families)):
-                with (directory / str(index)).open('rb') as frame:
-                    shutil.copyfileobj(frame, dest)
+            for frame in parts + [directory / str(i) for i in range(len(families))]:
+                with frame.open('rb') as source_frame:
+                    shutil.copyfileobj(source_frame, dest)
         return hashlib.sha256(controller.read_bytes()).hexdigest()
 
 

@@ -26,6 +26,10 @@ function staleArchives(assets, objects, manifests, retained = [], release) {
   for (const {name, manifest} of manifests) {
     for (const entry of validateManifest(name, manifest).assets) {
       if (!release || (entry.release || 'extensions') === release) live.add(entry.file);
+      if (entry.compact && (!release || entry.compact.release === release)) {
+        const {file, bytes, sha256, release: tag} = entry.compact;
+        live.add(validateEntry({...entry, file, bytes, sha256, release: tag}).file);
+      }
     }
   }
   return [...new Set([...assets.map(asset => asset.name), ...objects])]

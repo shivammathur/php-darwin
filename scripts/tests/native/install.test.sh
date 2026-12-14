@@ -164,6 +164,11 @@ install_cache() {
     bash "$script_dir/../../install.sh" "$version" "$build" "$ts" "$archive" || \
       php_darwin_die 'warm cache installation failed'
   fi
+  if [ -n "${PHP_DARWIN_TEST_COMPACT:-}" ]; then
+    PATH="$brew_prefix/opt/$formula/bin:$PATH" "${PHP_DARWIN_NODE:-node}" "$script_dir/../helpers/test-compact.cjs" \
+      "$PHP_DARWIN_TEST_COMPACT" "$cache_metadata" "$brew_prefix/etc/php/$config_id/conf.d" || \
+      php_darwin_die 'compact extension validation failed'
+  fi
   printf 'Cache installation completed for %s\n' "$asset"
   preserved_homebrew_state check
 }

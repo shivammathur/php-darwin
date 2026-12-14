@@ -57,6 +57,11 @@ with tempfile.TemporaryDirectory() as temporary:
         file.write_text(data)
     kegs = ['Cellar/aspell/0.60.8.3_1', 'Cellar/icu4c@78/78.3_1', 'Cellar/icu4c@79/79.1']
     families = [kegs[:1], kegs[1:]]
+    base_kegs = ['Cellar/aom/1', 'Cellar/libpq/1']
+    for keg in base_kegs:
+        metadata['packages'].append({'name':keg.split('/')[1], 'opt_target':'../'+keg, 'keg_only':True})
+        write(keg + '/INSTALL_RECEIPT.json', '{"runtime_dependencies":[]}')
+        write(keg + '/lib/sentinel', keg)
     for keg in kegs:
         metadata['packages'].append({'name':keg.split('/')[1], 'opt_target':'../'+keg, 'keg_only':True})
         write(keg + '/INSTALL_RECEIPT.json', '{"runtime_dependencies":[]}')
@@ -82,9 +87,10 @@ with tempfile.TemporaryDirectory() as temporary:
             if name == long_name: info.mtime = int(info.mtime)
             with open(file, 'rb') if info.isfile() else nullcontext() as body:
                 stream.addfile(info, body)
-        info = tarfile.TarInfo(f'Cellar/php/{SEMVER}/bin/php-hardlink')
-        info.type, info.linkname = tarfile.LNKTYPE, f'Cellar/php/{SEMVER}/bin/php'
-        stream.addfile(info)
+            if name == f'Cellar/php/{SEMVER}/bin/php':
+                info = tarfile.TarInfo(f'Cellar/php/{SEMVER}/bin/php-hardlink')
+                info.type, info.linkname = tarfile.LNKTYPE, name
+                stream.addfile(info)
     archive = root / archive_name
     run('zstd', '-q', '-f', str(tar), '-o', str(archive))
     # A valid tar can have more padding than fits in the decompressor pipe.
@@ -104,10 +110,14 @@ with tempfile.TemporaryDirectory() as temporary:
     expected.update(name=archive_name,sha256=module.digest(archive),bytes=archive.stat().st_size)
     proof = module.repack(archive, expected, root/'out', root/'evidence')
     assert proof['payload_members_unchanged'] > 5 and proof['php_rebuilt'] is False
-    from archive_frames import prefixes
+    from archive_frames import prefixes, partition_base
+    names = ['Cellar/aom/1/a', 'Cellar/libpq/1/b', 'Cellar/php/1/c', 'bin/php']
+    assert partition_base(names, names, 'php', [('bin/php', names[2])]) == [names]
     packaged_path = root/'out'/archive_name
     packaged_metadata = json.loads((root/'out'/archive_name.replace('.tar.zst','.json')).read_text())
     frames = packaged_metadata['frames']
+    sizes = packaged_metadata['base_frames'][::-1]
+    assert len(sizes) == 3 and all(size > 0 for size in sizes)
     assert [f['kegs'] for f in frames] == families
     boundaries = prefixes(packaged_path, packaged_metadata)
     data = packaged_path.read_bytes()
@@ -126,7 +136,7 @@ with tempfile.TemporaryDirectory() as temporary:
     paths = [n for n in run('tar', '-tf', str(packaged_path)).splitlines()
              if not n.startswith('Cellar/') and n != module.CONTROLLER]
     (root/'managed').write_text(''.join(n+'\n' for n in paths))
-    (root/'kegs').write_text(''.join(n+'\n' for n in kegs+[f'Cellar/php/{SEMVER}']))
+    (root/'kegs').write_text(''.join(n+'\n' for n in kegs+base_kegs+[f'Cellar/php/{SEMVER}']))
     for index, (downloaded, present) in enumerate([(2, []),(2, [kegs[0]]),(2, [kegs[1]]),(2, kegs),(1, kegs[1:]),(0, kegs)]):
         dest = root / f'install-{index}'
         dest.mkdir()
@@ -140,7 +150,7 @@ with tempfile.TemporaryDirectory() as temporary:
         plan = ''.join(f"{' '.join(cut['kegs'])}\t{cut['bytes']}\t{frame['bytes']}\n" for cut,frame in
                        reversed(list(zip(boundaries,frames))[:downloaded]))
         extractor = str(ROOT/'scripts/installer/extract.sh')
-        inputs = [str(root/'exclude'), str(root/'managed'), str(root/'kegs'), plan]
+        inputs = [str(root/'exclude'), str(root/'managed'), str(root/'kegs'), plan, ' '.join(map(str, sizes)), 'arm64' if index % 2 else 'x86_64']
         run('bash', extractor, str(selected), str(dest), *inputs)
         if index == 0 and 'bsdtar' in run('tar', '--version'):
             # A missing file protocol must fall back before starting workers.
@@ -156,14 +166,19 @@ function /usr/bin/curl() {
 . "$@"
 '''
             (root/'.curlrc').write_text('proto = "=https"\n')
-            for mode in ['unsupported', 'reader-error']:
+            for mode in ['unsupported', 'reader-error', 'reader-error-arm64']:
                 trial = root/mode
                 trial.mkdir()
                 ranges = root/(mode+'.log')
+                inputs[-1] = 'arm64' if mode.endswith('arm64') else 'x86_64'
                 result = subprocess.run(['bash', '-c', shim, 'test', extractor, str(selected), str(trial), *inputs],
                                         env={**os.environ, 'MODE': mode, 'RANGES': str(ranges), 'CURL_HOME': str(root)})
                 expected_ranges = ['1-1']
-                if mode == 'reader-error':
+                if mode.startswith('reader-error'):
+                    end = boundaries[0]['bytes']
+                    for length in ([sum(sizes[:2])] if inputs[-1] == 'arm64' else sizes):
+                        expected_ranges.append(f'{end - length}-{end - 1}')
+                        end -= length
                     expected_ranges += [f"{cut['bytes']}-{cut['bytes'] + frame['bytes'] - 1}"
                                         for cut, frame in zip(boundaries, frames)]
                 assert sorted(ranges.read_text().splitlines()) == sorted(expected_ranges)
@@ -171,6 +186,8 @@ function /usr/bin/curl() {
                 assert all((trial/keg/'lib/sentinel').read_text() == keg for keg in kegs)
         for keg in kegs:
             assert (dest/keg/'lib/sentinel').read_text() == ('preserved' if keg in present else keg)
+        for keg in base_kegs:
+            assert (dest/keg/'lib/sentinel').read_text() == keg
         assert (dest/'bin/php').read_text() == 'unchanged payload\n'
         assert not (dest/module.CONTROLLER).exists()
 

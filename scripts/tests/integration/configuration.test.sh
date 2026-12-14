@@ -19,14 +19,14 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
   workflows = Dir[File.join(ARGV.fetch(0), ".github/workflows/*.yml")]
   publishers = workflows.map do |file|
     workflow = YAML.safe_load(File.read(file), aliases: true)
-    publish = workflow.fetch("jobs").fetch("publish", nil)
+    publish = workflow.fetch("jobs").fetch("publish-compact", workflow.fetch("jobs").fetch("publish", nil))
     next unless publish&.dig("concurrency", "group") == "extension-cache-publish"
     concurrency = publish.fetch("concurrency")
     abort "Extension publisher must retain pending versions: #{file}" unless
       concurrency["queue"] == "max" && concurrency["cancel-in-progress"] == false
     File.basename(file)
   end.compact
-  expected = %w[cache-extensions.yml publish-extensions.yml recover-extensions.yml]
+  expected = %w[cache-extensions.yml publish-extensions.yml recover-extensions.yml repackage-version.yml]
   abort "Missing shared extension publication lock" unless publishers.sort == expected.sort
   {"prepare-dependency.yml" => "runtime", "prepare-build-tool.yml" => "tool"}.each do |name, kind|
     worker = YAML.safe_load(File.read(File.join(ARGV.fetch(0), ".github/workflows", name)), aliases: true).fetch("jobs").fetch("worker")

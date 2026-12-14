@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const {execFileSync} = require('node:child_process');
 const {githubRead} = require('../lib/github-read.cjs');
 const path = require('node:path');
 const { command, digest, key, validateEntry, origins, standaloneSource, supportsPack, phpReleaseMatches } = require('../installer/install-extensions.cjs');
@@ -251,8 +252,60 @@ function publicationEntries(directory, selectedKeys) {
   }
   return entries.sort((a, b) => key(a.entry).localeCompare(key(b.entry)));
 }
+// Reuse the verified full archives for older bootstraps. The companion is
+// addressed by digest in the same manifest, with no second lookup at install.
+function prepareCompact(version, entries, directory) {
+  if (!configuration.versions.includes(version) || entries.some(entry => validateEntry(entry).php_version !== version)) {
+    throw new Error('Invalid extension repack selection');
+  }
+  fs.mkdirSync(directory, {recursive: true});
+  const input = path.join(directory, 'sources.json');
+  fs.writeFileSync(input, JSON.stringify(entries));
+  if (entries.some(entry => entry.dependencies?.length)) {
+    execFileSync('python3', [path.join(__dirname, 'repackage-installer.py'), version, directory, '--extensions', input],
+      {stdio: 'inherit'});
+  }
+}
+function compactEntry(directory, entry) {
+  const descriptor = path.join(directory, entry.file + '.json');
+  if (!fs.existsSync(descriptor)) return;
+  const {file, sha256, bytes, release} = JSON.parse(fs.readFileSync(descriptor));
+  const compact = validateEntry({...entry, file, sha256, bytes, release});
+  if (release !== 'extensions-' + entry.php_version) throw new Error('Invalid compact archive release');
+  const data = fs.readFileSync(path.join(directory, file));
+  if (data.length !== bytes || digest(data) !== sha256) throw new Error('Invalid compact archive checksum/size');
+  return compact;
+}
+async function attachCompact(directory, entries, transfer, cleanup) {
+  const uploads = [];
+  for (const entry of entries) {
+    const companion = compactEntry(directory, entry);
+    delete entry.compact;
+    if (!companion) continue;
+    const {file, sha256, bytes, release} = companion;
+    uploads.push({entry, descriptor: {file, sha256, bytes, release}});
+  }
+  if (!uploads.length) return;
+  const release = uploads[0].descriptor.release;
+  await cleanup.capacity([...entries.filter(entry => entry.release === release).map(entry => entry.file),
+    ...uploads.map(item => item.descriptor.file)]);
+  // Prime the release inventory once. Bound the remaining immutable uploads
+  // and drain every in-flight transfer before staging can be cleaned up.
+  async function upload({entry, descriptor}) {
+    const archive = path.join(directory, descriptor.file);
+    await transfer.github(archive, true, descriptor.release);
+    await transfer.mirror(archive, true, descriptor.release);
+    entry.compact = descriptor;
+  }
+  await upload(uploads.shift());
+  while (uploads.length) {
+    const results = await Promise.allSettled(uploads.splice(0, 4).map(upload));
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure) throw failure.reason;
+  }
+}
 async function publish(directory, { run = transferCommand, retry = retryPolicy(), stage = 'all', selectedKeys,
-  metadataEntries, expectedEntries } = {}) {
+  metadataEntries, expectedEntries, compactDirectory } = {}) {
   if (!['all', 'prepare', 'upload', 'commit'].includes(stage)) throw new Error('Invalid publication stage');
   const entries = stage === 'commit' ? metadataEntries.map(value => ({entry: validateEntry(value)})) :
     publicationEntries(directory, selectedKeys);
@@ -270,7 +323,8 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
   // packs before uploads, even when their earlier compatibility reports passed.
   if (stage !== 'commit') await validatePublishedPHP(entries.map(({ entry }) => entry), retry);
   const repo = 'shivammathur/php-darwin';
-  const releases = [...new Set(['extensions', ...entries.map(({entry}) => entry.release || 'extensions')])];
+  const releases = [...new Set(['extensions', ...entries.map(({entry}) => entry.release || 'extensions'),
+    ...entries.filter(({entry}) => entry.dependencies?.length).map(({entry}) => 'extensions-' + entry.php_version)])];
   const env = { ...process.env, AWS_ACCESS_KEY_ID: process.env.CF_R2_AWS_ACCESS_KEY_ID,
     AWS_SECRET_ACCESS_KEY: process.env.CF_R2_AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION: 'auto',
     AWS_EC2_METADATA_DISABLED: 'true', AWS_MAX_ATTEMPTS: '1', AWS_REQUEST_CHECKSUM_CALCULATION: 'when_required',
@@ -319,7 +373,18 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
         if (!commit) continue;
         const previous = await readManifest(version, retry);
         const merged = new Map(previous.assets.map(entry => [key(entry), entry]));
-        for (const { entry } of selected) merged.set(key(entry), entry);
+        const next = selected.map(({entry}) => ({...entry}));
+        if (compactDirectory) {
+          // Native validation happens outside the publication lock. A newer
+          // producer can supersede the tested archive while those jobs run.
+          for (const entry of next) if (merged.get(key(entry))?.file !== entry.file) {
+            throw new Error(`Extension changed during repack: ${key(entry)}`);
+          }
+        }
+        const directory = compactDirectory || path.join(staging, 'compact-' + version);
+        if (!compactDirectory) prepareCompact(version, next, directory);
+        await attachCompact(directory, next, transfer, cleanups.get('extensions-' + version));
+        for (const entry of next) merged.set(key(entry), entry);
         const manifest = path.join(staging, `extensions-${version}-manifest.json`);
         fs.writeFileSync(manifest, JSON.stringify({ schema: 1, assets: [...merged.values()].sort((a, b) => key(a).localeCompare(key(b))) }, null, 2) + '\n');
         // Recheck after transfers in case PHP changed while immutable archives
@@ -381,11 +446,22 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
   }
   return entries;
 }
-module.exports = { unchanged, freshnessReason, publicationIdentity, readManifest, selectEntries, plan, publish, publicationEntries, compatibilityMatrix, versionBatches, dispatch, validatePublishRun, validatePublishedPHP };
+module.exports = { prepareCompact, compactEntry, attachCompact, unchanged, freshnessReason, publicationIdentity, readManifest, selectEntries, plan, publish, publicationEntries, compatibilityMatrix, versionBatches, dispatch, validatePublishRun, validatePublishedPHP };
 if (require.main === module) (async () => {
-  if (process.argv[2] === 'dispatch') await dispatch();
+  if (process.argv[2] === 'compact') {
+    const [, , , version, directory] = process.argv;
+    if (!configuration.versions.includes(version)) throw new Error('Invalid PHP version');
+    const {assets} = await readManifest(version);
+    if (!assets.length) throw new Error('Missing extension release');
+    await validatePublishedPHP(assets);
+    prepareCompact(version, assets, directory);
+  } else if (process.argv[2] === 'publish-compact') {
+    const compactDirectory = process.argv[3];
+    const metadataEntries = JSON.parse(fs.readFileSync(path.join(compactDirectory, 'sources.json')));
+    await publish(undefined, {stage: 'commit', metadataEntries, compactDirectory});
+  } else if (process.argv[2] === 'dispatch') await dispatch();
   else if (process.argv[2] === 'plan') await plan();
   else if (process.argv[2] === 'publish') await publish(process.argv[3]);
   else if (process.argv[2] === 'validate-publish-run') await validatePublishRun(process.argv[3]);
-  else throw new Error('Usage: extension-packs.cjs plan|publish|dispatch|validate-publish-run');
+  else throw new Error('Usage: extension-packs.cjs plan|publish|compact|publish-compact|dispatch|validate-publish-run');
 })().catch(error => { console.error(error); process.exitCode = 1; });

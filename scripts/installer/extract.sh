@@ -18,6 +18,8 @@ extract_inclusions=
 stat_style=
 frame_pids=()
 frames=${6:-}
+base_frame_bytes=${7:-}
+architecture=${8:-}
 
 path_uid() {
   case "$stat_style" in
@@ -236,7 +238,8 @@ case "$tar_version" in
   *bsdtar*)
     # libarchive scans its patterns for each member. Choose the smaller set of
     # complete subtrees, keeping both forms literal and rooted at the prefix.
-    if [ "$(wc -l < "$extract_inclusions")" -lt "$(wc -l < "$extract_exclusions")" ]; then
+    # Each base worker sees only a subset of the requested members.
+    if [ -z "$base_frame_bytes" ] && [ "$(wc -l < "$extract_inclusions")" -lt "$(wc -l < "$extract_exclusions")" ]; then
       extract_options=(-T "$extract_inclusions")
     else
       extract_options=(-X "$extract_exclusions")
@@ -275,9 +278,9 @@ extract_frame() {
   [ "${statuses[0]}" -eq 0 ] && [ "${statuses[1]}" -eq 0 ]
 }
 
-if [[ "$tar_version" == *bsdtar* ]] && [ -n "$frames" ] && supports_ranges; then
-  # Only whole immutable kegs are split. All prefix links, shared state,
-  # receipts for other packages and the tap stay in the main stream.
+if [[ "$tar_version" == *bsdtar* ]] && [ -n "$frames$base_frame_bytes" ] && supports_ranges; then
+  base_bytes=$(wc -c < "$archive") || exit 1
+  extract_icu=false
   if [ "${extract_options[0]}" = -T ]; then
     # A compact inclusion can name the rack or the full keg. Do not ask
     # bsdtar to find those records in the base stream.
@@ -298,9 +301,26 @@ if [[ "$tar_version" == *bsdtar* ]] && [ -n "$frames" ] && supports_ranges; then
       if grep -Fxq "$keg" "$extract_members"; then needed+=("$keg"); fi
     done
     [ "${#needed[@]}" -gt 0 ] || continue
+    if [[ "$kegs" == *Cellar/icu4c* ]]; then extract_icu=true; fi
     extract_frame "$start" "$length" "${needed[@]}" &
     frame_pids+=("$!")
   done <<< "$frames"
+  if [ -n "$base_frame_bytes" ]; then
+    # On ARM with ICU running, two readers for the base avoid contention.
+    # Adjacent zstd frames decode as a single stream, including on old tar.
+    read -r -a sizes <<< "$base_frame_bytes"
+    [ "${#sizes[@]}" -eq 3 ] || exit 1
+    for length in "${sizes[@]}"; do [[ "$length" =~ ^[1-9][0-9]*$ ]] || exit 1; done
+    [ "$base_bytes" -gt "$((sizes[0] + sizes[1] + sizes[2]))" ] || exit 1
+    if [ "$architecture" = arm64 ] && [ "$extract_icu" = true ]; then
+      sizes=("$((sizes[0] + sizes[1]))")
+    fi
+    for length in "${sizes[@]}"; do
+      base_bytes=$((base_bytes - length))
+      extract_frame "$base_bytes" "$length" "${extract_options[@]}" &
+      frame_pids+=("$!")
+    done
+  fi
   head -c "$base_bytes" "$archive" | extract_base -
   statuses=("${PIPESTATUS[@]}")
   extract_status=0

@@ -87,8 +87,27 @@ jobs:
           CF_R2_AWS_S3_ENDPOINT: ${{ secrets.CF_R2_AWS_S3_ENDPOINT }}
         run: node scripts/release/repackage-release.cjs stage "$PHP_VERSION" builds evidence
 
+  compact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Remove verified PHP dependencies from published extension packs
+        env:
+          PHP_VERSION: ${{ inputs.php-version }}
+        run: node scripts/release/extension-packs.cjs compact "$PHP_VERSION" compact
+      - uses: ./.github/actions/upload-artifacts
+        with:
+          name: compact-${{ inputs.php-version }}
+          path: compact
+          overwrite: true
+          compression-level: 0
+          if-no-files-found: error
+
   test:
-    needs: repackage
+    needs: [repackage, compact]
     strategy:
       fail-fast: false
       matrix:
@@ -104,11 +123,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: ./.github/actions/download-artifacts
+        with:
+          name: compact-${{ inputs.php-version }}
+          path: compact
       - name: Request every supported optional pack and warm installation checks
         run: |
           {
             echo "PHP_DARWIN_EXTENSIONS=$(python3 -c 'import json; print(",".join(json.load(open("conf/extension-packs.json"))["packs"]))')"
             echo 'PHP_DARWIN_REQUIRE_PACKS=true'
+            echo "PHP_DARWIN_TEST_COMPACT=$GITHUB_WORKSPACE/compact"
             echo 'PHP_DARWIN_TEST_WARM=true'
             echo 'PHP_DARWIN_TEST_PREVIOUS_INSTALLER=true'
           } >> "$GITHUB_ENV"
@@ -141,3 +165,27 @@ jobs:
           CF_R2_AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_AWS_SECRET_ACCESS_KEY }}
           CF_R2_AWS_S3_ENDPOINT: ${{ secrets.CF_R2_AWS_S3_ENDPOINT }}
         run: node scripts/release/repackage-release.cjs commit "$PHP_VERSION" "$REPACKAGE_RECEIPT" "$REPACKAGE_RECEIPT_SHA256"
+
+  publish-compact:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: extension-cache-publish
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/download-artifacts
+        with:
+          name: compact-${{ inputs.php-version }}
+          path: compact
+      - name: Publish tested compact packs alongside compatibility archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CF_R2_AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AWS_ACCESS_KEY_ID }}
+          CF_R2_AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_AWS_SECRET_ACCESS_KEY }}
+          CF_R2_AWS_S3_ENDPOINT: ${{ secrets.CF_R2_AWS_S3_ENDPOINT }}
+        run: node scripts/release/extension-packs.cjs publish-compact compact

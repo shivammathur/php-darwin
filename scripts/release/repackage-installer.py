@@ -2,13 +2,11 @@
 """Linux packaging migration. Preserve all payload bytes and tar attributes."""
 import argparse
 import concurrent.futures
-import hashlib
 import sys
 import json
 import os
 from pathlib import Path
 import subprocess
-import tarfile
 import tempfile
 import time
 import urllib.request
@@ -16,42 +14,8 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts/build'))
 from archive_frames import CONTROLLER, package as package_archive
+from archive_records import digest, members, record, verify_payload
 TRANSFERS = json.loads((ROOT / 'conf/transfers.json').read_text())
-
-def digest(file):
-    with open(file, 'rb') as stream:
-        return hashlib.file_digest(stream, 'sha256').hexdigest()
-
-def members(archive):
-    process = subprocess.Popen(['zstd', '-qdc', str(archive)], stdout=subprocess.PIPE)
-    try:
-        with tarfile.open(fileobj=process.stdout, mode='r|') as stream:
-            for member in stream:
-                if member.name.startswith('/') or any(p in ('', '.', '..') for p in member.name.rstrip('/').split('/')):
-                    raise ValueError(f'Unsafe archive member: {member.name}')
-                yield member, stream.extractfile(member) if member.isfile() else None
-        # Tar stops at its end marker, before all block padding has necessarily
-        # left zstd's pipe. Drain it so zstd can verify the complete frame rather
-        # than receiving SIGPIPE when the reader closes early.
-        while process.stdout.read(1024 * 1024):
-            pass
-    finally:
-        process.stdout.close()
-        status = process.wait()
-    if status != 0:
-        raise RuntimeError(f'Incomplete input archive (zstd exited {status})')
-
-def record(member, content):
-    return {**{name: getattr(member, name) for name in ['size', 'mode', 'uid', 'gid', 'uname', 'gname', 'mtime', 'linkname', 'pax_headers']},
-            'type': member.type.hex(), 'sha256': hashlib.sha256(content).hexdigest() if content is not None else None}
-
-def verify_payload(before, after, excluded):
-    before = {key: value for key, value in before.items() if key not in excluded}
-    after = {key: value for key, value in after.items() if key not in excluded}
-    changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
-    if changed:
-        raise ValueError(f'Repack changed the runtime payload: {changed[:5]}')
-    return len(before)
 
 def repack(archive, expected, output, evidence, baseline=False):
     if digest(archive) != expected['sha256'] or archive.stat().st_size != expected['bytes']:
@@ -157,7 +121,23 @@ def fetch(urls, output, expected=None):
                 if attempt + 1 < TRANSFERS['attempts']: time.sleep(TRANSFERS['retry_delay'] * 2 ** attempt)
     raise failure
 
-def run(version, output, baseline=False):
+def compact_packs(version, output, entries, archive, asset, origins):
+    from compact_extensions import compact, inventory
+    php = inventory(archive, asset)
+    output.mkdir(parents=True, exist_ok=True)
+    for entry in entries:
+        release = entry.get('release', 'extensions')
+        if release not in ('extensions', f'extensions-{version}') or '/' in entry['file'] or not entry['file'].endswith('.tar.zst'):
+            raise ValueError('Invalid extension archive location')
+        source = archive.parent / entry['file']
+        fetch([base.rsplit('/', 1)[0] + '/' + release + '/' + entry['file'] for base in origins], source, entry['sha256'])
+        descriptor = compact(source, entry, php, output)
+        if descriptor:
+            (output / (entry['file'] + '.json')).write_text(json.dumps(descriptor) + '\n')
+        source.unlink()
+
+
+def run(version, output, baseline=False, extensions=None):
     package = json.loads((ROOT / 'conf/package.json').read_text())
     build = json.loads((ROOT / 'conf/build.json').read_text())
     origins = [f'https://github.com/{package["release_repository"]}/releases/download/php-{version}', f'{package["artifact_mirror"]}/php-{version}']
@@ -167,10 +147,20 @@ def run(version, output, baseline=False):
     fetch([f'{base}/php-{version}-manifest.json?repack={time.time_ns()}' for base in origins], manifest_file)
     manifest = json.loads(manifest_file.read_text())
     subprocess.run(['bash', '-c', '. scripts/lib/lib.sh; php_darwin_validate_release_manifest "$1" "$2"', 'repack', str(manifest_file), version], cwd=ROOT, check=True)
+    packs = json.loads(extensions.read_text()) if extensions else []
     def worker(entry):
+        selected = [p for p in packs if p['php_version'] == version and p['dependencies'] and
+                    all(p[k] == entry[k] for k in ('architecture', 'build', 'thread_safety'))]
+        if extensions and not selected:
+            return
         with tempfile.TemporaryDirectory(prefix='php-download-') as directory:
             archive = Path(directory) / entry['name']
             fetch([f'{base}/{entry["download"]}' for base in origins], archive, entry['sha256'])
+            if extensions:
+                if archive.stat().st_size != entry['bytes']:
+                    raise ValueError('PHP input size mismatch')
+                compact_packs(version, output, selected, archive, entry, origins)
+                return
             proof = repack(archive, entry, output / entry['architecture'], evidence, baseline)
             print(json.dumps(proof), flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=build.get('repack_concurrency', 2)) as pool:
@@ -181,6 +171,7 @@ if __name__ == '__main__':
     parser.add_argument('version')
     parser.add_argument('output', type=Path)
     parser.add_argument('--baseline', action='store_true', help='Adopt the configured supported macOS baseline while preserving runtime bytes')
+    parser.add_argument('--extensions', type=Path, help='Repack only these extension archives against published PHP')
     arguments = parser.parse_args()
     if os.uname().sysname != 'Linux': raise RuntimeError('Published archives must be repackaged on Linux')
-    run(arguments.version, arguments.output.resolve(), arguments.baseline)
+    run(arguments.version, arguments.output.resolve(), arguments.baseline, arguments.extensions)
