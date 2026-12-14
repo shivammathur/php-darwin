@@ -29,6 +29,7 @@ function fixture(t) {
 printf '%s\\n' "$1" >> "$BREW_LOG"
 case "$1" in
   --repository) printf '%s\\n' "$BREW_CLIENT" ;;
+  command) [ "$2" = trust ] && [ ! -f "$BREW_CLIENT/missing-trust" ] ;;
   ruby) [ -z "\${HOMEBREW_NO_INSTALL_FROM_API:-}" ] && [ -f "$BREW_CLIENT/supported" ] ;;
   *) exit 99 ;;
 esac
@@ -47,7 +48,7 @@ test('updates only the brew client to the latest stable tag and skips subsequent
     assert.equal(result.status, 0, result.stderr);
     assert.equal(git(client, 'rev-parse', 'HEAD'), git(client, 'rev-parse', '10.0.0'));
   }
-  assert.equal(fs.readFileSync(log, 'utf8'), 'ruby\n--repository\nruby\nruby\n');
+  assert.equal(fs.readFileSync(log, 'utf8'), 'command\nruby\n--repository\ncommand\nruby\ncommand\nruby\n');
 });
 
 test('client preparation preserves divergent local commits', t => {
@@ -62,4 +63,13 @@ test('test prerequisite refuses to modify a non-Actions computer', t => {
   const {log, run} = fixture(t);
   assert.equal(run('false').status, 1);
   assert.equal(fs.existsSync(log), false);
+});
+
+test('refuses a client without brew trust even when it reads the bottle metadata', t => {
+  const {client, run} = fixture(t);
+  assert.equal(run().status, 0);
+  fs.writeFileSync(path.join(client, 'missing-trust'), '');
+  const result = run();
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /tap trust/);
 });

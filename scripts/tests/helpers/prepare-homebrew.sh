@@ -11,14 +11,15 @@ unset HOMEBREW_NO_INSTALL_FROM_API
 export HOMEBREW_NO_AUTO_UPDATE=1
 export HOMEBREW_NO_INSTALL_CLEANUP=1
 export HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1
-supports_manifest_checksum() {
+supports_archived_php() {
+  brew command trust >/dev/null 2>&1 || return 1
   HOMEBREW_DEVELOPER=1 brew ruby -rformula -e 'exit(BottleSpecification.method_defined?(:manifest_sha256) ? 0 : 1)'
 }
-if supports_manifest_checksum; then exit 0; fi
+if supports_archived_php; then exit 0; fi
 
-printf 'Updating Homebrew for archived bottle manifest checksums\n'
+printf 'Updating Homebrew for tap trust and archived bottle manifest checksums\n'
 bash "$script_dir/../../build/update-homebrew.sh"
-if ! supports_manifest_checksum; then
-  printf 'Homebrew still cannot load archived bottle manifest checksums after updating\n' >&2
+if ! supports_archived_php; then
+  printf 'Homebrew still lacks tap trust or archived bottle manifest checksums after updating\n' >&2
   exit 1
 fi

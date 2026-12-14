@@ -16,6 +16,13 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
     preflight && runtime && prerequisite && archive_tools && prepare &&
     preflight < runtime && runtime < prerequisite && prerequisite < archive_tools && archive_tools < prepare &&
     !test_steps[prerequisite].key?("if") && !test_steps[prerequisite]["continue-on-error"]
+  %w[cache-extensions.yml recover-extensions.yml].each do |file|
+    workflow = YAML.safe_load(File.read(File.join(ARGV.fetch(0), ".github/workflows", file)), aliases: true)
+    steps = workflow.fetch("jobs").fetch("compatibility").fetch("steps")
+    prepare = steps.index { |step| step["run"] == "bash scripts/tests/helpers/prepare-homebrew.sh" }
+    tools = steps.index { |step| step["run"] == "bash scripts/build/archive-tools.sh" }
+    abort "Missing extension compatibility prerequisites: #{file}" unless prepare && tools && prepare < tools && !steps[prepare].key?("if")
+  end
   workflows = Dir[File.join(ARGV.fetch(0), ".github/workflows/*.yml")]
   publishers = workflows.map do |file|
     workflow = YAML.safe_load(File.read(file), aliases: true)

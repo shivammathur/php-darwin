@@ -274,6 +274,8 @@ jobs:
       - name: Recover abandoned Homebrew installers
         uses: ./.github/actions/runner-preflight
       - uses: ./.github/actions/node-runtime
+      - name: Prepare Homebrew for the archived PHP installer
+        run: bash scripts/tests/helpers/prepare-homebrew.sh
       - name: Restore archive tools
         env:
           GH_TOKEN: ${{ github.token }}
