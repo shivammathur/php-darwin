@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "f048154a7de9959675b486f86333ca237a9405d4c01cf59c2c723de8b4767e0c",
+    "sha256": "331481c0cb3872bd2d510d435bf67de9cc52ca5ad13ebbb7b7387f6d5428b827",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13375,10 +13375,10 @@
       "homebrew-extensions/Formula/msgpack@8.5.rb": "2a277929d5895534a48c4a3e609abb284d23b485386e46aeb83d6f933f1a72ab",
       "homebrew-extensions/Formula/msgpack@8.6.rb": "7b3ad359ee635417cb00706f31309a0a2e92709d462a93f8d415353c1351f897",
       "homebrew-extensions/Formula/msgpack@8.7.rb": "fa76d754edba34bf3152c83952bc62411b1fa4f32c1c5e1f987fdd5af5574c29",
-      "homebrew-extensions/Formula/newrelic@7.4.rb": "b723ab4166a07ba798373108abec87461872dded60eb359167e7418b1fd15019",
-      "homebrew-extensions/Formula/newrelic@8.0.rb": "9caba429b66a7271b05759ca09ee779c56d1483c7516f3a6b84ffad6fa1d5508",
-      "homebrew-extensions/Formula/newrelic@8.1.rb": "f81919067c2a81169c6e23792ffbe03a2ed7d1afe62f8742be6bd7a78639620d",
-      "homebrew-extensions/Formula/newrelic@8.2.rb": "775647bde1418d87f3e246befb5b52778b3af102673ec30e0cc7b95725157b49",
+      "homebrew-extensions/Formula/newrelic@7.4.rb": "c56bc16cdddb210ae98237ecc2ed5af2e47f000aa29a48c7da558de6dcfb967b",
+      "homebrew-extensions/Formula/newrelic@8.0.rb": "37796abdee76dcc461825b4cdb09454f4e67e41b6020d52cf6349e24c492c5a2",
+      "homebrew-extensions/Formula/newrelic@8.1.rb": "c840e2ae50699dae8e3145b5d88785db57a657b12b9e76a7c03195023f0d50cf",
+      "homebrew-extensions/Formula/newrelic@8.2.rb": "3fdfc107536f94264e3adb85d5522b19859c96e8912a53c426d352113241fc95",
       "homebrew-extensions/Formula/newrelic@8.3.rb": "cda60d51322626f4d5d52dced5aa5833330201c3a46bd5fac87cd50ca132d281",
       "homebrew-extensions/Formula/newrelic@8.4.rb": "090d9f93c736e96354f7cc8ff21430b2c2a9e38a5b8ff3ea55e689af646327b9",
       "homebrew-extensions/Formula/newrelic@8.6.rb": "81314e960f8b1379d7cf5d0489e8a719a8d070550334200d202cee67bcff8e96",
