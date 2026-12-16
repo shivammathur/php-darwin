@@ -583,6 +583,22 @@ test('exhausted bottle publication fails the producer before building its consum
   assert.deepEqual(f.events.filter(args => args[0] === 'install' && args.includes('--build-bottle')).map(args => args.at(-1)), ['libxml2']);
 });
 
+test('post-install failure preserves compiled bottles for a fresh runner', async t => {
+  const f = fixture(t);
+  const run = f.args.run;
+  f.args.run = (program, args, options) => {
+    if (args[0] === 'postinstall' && args.at(-1) === f.state.formula) {
+      throw new Error('Permission denied creating libexec');
+    }
+    return run(program, args, options);
+  };
+  await assert.rejects(install(f.args), /Permission denied creating libexec/);
+  f.args.run = run;
+  f.freshRunner();
+  assert.deepEqual(await install(f.args), {built: 0, restored: 2});
+  assert.equal(f.events.filter(args => args.includes('--build-bottle')).length, 0);
+});
+
 test('a library uploaded while waiting is restored instead of being compiled twice', async t => {
   const f = fixture(t);
   await install(f.args);
