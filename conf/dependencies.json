@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "331481c0cb3872bd2d510d435bf67de9cc52ca5ad13ebbb7b7387f6d5428b827",
+    "sha256": "aef3326bfd22dc799e6c0e876f1ca21e9b4aaf7c5e07c10e081a6b635a8326ec",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13379,8 +13379,8 @@
       "homebrew-extensions/Formula/newrelic@8.0.rb": "37796abdee76dcc461825b4cdb09454f4e67e41b6020d52cf6349e24c492c5a2",
       "homebrew-extensions/Formula/newrelic@8.1.rb": "c840e2ae50699dae8e3145b5d88785db57a657b12b9e76a7c03195023f0d50cf",
       "homebrew-extensions/Formula/newrelic@8.2.rb": "3fdfc107536f94264e3adb85d5522b19859c96e8912a53c426d352113241fc95",
-      "homebrew-extensions/Formula/newrelic@8.3.rb": "cda60d51322626f4d5d52dced5aa5833330201c3a46bd5fac87cd50ca132d281",
-      "homebrew-extensions/Formula/newrelic@8.4.rb": "090d9f93c736e96354f7cc8ff21430b2c2a9e38a5b8ff3ea55e689af646327b9",
+      "homebrew-extensions/Formula/newrelic@8.3.rb": "ba160d51c8d2810b9d7ae0dc40f708048b4e3cbbfe8b028e0b881f42f5a31721",
+      "homebrew-extensions/Formula/newrelic@8.4.rb": "b33840799176606988461338f34842641085b969c551f9ea4ba08a5913c8e799",
       "homebrew-extensions/Formula/newrelic@8.6.rb": "81314e960f8b1379d7cf5d0489e8a719a8d070550334200d202cee67bcff8e96",
       "homebrew-extensions/Formula/newrelic@8.7.rb": "286a92560fff714585f01bb5b29894d76ef176d972a3e7d312aa9616f891b20c",
       "homebrew-extensions/Formula/oauth@5.6.rb": "6aceaa26bb83da12293c150220039e72916f6d3bbbd1992754b0f583f1095fa1",
