@@ -313,13 +313,13 @@
           }
         },
         "freetds": {
-          "version": "1.6.4",
+          "version": "1.6.5",
           "bottle": {
             "formula": "freetds",
-            "version": "1.6.4",
+            "version": "1.6.5",
             "tag": "arm64_sequoia",
-            "sha256": "24469c6fe4dab118c12d0cfc9ab4573747178251ff9e7e3f835ab2fcd057db5b",
-            "url": "https://ghcr.io/v2/homebrew/core/freetds/blobs/sha256:24469c6fe4dab118c12d0cfc9ab4573747178251ff9e7e3f835ab2fcd057db5b"
+            "sha256": "6f07ba6fc5efd7bc34603a09566052d9803f4f6a9c6f14d82e27929e47092316",
+            "url": "https://ghcr.io/v2/homebrew/core/freetds/blobs/sha256:6f07ba6fc5efd7bc34603a09566052d9803f4f6a9c6f14d82e27929e47092316"
           }
         },
         "libpng": {
@@ -1035,13 +1035,13 @@
           }
         },
         "krb5": {
-          "version": "1.22.3",
+          "version": "1.22.4",
           "bottle": {
             "formula": "krb5",
-            "version": "1.22.3",
+            "version": "1.22.4",
             "tag": "arm64_sequoia",
-            "sha256": "465873b2f5bb5751fc01e086648cb54fc30a4b975e3bc00e393e00e763931015",
-            "url": "https://ghcr.io/v2/homebrew/core/krb5/blobs/sha256:465873b2f5bb5751fc01e086648cb54fc30a4b975e3bc00e393e00e763931015"
+            "sha256": "cfed38fb8d3610cf15bfd96f9a7a6de64f899af16c97ab49a34e2f0d82bb8116",
+            "url": "https://ghcr.io/v2/homebrew/core/krb5/blobs/sha256:cfed38fb8d3610cf15bfd96f9a7a6de64f899af16c97ab49a34e2f0d82bb8116"
           }
         },
         "libpq": {
@@ -2928,9 +2928,9 @@
           }
         },
         "freetds": {
-          "version": "1.6.4",
+          "version": "1.6.5",
           "source": {
-            "key": "php-darwin-source-v1-98ea2066fe4e95cdf4e46b71518355bad4cc61de21524376c64adb6630cd8222",
+            "key": "php-darwin-source-v1-b37deefc66e682d9a47f2e57dc7e75f56fb23354a710cbe4924e9feee4fd0f2e",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -2954,8 +2954,8 @@
                 }
               },
               "formula": "freetds",
-              "version": "1.6.4",
-              "recipe": "69cac6a30648a423ebf53f7ead02384d02c4ce27e766c178a4abf8e014424437",
+              "version": "1.6.5",
+              "recipe": "8fd0dd20bc254f5e94c47c56de75d4b0e4f37c75759ed1ab6f05b02e88d1e66d",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
@@ -3048,7 +3048,7 @@
                 }
               ]
             },
-            "sha256": "842ff564b72f281189be88446dc8c1e3d9c1997da2be11b11b38fb602e67aaa7"
+            "sha256": "94eaf5ecf392be31676d82171f56c249f385dc7002d4c431593cf046dbe10fc5"
           }
         },
         "libpng": {
@@ -4589,9 +4589,9 @@
           }
         },
         "krb5": {
-          "version": "1.22.3",
+          "version": "1.22.4",
           "source": {
-            "key": "php-darwin-source-v1-fd73761f80ad17e883aa844e5dd78697fdfe326523b5c51d1a1429277474b0f7",
+            "key": "php-darwin-source-v1-ea2f673314421d77a05c49830da49efe98b8cde8abc252daf10a8b1c9fb69148",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -4615,32 +4615,32 @@
                 }
               },
               "formula": "krb5",
-              "version": "1.22.3",
-              "recipe": "1851d96351e9b76997b31d2a6c1290c4b53fd9c54c2bc189200033a55e6a73ea",
+              "version": "1.22.4",
+              "recipe": "74abd47213b2fb76ef4a15e11b814f8a7d4e020a8dd18966db1abd2a9b596310",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
                 {
                   "name": "ca-certificates",
-                  "version": "2026-11-05",
-                  "recipe": "5fe801a9e127cdd083e9f8879281228ed6cc2c680fbf62e001e292166927033f",
+                  "version": "2026-12-03",
+                  "recipe": "4d89d5d385227dcb23a38aa2bacc744f9799d5f990bed31c86877e91b5172554",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "openssl@4",
-                  "version": "4.1.0",
-                  "recipe": "af2abcf4c07a85eb2c873cde9c22122b2453a7a183965d8ba8fc9995294cd75f",
+                  "version": "4.1.1",
+                  "recipe": "7ad4d70d3505ca028bf8c9634d98fd0688a68a8229effebc70aa9d986d188bd2",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -4648,7 +4648,7 @@
                 }
               ]
             },
-            "sha256": "eac83f81a0e1712d835c01fcc28c57b0a19f25b77ca2a20c421d7a946c62e0e6"
+            "sha256": "dcc33977393c1737adb51f77fff9afa53a5d65f4535d748182676106c3010758"
           }
         },
         "libpq": {
@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "1894cde35fa7e9d4160c2b9a360d7f7cbc6677f521f356508cacf3f9930e59a8",
+    "sha256": "d7ed86a6343d3fb2f4e9cf767cdecde682b4f2a8c9146b5fa9c724ef355761f1",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -12993,9 +12993,9 @@
       "homebrew-php/Formula/php@8.5-zts.rb": "7b88825c71e86021bdbd2b64f3a9f6d6be374d12e5740f60a741a190f4fd758e",
       "homebrew-php/Formula/php@8.5.rb": "50cd23bc01b6dd5b1a58d35fcb684054dcc1be9a29426aed7684516d1210a299",
       "homebrew-php/Formula/php@8.7-debug-zts.rb": "efd419416fbf2508bfe5a1fe112944df3125cfd0657b5b59a4d75d7747dad3aa",
-      "homebrew-php/Formula/php@8.7-debug.rb": "7b0bb9ea61a45ce47940252a3336e8a798da64473bf6f04368c2620c692d9b6b",
-      "homebrew-php/Formula/php@8.7-zts.rb": "8e3251c727a18f025a8f18b110d9178960351449307368acae315dc3cbd338c1",
-      "homebrew-php/Formula/php@8.7.rb": "570d38d6ac1ec6baf908d8d452d032548a537c14da09fa3e136c40da9d8bdc54",
+      "homebrew-php/Formula/php@8.7-debug.rb": "0543fb2517a3c0ba65dd69d6d1f8bb633f2e80f83a95dec56055cc108b3f01ca",
+      "homebrew-php/Formula/php@8.7-zts.rb": "5181363fc9f57bf5a0b78d880dc226430168745cec749186b1d40d99d98a55a8",
+      "homebrew-php/Formula/php@8.7.rb": "ab5579cb5acb2ae93d11fe63feb95c96a2f6e5d639c7f37fbf2e0e8bd52dfd2d",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -13835,13 +13835,13 @@
     "cyrus-sasl": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "dav1d": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "fontconfig": "9223d9ce00fb27d1f1d11f6ca06269f8fcb6cbb7",
-    "freetds": "bd27f5f09eff0201310cf0c960a7534be41e8a16",
+    "freetds": "7ff6b4865ec1c5fbd19a0a24ef7cf650c77fbce2",
     "freetype": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "httpd": "5549d9b64f02e013012060e48ee365f87a08254b",
     "icu4c@79": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "imagemagick": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "jpeg-turbo": "3967e17e863691884f182ccd356d55da9eb1acc6",
-    "krb5": "afdee9d9ff7929af272d36ff5887e24f83b751d8",
+    "krb5": "7ff6b4865ec1c5fbd19a0a24ef7cf650c77fbce2",
     "libevent": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "libffi": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "libheif": "3967e17e863691884f182ccd356d55da9eb1acc6",
