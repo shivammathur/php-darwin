@@ -401,9 +401,6 @@ async function install({ formula, cache, cacheRoot = '.source-bottle-cache',
         schema: 1, key, file, sha256, inputs: build, bottle_json: bottleJson,
       }));
       readBottle(directory, key);
-      // --build-bottle skips post_install. Run it after bottling so first builds
-      // and restored bottles both recreate PHP/PEAR and dependency configuration.
-      if (item.post_install) run('brew', ['postinstall', '--verbose', item.full_name], { inherit: true });
       const bottleMs = Date.now() - bottleStarted;
       result.built++;
       const uploadStarted = Date.now();
@@ -418,6 +415,8 @@ async function install({ formula, cache, cacheRoot = '.source-bottle-cache',
       metric({ result: 'built', key, missReason, waitedMs, compileMs, bottleMs,
         uploadMs: Date.now() - uploadStarted, saved, ...(saveError ? { saveError: saveError.message } : {}) });
       if (saveError) throw new Error(`Could not publish source bottle for ${item.full_name}: ${saveError.message}`, {cause: saveError});
+      // Save the bottle first so a post-install failure can reuse it on retry.
+      if (item.post_install) run('brew', ['postinstall', '--verbose', item.full_name], { inherit: true });
     };
     if (cache.withBuildLock && !cache.readOnly) {
       log(`Acquiring source build ownership: ${item.full_name} (${key})`);
