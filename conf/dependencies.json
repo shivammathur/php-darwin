@@ -424,13 +424,13 @@
           }
         },
         "jpeg-turbo": {
-          "version": "3.2.1",
+          "version": "3.2.2",
           "bottle": {
             "formula": "jpeg-turbo",
-            "version": "3.2.1",
+            "version": "3.2.2",
             "tag": "arm64_sequoia",
-            "sha256": "802413c7772789ae8c9d0444042e9a766bcff1beae3919ea5716022aa9dafce7",
-            "url": "https://ghcr.io/v2/homebrew/core/jpeg-turbo/blobs/sha256:802413c7772789ae8c9d0444042e9a766bcff1beae3919ea5716022aa9dafce7"
+            "sha256": "547c7e2f314deaf41889c8f331770dc8a988a0e02f00d6f8884face966d0c1c3",
+            "url": "https://ghcr.io/v2/homebrew/core/jpeg-turbo/blobs/sha256:547c7e2f314deaf41889c8f331770dc8a988a0e02f00d6f8884face966d0c1c3"
           }
         },
         "ninja": {
@@ -3506,17 +3506,17 @@
           }
         },
         "jpeg-turbo": {
-          "version": "3.2.1",
+          "version": "3.2.2",
           "source": {
-            "key": "php-darwin-source-v1-03ef7e59fc9fd83250864ea37e78ca98f06986c5a1532fff3474dd29e4516e74",
+            "key": "php-darwin-source-v1-0289f4ead2f3caf048f076498ad93c8bbc7fc5ed3e11301968d64a0ee5db3b6f",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
                 "homebrew": "Homebrew 7",
-                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "26.2",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "15.5",
                 "buildEnv": {
                   "CC": "",
                   "CXX": "",
@@ -3532,8 +3532,8 @@
                 }
               },
               "formula": "jpeg-turbo",
-              "version": "3.2.1",
-              "recipe": "9317645cb34ca238276d394a04f450da102b24f5fb1adbd876d5bee646ab1a0e",
+              "version": "3.2.2",
+              "recipe": "520268b719bb3888d31c7a723ea6307e1c05379ec4fff32c9485016489b32828",
               "dependencies": [
                 {
                   "name": "cmake",
@@ -3553,7 +3553,7 @@
                 }
               ]
             },
-            "sha256": "05b0575143a3591ad8fbcddb657880f55b9b4040c6dd90181dd58f842b8379f8"
+            "sha256": "9379a4e6ec1a22ba50166f53e5fc15ae8864592c9a941ca09f5d21b6cd5d52af"
           }
         },
         "ninja": {
@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "23463e0f122cf06a05219f37aab6f7869ba8793389b346cfbe89a156f30432ec",
+    "sha256": "d47dc6eab1d18198c8123099f4d81d975c9c9da55a870158790d6e4a6b28ddbc",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -12944,38 +12944,38 @@
       "homebrew-php/Formula/php-debug.rb": "c6e52d82eab2653e24c74ae2428eb5f0fb0254fcabb9e37d7a4ac7d7e91b4163",
       "homebrew-php/Formula/php-zts.rb": "a5df6a43afc79627971b4bd20f5ed86a2bda9ee4c9273b2a897455da8a0db0c7",
       "homebrew-php/Formula/php.rb": "0e64939ec963e5300fa5d4603f5586677c5e19bade77bf858235be46136f3dce",
-      "homebrew-php/Formula/php@5.6-debug-zts.rb": "d588faee30898075b27cbf296e890642280369ef1bb4163cd588459410152dd4",
-      "homebrew-php/Formula/php@5.6-debug.rb": "6c424bf5b23308466c4f7e5ccbeff4acb6ddb47525ae78bfee7f921e2dc893a4",
-      "homebrew-php/Formula/php@5.6-zts.rb": "6b064971de0ea4aec60133501d5d11377c9172457adcf629553d92572b410bd7",
-      "homebrew-php/Formula/php@5.6.rb": "18315acce323e4798c6185b55262a843670d883e03a0a0e80dea394a0c1b4fbf",
-      "homebrew-php/Formula/php@7.0-debug-zts.rb": "9931be317e36e56cffffb78451956bb4a1e2fa73673c59cd1f67091f6ec919a8",
-      "homebrew-php/Formula/php@7.0-debug.rb": "3a40e2bc4e608ef664615a918a9ceaed7f15eb04dec1c660fd94e4a596451678",
-      "homebrew-php/Formula/php@7.0-zts.rb": "dff3b3fe9d695a4fbee7c88204de6d7ff0600fe04c24d5d5529746b45d249fb4",
-      "homebrew-php/Formula/php@7.0.rb": "a47c27e70f60aa398d5b460f84a875d9abb7a3fb6ab5d4503adad0fa865ceaaa",
-      "homebrew-php/Formula/php@7.1-debug-zts.rb": "e121d764a5ac2b6d1d31fb6a86fbad0d984cee15f6ec99fe85e9d9ff8c79c0ea",
-      "homebrew-php/Formula/php@7.1-debug.rb": "aef9ca9d6170aac75c1eef71c54b9f17be0958090974c8b99cc0bf9e33187edb",
-      "homebrew-php/Formula/php@7.1-zts.rb": "7742c68f49529c2ec9b3cab7c20781fea9ab7b30489df8ebb7c65761ae634463",
-      "homebrew-php/Formula/php@7.1.rb": "acc6ea32d1d506a582ab3db829b2374093ed1957f39f18ef203afb4c365c1e21",
-      "homebrew-php/Formula/php@7.2-debug-zts.rb": "347836bd096b8218198687b4b0c4ce52e4217cfc8625b83a1ee5ce7473d8ef9a",
-      "homebrew-php/Formula/php@7.2-debug.rb": "06b31df00a06fb53926698f0b5f8f7739de1ced62888cc95db3c103bcf0953b6",
-      "homebrew-php/Formula/php@7.2-zts.rb": "9bb103bc35a12e8ee132ebca9d7fb4be773495e36c92e02a2488ae62f8b062e5",
-      "homebrew-php/Formula/php@7.2.rb": "9d9edb039a04d6a6e40eac509d6680954a584939cc86ce751cbddd56bfd3d87f",
-      "homebrew-php/Formula/php@7.3-debug-zts.rb": "d6ab3b35517f042657f09764c8628091a3c60a6a660cd005908be5a75c4be613",
-      "homebrew-php/Formula/php@7.3-debug.rb": "4b2aac2907114a760c5901fded8f2715f9b83537e0f99f8d00d83bf193af7d90",
-      "homebrew-php/Formula/php@7.3-zts.rb": "64150601f8e38c5beee630769218a45df1d627c9c2123cf3ea2a4bea81235644",
-      "homebrew-php/Formula/php@7.3.rb": "18c8f6ed9972d2ebe09f72efde8adbbaa19e391337e00410584237ae7ce6b5cd",
-      "homebrew-php/Formula/php@7.4-debug-zts.rb": "55398746fe34e50fbeb0b0279313a746a5568d83dfc757fa10dd1f69c2a86802",
-      "homebrew-php/Formula/php@7.4-debug.rb": "7d9cf591790695e4e090b1b103424d97e75a5420bb1e270fb846394e690ea2d0",
-      "homebrew-php/Formula/php@7.4-zts.rb": "144ebbeedeb7a689375b29bc19094ed3e9ad866263a740f9e7b5ce786634c821",
-      "homebrew-php/Formula/php@7.4.rb": "8dcfc922335261775ca00480938e876b239f42f8a87b4fcb08371c6ac4061fb7",
-      "homebrew-php/Formula/php@8.0-debug-zts.rb": "7bb9af168d8bb8425d600c6444b9059b23f86aba1458b68867c3d1b6e5b86b79",
-      "homebrew-php/Formula/php@8.0-debug.rb": "a92f06d3ae9fe2179d8e287eb35d99e508997edab029f59201f4f7c208c55890",
-      "homebrew-php/Formula/php@8.0-zts.rb": "a9a31fc5f06503c211a0e91f4ecf52cdfcda1c9af50b2412f4b27f03222dc2a2",
-      "homebrew-php/Formula/php@8.0.rb": "d3ca9d4031e508f2fc8479660659ede26a0aab7a3aa845023efd52715638bc33",
-      "homebrew-php/Formula/php@8.1-debug-zts.rb": "c0c741c7f7b78d7e111cee0e0fa991f40946761a3b90eb65a9dc7d129e96fa06",
-      "homebrew-php/Formula/php@8.1-debug.rb": "93599c500dc85615136755447f6c9f1c088f3d4dd0147523be65552b427dbfe4",
-      "homebrew-php/Formula/php@8.1-zts.rb": "abaeb96a9749748070f2b861e94fc287f69ef94b0d1ca7ea941c6ccaba32027b",
-      "homebrew-php/Formula/php@8.1.rb": "45963f6ac0bc0a7dffb2caea7484498f61c0731fa535359bf33d0deb5806c911",
+      "homebrew-php/Formula/php@5.6-debug-zts.rb": "32278acc4cc9aa03d0422547b124dfd7b8d579b2564992cbaec8055cc7bfb72b",
+      "homebrew-php/Formula/php@5.6-debug.rb": "37aa1f6988762cca303cf8b369013073dbd2c18cdb9fa3fe63e9c330b8484b5e",
+      "homebrew-php/Formula/php@5.6-zts.rb": "59ba6117560fa5114301f6dac10effeff472aa215d07164076b5b868f698cdda",
+      "homebrew-php/Formula/php@5.6.rb": "f6c14b593685a824b114ba15e959a8f65f55980572af9b63e5cdabba1cfa1c19",
+      "homebrew-php/Formula/php@7.0-debug-zts.rb": "e868aa9e0d98cb0034c71f9e89c3a2ef31ae3af9ad29d5906e1def2390f86ab8",
+      "homebrew-php/Formula/php@7.0-debug.rb": "907fa65f8ea9d0478f36e868b966be596771a69543d4103cb22e145a34264e73",
+      "homebrew-php/Formula/php@7.0-zts.rb": "cec61616bdc7cb1d78941e7697c4c1e297992a43a248417c0687d319bdd3679d",
+      "homebrew-php/Formula/php@7.0.rb": "43a7ae692b9e37dbba995b37f64e23892263b4028b285d5227ad1278a61b525d",
+      "homebrew-php/Formula/php@7.1-debug-zts.rb": "ca3acb31e612d1b9edb21db0548090b10654941fd70836218c668179ba7c85bd",
+      "homebrew-php/Formula/php@7.1-debug.rb": "77b61776ca3e2248c2cc5fad5207d86af68f641555bfd63d0ce0c9bd852e07d2",
+      "homebrew-php/Formula/php@7.1-zts.rb": "e41b736f70de70d398f317b96919be37069f5a8f78808cf682527babf031b5db",
+      "homebrew-php/Formula/php@7.1.rb": "1325e7d38886f71fa5ae797b38b62fac8e8e4cf515d376d69b61081af89c326a",
+      "homebrew-php/Formula/php@7.2-debug-zts.rb": "4348801ec488270ef39aa7552d97f81027ab88788b70a44515c5b47d6c21b4a2",
+      "homebrew-php/Formula/php@7.2-debug.rb": "cc4953ad8e897f3859a0605c78cfdcf8db40c799bae51a81e2e85368a59dfc96",
+      "homebrew-php/Formula/php@7.2-zts.rb": "d80721750cb8293d8a222d32ec609c5983c0d5e7049e9742ab9532aed858df1d",
+      "homebrew-php/Formula/php@7.2.rb": "35dbc47a0877291682c244718b9549fd5733ba91a0a2bd638607cdbd3b3bcd43",
+      "homebrew-php/Formula/php@7.3-debug-zts.rb": "54d74568ef6c135d4221332cf02f56aeed88afecc69e74a6470ca693a68653bb",
+      "homebrew-php/Formula/php@7.3-debug.rb": "13577ae2d9ada908dca40fb2fb552cf0b4397f73127db8ea48b8afd230376157",
+      "homebrew-php/Formula/php@7.3-zts.rb": "fa322fe258933907f5eaad73655a53841a39c02b64472315c204b3844f61cbdf",
+      "homebrew-php/Formula/php@7.3.rb": "abfba5e76e550af815fcefa6d1237ed67a7e26a18340116e70f047f4a13dc65a",
+      "homebrew-php/Formula/php@7.4-debug-zts.rb": "2abe17fe233853149334c505657b386f115922b7f4476cd87959241d00031c99",
+      "homebrew-php/Formula/php@7.4-debug.rb": "5f0905c8f513cfa629e68833704d9f8c586c0e500f1c1080618079a4afe5b5df",
+      "homebrew-php/Formula/php@7.4-zts.rb": "5233d5186587727a1c122ec39ca91ecccf78950684a63131c114da67fb8a402c",
+      "homebrew-php/Formula/php@7.4.rb": "3d3494f0a0fa5770b693bb7d10b73a5abb105a2096ee27debaec47f20f65521e",
+      "homebrew-php/Formula/php@8.0-debug-zts.rb": "14ed30114c4a5595a93915b97d2b3229e50f2f640abee9544a2c705c0a15e344",
+      "homebrew-php/Formula/php@8.0-debug.rb": "dad14916bd5c07290c02cab3ff533e458651761a953755689f1cbf7026af3eb8",
+      "homebrew-php/Formula/php@8.0-zts.rb": "ed9428d9b8e86fe2ec24ecf3a9ba93bd2b315060fd26353258f96261c6098850",
+      "homebrew-php/Formula/php@8.0.rb": "c72dcc420ce545bbf904f1568af4c3d63f2395f79c5411a27ad7ba8ced182a59",
+      "homebrew-php/Formula/php@8.1-debug-zts.rb": "b397709e804150a981e184438fd75672028abf4e0f6f7566d27bdfc2c8c34e5b",
+      "homebrew-php/Formula/php@8.1-debug.rb": "cab7c03f7f8b95588a01ebdc6c8476e36a9547b8a645e3a014ecace300ce448e",
+      "homebrew-php/Formula/php@8.1-zts.rb": "54098d0495a73ff2ced6e9ec4d7f8369feb4bd81f4778f6ea5c957f806809ecf",
+      "homebrew-php/Formula/php@8.1.rb": "c3783b3e8c57bea196be4586dcba2c0bd3b9834452ab7a30f409b491ff3bf09d",
       "homebrew-php/Formula/php@8.2-debug-zts.rb": "d20206eff115cc6e17719e28379f146cb2d50f57cce2404aaac9fdf1f5b3987d",
       "homebrew-php/Formula/php@8.2-debug.rb": "1d81d1c4c680f0ba658cbfb7c2cb2e00ec43fb6fdefbe51ff0556be5010f3899",
       "homebrew-php/Formula/php@8.2-zts.rb": "0aa92fbee05816cc03a3242f7d8aa62cbbe7b1030d01009c655727447fc51d63",
@@ -13840,7 +13840,7 @@
     "httpd": "5549d9b64f02e013012060e48ee365f87a08254b",
     "icu4c@79": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "imagemagick": "a7cf3525d7e200e264d58611d597effd11abf0aa",
-    "jpeg-turbo": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "jpeg-turbo": "cc41647afbc2f79d9fcf32810401bcd0b3168790",
     "krb5": "7ff6b4865ec1c5fbd19a0a24ef7cf650c77fbce2",
     "libevent": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "libffi": "3ce14c11adbc5b173536826d42031e743a644a3a",
