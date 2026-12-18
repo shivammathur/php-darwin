@@ -3,6 +3,7 @@ const {digest} = require('../installer/install-extensions.cjs');
 const {command} = require('../cache/source-bottle-cache.cjs');
 const {recipeCurrent} = require('../lib/recipe-inputs.cjs');
 const {sourceRecords} = require('./extension-pack.cjs');
+const packageConfig = require('../../conf/package.json');
 const acceptedBaselines = require('../../conf/php-cache-baselines.json');
 
 function baselineFor(manifest, baselines = acceptedBaselines) {
@@ -59,7 +60,9 @@ function phpCurrent(manifest, repository, formulae, baselines = acceptedBaseline
 }
 
 function capture(metadata) {
-  const info = JSON.parse(command('brew', ['info', '--json=v2', '--formula', ...metadata.packages.map(item => item.name)]));
+  const packages = metadata.packages.map(item => item.name === metadata.formula ?
+    `${packageConfig.tap}/${metadata.requested_formula}` : item.name);
+  const info = JSON.parse(command('brew', ['info', '--json=v2', '--formula', ...packages]));
   const formulae = info.formulae.map(item => item.full_name);
   for (const extension of metadata.extensions) formulae.push(`shivammathur/extensions/${extension.name}@${metadata.php_version}`);
   return {schema: 1, source_records: sourceRecords([...new Set(formulae)])};

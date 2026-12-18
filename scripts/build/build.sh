@@ -397,7 +397,11 @@ package_cache() {
   bash "$script_dir/select-packages.sh" "$runtime_dependencies" "$installed_formulae_file" \
     "$formula" "$packages_to_archive" || php_darwin_die 'could not select the cache runtime package set'
   while IFS= read -r installed_formula; do
-    [ -n "$installed_formula" ] && package_formulae+=("$installed_formula")
+    if [ "$installed_formula" = "$formula" ]; then
+      package_formulae+=("$tap/$requested_formula")
+    elif [ -n "$installed_formula" ]; then
+      package_formulae+=("$installed_formula")
+    fi
   done < "$packages_to_archive"
   [ "${#package_formulae[@]}" -gt 0 ] || php_darwin_die 'cache runtime package set is empty'
   package_info="$work_dir/package-info.json"
