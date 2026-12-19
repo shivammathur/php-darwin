@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "1cb757b75ed2e3632fef26df5a0698c5ce7af91bc2d3da638a5c807597573c12",
+    "sha256": "b9133e8118fec320095ab2fd84b6a2e982c5263d10870837b30ad4a875a12460",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -12992,10 +12992,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "ca6c295785b532248eeeda9ecea7f4a37cc214fe79f8092a8726f8c360e368ae",
       "homebrew-php/Formula/php@8.5-zts.rb": "450486475051f59348f5c25d10dd6ca5e689650514174fba0f415416b65b1ed9",
       "homebrew-php/Formula/php@8.5.rb": "36891a3061ad15357972962b912962ee7f63ad343a2e544e6e14df1dae879e85",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "184abacc2260a0fd2d1b192ce9afaea513ffe95c4f06c1f602f966c2490fb478",
-      "homebrew-php/Formula/php@8.7-debug.rb": "0543fb2517a3c0ba65dd69d6d1f8bb633f2e80f83a95dec56055cc108b3f01ca",
-      "homebrew-php/Formula/php@8.7-zts.rb": "5181363fc9f57bf5a0b78d880dc226430168745cec749186b1d40d99d98a55a8",
-      "homebrew-php/Formula/php@8.7.rb": "ab5579cb5acb2ae93d11fe63feb95c96a2f6e5d639c7f37fbf2e0e8bd52dfd2d",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "fb43ad392dffcad95b781eced8846210d0ee6b3815bbe2159b842d187d008a05",
+      "homebrew-php/Formula/php@8.7-debug.rb": "9d4bb3e3d32385a4f2e99703567598e24fdbbdae9f7f072cee78c65574bf564a",
+      "homebrew-php/Formula/php@8.7-zts.rb": "76de5ea260831102761ca12467634fa837d8c5b15d710c7071c7ab2fe8836386",
+      "homebrew-php/Formula/php@8.7.rb": "95a260858f28052ea6a323a9c2b410b58fcdb4055e2bc2b1abc8d8668d6fa5fc",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
