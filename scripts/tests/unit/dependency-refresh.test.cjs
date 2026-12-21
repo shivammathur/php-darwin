@@ -67,10 +67,12 @@ test('the queue refresh gates every planning step before artifact or worker crea
   const workflow = fs.readFileSync(path.join(__dirname, '../../../.github/workflows/update-dependencies.yml'), 'utf8');
   const plan = workflow.split('\n  plan:')[1].split('\n  discover:')[0];
   assert.match(plan, /permissions:\n      contents: read\n      actions: write/);
-  const steps = plan.split('      - ').slice(1);
-  assert.match(steps[1], /id: current/);
-  assert.match(steps[1], /node scripts\/cache\/dependency-gate.cjs refresh/);
-  for (const step of steps.slice(2)) {
+  const [checkout, setup, refresh, ...planning] = plan.split('      - ').slice(1);
+  assert.match(checkout, /uses: actions\/checkout@/);
+  assert.match(setup, /uses: actions\/setup-node@/);
+  assert.match(refresh, /id: current/);
+  assert.match(refresh, /node scripts\/cache\/dependency-gate.cjs refresh/);
+  for (const step of planning) {
     assert.match(step, /if: steps\.(?:current\.outputs\.current|change\.outputs\.required) == 'true'/);
   }
 });
