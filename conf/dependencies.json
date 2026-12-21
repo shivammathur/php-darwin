@@ -160,23 +160,23 @@
           }
         },
         "libnghttp3": {
-          "version": "1.19.0",
+          "version": "1.20.0",
           "bottle": {
             "formula": "libnghttp3",
-            "version": "1.19.0",
+            "version": "1.20.0",
             "tag": "arm64_sequoia",
-            "sha256": "a7e6e8dadb7a218166d75d2849a7afec01588e27fb53fb18f11d3fce7f1ec853",
-            "url": "https://ghcr.io/v2/homebrew/core/libnghttp3/blobs/sha256:a7e6e8dadb7a218166d75d2849a7afec01588e27fb53fb18f11d3fce7f1ec853"
+            "sha256": "f2fe70154545c6324dcc2b42b6ae0247a63158b4fd0b66f05dd7f2a5d7deb33c",
+            "url": "https://ghcr.io/v2/homebrew/core/libnghttp3/blobs/sha256:f2fe70154545c6324dcc2b42b6ae0247a63158b4fd0b66f05dd7f2a5d7deb33c"
           }
         },
         "libngtcp2": {
-          "version": "1.26.0",
+          "version": "1.27.0",
           "bottle": {
             "formula": "libngtcp2",
-            "version": "1.26.0",
+            "version": "1.27.0",
             "tag": "arm64_sequoia",
-            "sha256": "ee6c605ea834e91eb3a47c1dc64bf49f005b9f6053eaf9d549ba883a1f80ceef",
-            "url": "https://ghcr.io/v2/homebrew/core/libngtcp2/blobs/sha256:ee6c605ea834e91eb3a47c1dc64bf49f005b9f6053eaf9d549ba883a1f80ceef"
+            "sha256": "d142dc20bf977d5549c7872ae310273823840a34c7f8a049b3d1bd9e35ea752a",
+            "url": "https://ghcr.io/v2/homebrew/core/libngtcp2/blobs/sha256:d142dc20bf977d5549c7872ae310273823840a34c7f8a049b3d1bd9e35ea752a"
           }
         },
         "libpsl": {
@@ -1035,13 +1035,13 @@
           }
         },
         "krb5": {
-          "version": "1.22.4",
+          "version": "1.22.5",
           "bottle": {
             "formula": "krb5",
-            "version": "1.22.4",
+            "version": "1.22.5",
             "tag": "arm64_sequoia",
-            "sha256": "cfed38fb8d3610cf15bfd96f9a7a6de64f899af16c97ab49a34e2f0d82bb8116",
-            "url": "https://ghcr.io/v2/homebrew/core/krb5/blobs/sha256:cfed38fb8d3610cf15bfd96f9a7a6de64f899af16c97ab49a34e2f0d82bb8116"
+            "sha256": "3fb39dbbe0b81886b612c6db38fec7f8bef7c6b4dab84eb81411282d650f4af2",
+            "url": "https://ghcr.io/v2/homebrew/core/krb5/blobs/sha256:3fb39dbbe0b81886b612c6db38fec7f8bef7c6b4dab84eb81411282d650f4af2"
           }
         },
         "libpq": {
@@ -1175,13 +1175,13 @@
           }
         },
         "pcre2": {
-          "version": "10.49",
+          "version": "10.50",
           "bottle": {
             "formula": "pcre2",
-            "version": "10.49",
+            "version": "10.50",
             "tag": "arm64_sequoia",
-            "sha256": "0ec47d18c50f5770db2b3f07b5b85644284cc6ee8e07e23b11d2727e95932b77",
-            "url": "https://ghcr.io/v2/homebrew/core/pcre2/blobs/sha256:0ec47d18c50f5770db2b3f07b5b85644284cc6ee8e07e23b11d2727e95932b77"
+            "sha256": "5b3afb3d71d965685599d42dbebd99fdef88dcbd21a016589bbdb1bbfec9e6d0",
+            "url": "https://ghcr.io/v2/homebrew/core/pcre2/blobs/sha256:5b3afb3d71d965685599d42dbebd99fdef88dcbd21a016589bbdb1bbfec9e6d0"
           }
         },
         "libffi": {
@@ -2147,9 +2147,9 @@
           }
         },
         "pcre2": {
-          "version": "10.49",
+          "version": "10.50",
           "source": {
-            "key": "php-darwin-source-v1-6679a90253abd0f11a01f95d806fa1f16b64063eb99fc8aa487f0933a43c938a",
+            "key": "php-darwin-source-v1-61f74645d9450a5511abb6b87fbc1139ee7706c6df8476a1a4ee8af708875130",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -2173,11 +2173,11 @@
                 }
               },
               "formula": "pcre2",
-              "version": "10.49",
-              "recipe": "1d198df2a12de2c2e0fac31877140987122eabc8fb4f0c4855ed9f6dfbaef137",
+              "version": "10.50",
+              "recipe": "0a71c35a5d5edb6a619b37bcb8557d5f831ab76ded98fc871d3169d74bcedbbf",
               "dependencies": []
             },
-            "sha256": "b494f25cfefcb3ff30f463ccab72a3d1b9a9c16ce4a487ec90b1d3f9574a8629"
+            "sha256": "1c41de30d2e10463b118a03a59cb452ea5151ddf022a7f9518560326322f5e34"
           }
         },
         "httpd": {
@@ -2389,9 +2389,9 @@
           }
         },
         "libnghttp3": {
-          "version": "1.19.0",
+          "version": "1.20.0",
           "source": {
-            "key": "php-darwin-source-v1-c5062127c4a59dfafb257a73e53b41c28f38fca7314c7ec0786b7282627177ea",
+            "key": "php-darwin-source-v1-b68397a8078b409c435b5ecf9c4d64baa233d32995605b449b158b6a2a52637f",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -2415,8 +2415,8 @@
                 }
               },
               "formula": "libnghttp3",
-              "version": "1.19.0",
-              "recipe": "fdc7a3a53832d44b6bcd36dca92dbeb4d585b25443a9cfea9c62fe5d7b4fe250",
+              "version": "1.20.0",
+              "recipe": "92f1eb881f2daf73df3aadef1a8a5b9ecd46046929c6228dbb24ad32d9aa802d",
               "dependencies": [
                 {
                   "name": "cmake",
@@ -2428,13 +2428,13 @@
                 }
               ]
             },
-            "sha256": "75ff91f4cd0d4a07fca064958493444f6b8ed7efd37f551f17288e36cab981d1"
+            "sha256": "fc6ad4a07f21ad0bb3d7b499de42549b430ab8aafada383e070d6e92cce92e7e"
           }
         },
         "libngtcp2": {
-          "version": "1.26.0",
+          "version": "1.27.0",
           "source": {
-            "key": "php-darwin-source-v1-342d85dcbca8def5294376d31ee9f0ae976f3068db22f53ad0536b84af628e80",
+            "key": "php-darwin-source-v1-eb55c8084dbd1bd42378c4f554b884bae9b49ee8f97fbbbcc0b407f0e08be74f",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -2458,32 +2458,32 @@
                 }
               },
               "formula": "libngtcp2",
-              "version": "1.26.0",
-              "recipe": "98474b34e83611823cde7cd5c29b0f134d597df5c61a9cfdce426f30dcf72770",
+              "version": "1.27.0",
+              "recipe": "4f01397088b71eeafa6504169b656d46ec48c553d010af8b2cd5941673c6f90c",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
                 {
                   "name": "ca-certificates",
-                  "version": "2026-11-05",
-                  "recipe": "5fe801a9e127cdd083e9f8879281228ed6cc2c680fbf62e001e292166927033f",
+                  "version": "2026-12-03",
+                  "recipe": "4d89d5d385227dcb23a38aa2bacc744f9799d5f990bed31c86877e91b5172554",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "openssl@4",
-                  "version": "4.1.0",
-                  "recipe": "af2abcf4c07a85eb2c873cde9c22122b2453a7a183965d8ba8fc9995294cd75f",
+                  "version": "4.1.1",
+                  "recipe": "7ad4d70d3505ca028bf8c9634d98fd0688a68a8229effebc70aa9d986d188bd2",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -2491,15 +2491,15 @@
                 },
                 {
                   "name": "pkgconf",
-                  "version": "3.0.7",
-                  "recipe": "18650320e9599caed229bbd6dec72d42944df0e2cbe571c659e0ab2b59050b50",
+                  "version": "3.0.11",
+                  "recipe": "6e9871410d274300bd70cb1c88dd9658da155ec8f135a99bfb9d69ef567172f4",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 }
               ]
             },
-            "sha256": "4126489b4c470b9631e3099544fd3a91ab2e80fb5c8382e2a2cb96197f1eceaf"
+            "sha256": "9d2554c435b370347be519d4ca11cb7925efd8ad3aa72366b992853ca2312267"
           }
         },
         "libpsl": {
@@ -4589,9 +4589,9 @@
           }
         },
         "krb5": {
-          "version": "1.22.4",
+          "version": "1.22.5",
           "source": {
-            "key": "php-darwin-source-v1-ea2f673314421d77a05c49830da49efe98b8cde8abc252daf10a8b1c9fb69148",
+            "key": "php-darwin-source-v1-a7bc12449f60c2fb68f2c64b21ca44bf7b9a49a08f48cfce3d44eb9142eb0ce3",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -4615,8 +4615,8 @@
                 }
               },
               "formula": "krb5",
-              "version": "1.22.4",
-              "recipe": "74abd47213b2fb76ef4a15e11b814f8a7d4e020a8dd18966db1abd2a9b596310",
+              "version": "1.22.5",
+              "recipe": "57a787737d2acba2a3ee3cbbaf97f20c63f8a40d25999a5ee96d87fc5e2a7e66",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
@@ -4648,7 +4648,7 @@
                 }
               ]
             },
-            "sha256": "dcc33977393c1737adb51f77fff9afa53a5d65f4535d748182676106c3010758"
+            "sha256": "0747a15d2902ba251b228987d28acc8796413a90a3c588ea904e9f6a6708efba"
           }
         },
         "libpq": {
@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "e34d07db9443443e3754b164fd963db4d0618699742ff13e4424f6a8fefda4ec",
+    "sha256": "e539e4d6f40495b8f0706ace4cbeea4d250abf8b1cb9cca1880fa652c75ba2fa",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -12992,10 +12992,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "ca6c295785b532248eeeda9ecea7f4a37cc214fe79f8092a8726f8c360e368ae",
       "homebrew-php/Formula/php@8.5-zts.rb": "450486475051f59348f5c25d10dd6ca5e689650514174fba0f415416b65b1ed9",
       "homebrew-php/Formula/php@8.5.rb": "36891a3061ad15357972962b912962ee7f63ad343a2e544e6e14df1dae879e85",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "fb43ad392dffcad95b781eced8846210d0ee6b3815bbe2159b842d187d008a05",
-      "homebrew-php/Formula/php@8.7-debug.rb": "9d4bb3e3d32385a4f2e99703567598e24fdbbdae9f7f072cee78c65574bf564a",
-      "homebrew-php/Formula/php@8.7-zts.rb": "76de5ea260831102761ca12467634fa837d8c5b15d710c7071c7ab2fe8836386",
-      "homebrew-php/Formula/php@8.7.rb": "95a260858f28052ea6a323a9c2b410b58fcdb4055e2bc2b1abc8d8668d6fa5fc",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "2872aa6ccb0a71024eda6606e15919b2a592d0196844aae596805978c66de1a9",
+      "homebrew-php/Formula/php@8.7-debug.rb": "81d3abe469ca362baa41566fdde4c041ef0c1843e3caa528f865badf82d29d9e",
+      "homebrew-php/Formula/php@8.7-zts.rb": "0c51d2e407f5708d731d4cbbc73eb9d16be635ac8626b83a8b7de46cb7259e93",
+      "homebrew-php/Formula/php@8.7.rb": "e377d6b0249ee3105b1ca12072ae9b94d32e89d91b1536351d6a70fcf30bab1f",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -13841,14 +13841,14 @@
     "icu4c@79": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "imagemagick": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "jpeg-turbo": "cc41647afbc2f79d9fcf32810401bcd0b3168790",
-    "krb5": "7ff6b4865ec1c5fbd19a0a24ef7cf650c77fbce2",
+    "krb5": "da57610507e87188783ec69852238defce921fdb",
     "libevent": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "libffi": "3ce14c11adbc5b173536826d42031e743a644a3a",
     "libheif": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "liblzf": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "libnghttp2": "3967e17e863691884f182ccd356d55da9eb1acc6",
-    "libnghttp3": "3967e17e863691884f182ccd356d55da9eb1acc6",
-    "libngtcp2": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "libnghttp3": "da57610507e87188783ec69852238defce921fdb",
+    "libngtcp2": "da57610507e87188783ec69852238defce921fdb",
     "libomp": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "libpng": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "libpq": "2e907c67f499e97c9d7f915cab6e5227d7d3c5b3",
@@ -13865,7 +13865,7 @@
     "net-snmp": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "openldap": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "openssl@4": "94b7a4f9209f0ffb19a2b10bce0085ce8fe6f876",
-    "pcre2": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "pcre2": "da57610507e87188783ec69852238defce921fdb",
     "pkgconf": "5549d9b64f02e013012060e48ee365f87a08254b",
     "python@3.14": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "rabbitmq-c": "3967e17e863691884f182ccd356d55da9eb1acc6",
