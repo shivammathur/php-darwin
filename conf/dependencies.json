@@ -140,13 +140,13 @@
           }
         },
         "libnghttp2": {
-          "version": "1.71.0",
+          "version": "1.72.0",
           "bottle": {
             "formula": "libnghttp2",
-            "version": "1.71.0",
+            "version": "1.72.0",
             "tag": "arm64_sequoia",
-            "sha256": "88d1ab4c79c450318c8e65a3070578a533a11eff7dad6d3a4b79c580b0fbe6bb",
-            "url": "https://ghcr.io/v2/homebrew/core/libnghttp2/blobs/sha256:88d1ab4c79c450318c8e65a3070578a533a11eff7dad6d3a4b79c580b0fbe6bb"
+            "sha256": "066d2dc9a61119231661882d4ea63be12aa91ce75337c833e64e3486ffc4b0d4",
+            "url": "https://ghcr.io/v2/homebrew/core/libnghttp2/blobs/sha256:066d2dc9a61119231661882d4ea63be12aa91ce75337c833e64e3486ffc4b0d4"
           }
         },
         "cmake": {
@@ -2104,17 +2104,17 @@
           }
         },
         "libnghttp2": {
-          "version": "1.71.0",
+          "version": "1.72.0",
           "source": {
-            "key": "php-darwin-source-v1-bfd9a226b576611e6966a12c1a0cb0437ba8974bd473729dad61e0cdd23242e2",
+            "key": "php-darwin-source-v1-94cb6823e9e50814170a2d3976ee593ce66fe877071e59ee49b8a0d9e19a76ad",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
                 "homebrew": "Homebrew 7",
-                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "26.2",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "15.5",
                 "buildEnv": {
                   "CC": "",
                   "CXX": "",
@@ -2130,20 +2130,20 @@
                 }
               },
               "formula": "libnghttp2",
-              "version": "1.71.0",
-              "recipe": "68e7b5802935852fc2a291dfe06f9f448bbe78d9b81ba8b54f50a81a09997037",
+              "version": "1.72.0",
+              "recipe": "9951b1b6b530a2da2919e9f6fd9dc92e7b610f33482884a6a4abb30debd8a295",
               "dependencies": [
                 {
                   "name": "pkgconf",
-                  "version": "3.0.7",
-                  "recipe": "18650320e9599caed229bbd6dec72d42944df0e2cbe571c659e0ab2b59050b50",
+                  "version": "3.0.11",
+                  "recipe": "6e9871410d274300bd70cb1c88dd9658da155ec8f135a99bfb9d69ef567172f4",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 }
               ]
             },
-            "sha256": "035db68e75e4e8a6277e4c97e1598187b91095a18a1f015d1e5e7c9e3f449d26"
+            "sha256": "56aaf4b858dc74d56720db5743b2c052c1fd4418f90b4aca9effcfad09c0e27a"
           }
         },
         "pcre2": {
@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "630809137f76469166aebbda6c73df2bcd5e1d426590b70da3a9db885eab8b6a",
+    "sha256": "22abbd117d17dd2be250fef4aec0ad4fe2f6516b667a7c81fefaef3162eb32f4",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -12992,10 +12992,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "ca6c295785b532248eeeda9ecea7f4a37cc214fe79f8092a8726f8c360e368ae",
       "homebrew-php/Formula/php@8.5-zts.rb": "450486475051f59348f5c25d10dd6ca5e689650514174fba0f415416b65b1ed9",
       "homebrew-php/Formula/php@8.5.rb": "36891a3061ad15357972962b912962ee7f63ad343a2e544e6e14df1dae879e85",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "2872aa6ccb0a71024eda6606e15919b2a592d0196844aae596805978c66de1a9",
-      "homebrew-php/Formula/php@8.7-debug.rb": "81d3abe469ca362baa41566fdde4c041ef0c1843e3caa528f865badf82d29d9e",
-      "homebrew-php/Formula/php@8.7-zts.rb": "0c51d2e407f5708d731d4cbbc73eb9d16be635ac8626b83a8b7de46cb7259e93",
-      "homebrew-php/Formula/php@8.7.rb": "e377d6b0249ee3105b1ca12072ae9b94d32e89d91b1536351d6a70fcf30bab1f",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "0877798d2fa8c0b2508968c64b7f78b817319626793f2a1876e6824409806e27",
+      "homebrew-php/Formula/php@8.7-debug.rb": "1ce240a648054773e5268ab5e368cfd72c6aa22a4ea090f7b336281175c76220",
+      "homebrew-php/Formula/php@8.7-zts.rb": "33b7307e05325f9744e2bdd17c1b6008f2b679251eda946a0202cae5419e9de5",
+      "homebrew-php/Formula/php@8.7.rb": "6cbae2bf081027a5c0fdff7cec9382b5d5d30745f1fb6b14a735dc60c642fc9b",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -13477,13 +13477,13 @@
       "homebrew-extensions/Formula/phpredis@7.1.rb": "c1c3001843165e40de79205ad032d44bfd6f0a39ff22e63e041d46d08b10ebbd",
       "homebrew-extensions/Formula/phpredis@7.2.rb": "a8787f0e28b5439e7f1179a2605a7545a58899b2ea28fb846658775e909f2038",
       "homebrew-extensions/Formula/phpredis@7.3.rb": "46c54760f4f49683e960c0dff07118fde5e407b60e5647cbe8dd05fbd42f176a",
-      "homebrew-extensions/Formula/phpredis@7.4.rb": "4c61a428da4a90b8c4ff2a18dde0a2405fb2b17b7b8195a56ae72cfd6ec907f1",
-      "homebrew-extensions/Formula/phpredis@8.0.rb": "ed70db9c6c07d49198741aa30ad591d9ce7cdc858cdecf719ac11be26fd622ce",
-      "homebrew-extensions/Formula/phpredis@8.1.rb": "630a159adb1816654794fc208fbf8c3c6caa37f388d4b515d256ba861bf303c9",
-      "homebrew-extensions/Formula/phpredis@8.2.rb": "d1b3bd7bbd08012a9bc30636fdf1d7e83f4b03470197740378ede07046783a89",
-      "homebrew-extensions/Formula/phpredis@8.3.rb": "82e166de9d3e45c562f4ae1556c23f54a275527f7ad33c4ccf95f4d0ab878af0",
-      "homebrew-extensions/Formula/phpredis@8.4.rb": "04a675283d5e3143bd83d959705296c02e2320ab5fa6f75f10f3922cb23a081e",
-      "homebrew-extensions/Formula/phpredis@8.5.rb": "66b9e37d44be01859c1fe712642d9b6d3e4575c7a8d165f35cef3bf1df0a7ec1",
+      "homebrew-extensions/Formula/phpredis@7.4.rb": "7d03eb082e5ed858dd283644b7fb7d21e670c2105c459a777de754d27f08efc9",
+      "homebrew-extensions/Formula/phpredis@8.0.rb": "79f0d277f307da0e3e891caa2d6f26f4ff499bcd15774ec447d6c56d34a9a3c8",
+      "homebrew-extensions/Formula/phpredis@8.1.rb": "81ee2f786d4c500e877ac362f2d602cfa8348214aad2c80c0834e5afbf694418",
+      "homebrew-extensions/Formula/phpredis@8.2.rb": "bf9459700d44200253b6338f262c085ac6e74f66ec81d0ead02fa3c216dd2d83",
+      "homebrew-extensions/Formula/phpredis@8.3.rb": "c679a8536ef7dcee1d4bbf719834100cce58d8965dc7ec84b5fbc9eac76fe482",
+      "homebrew-extensions/Formula/phpredis@8.4.rb": "c7d1517f35faad10fb6318b0b8d7349f64cf4c8fdabbc650982e83455354e28a",
+      "homebrew-extensions/Formula/phpredis@8.5.rb": "af5e431bad8d52d280bb856e2b3c00d09f2a184e551ffa54f39bbb3da32146c5",
       "homebrew-extensions/Formula/phpredis@8.6.rb": "8acde6601e236299a19bd222443a0c5d8daa5de55ad22e151fab436e83d02bc1",
       "homebrew-extensions/Formula/phpredis@8.7.rb": "968df6e0b4e887061905860692e064eee78669b4f4fe07eb0240c50db5e661c1",
       "homebrew-extensions/Formula/pinba@7.0.rb": "162ff8c5d16d4058766bb124d9b65510ca4f995bc228a1a2f03b58d6a8c1605b",
@@ -13846,7 +13846,7 @@
     "libffi": "3ce14c11adbc5b173536826d42031e743a644a3a",
     "libheif": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "liblzf": "3967e17e863691884f182ccd356d55da9eb1acc6",
-    "libnghttp2": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "libnghttp2": "22d9e66ba4de5e060ec91cf1d4075f40909779e9",
     "libnghttp3": "da57610507e87188783ec69852238defce921fdb",
     "libngtcp2": "da57610507e87188783ec69852238defce921fdb",
     "libomp": "a7cf3525d7e200e264d58611d597effd11abf0aa",
