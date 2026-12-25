@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "151cc3c50fc202fde1593151a5490d0325ab1272bf920067c640f7efad936b3a",
+    "sha256": "4c2e310795d90efd3d533dc5d50745bf1406e279986a446ce0bdfa317be7c9c8",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13649,7 +13649,7 @@
       "homebrew-extensions/Formula/swoole@8.1.rb": "e86e491341a4096bc72946b42909a8f78aa470ed208bd7deb62709c6a8986626",
       "homebrew-extensions/Formula/swoole@8.2.rb": "21c21a214dce879762ea306acf63b54d47475b839eb4effcb30ad13c06f3c395",
       "homebrew-extensions/Formula/swoole@8.3.rb": "045cbf0928446744031e603f8a7489228f4ed8132c41a6649afd7824ad3d7f37",
-      "homebrew-extensions/Formula/swoole@8.4.rb": "78b991eaf6f27a59324ca26fad2f561a03d5e6c34266e3808d6ac0b995265295",
+      "homebrew-extensions/Formula/swoole@8.4.rb": "9d71e24387852722dbbfe090d12b448092ca5c096bcfa6e12baadb9ff92b728f",
       "homebrew-extensions/Formula/swoole@8.5.rb": "cfdd45d1a9e8b269a3968cd910713d7180999cab0059beef1ed78ef956cd64cd",
       "homebrew-extensions/Formula/swow@8.0.rb": "b9f9b8c64fc857adc70df0f02e00d55dad4d14bbec0e3f33f4c0ae2f106e7949",
       "homebrew-extensions/Formula/swow@8.1.rb": "0810f353cf1a92fefed3a3854c22f2bfb7d812cd22b6d508574fe139a7ec4ebb",
