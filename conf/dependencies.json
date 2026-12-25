@@ -7651,7 +7651,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "e50d5617a37be8f18bf2a3efd1f08c3a55bf7b7adf8ea66893585081a5c85d22",
+    "sha256": "151cc3c50fc202fde1593151a5490d0325ab1272bf920067c640f7efad936b3a",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13647,10 +13647,10 @@
       "homebrew-extensions/Formula/swoole@7.4.rb": "efbeba1aeef9ad26f85d58e6abd1baa09eda37c737934123393addef4d13a352",
       "homebrew-extensions/Formula/swoole@8.0.rb": "da7ab2acf0f72fb7dd4507fa66a6cb2edf3368c117e80c2a84f3825014b818aa",
       "homebrew-extensions/Formula/swoole@8.1.rb": "e86e491341a4096bc72946b42909a8f78aa470ed208bd7deb62709c6a8986626",
-      "homebrew-extensions/Formula/swoole@8.2.rb": "73f5199bf08f1a8c1f3739a04000eeccb95d681a5b09804d78c1438943abc55d",
-      "homebrew-extensions/Formula/swoole@8.3.rb": "60601a4ade198eb9a7aa8e7a4c636d0ad1ab2302ff7d6badf4528219adc9002e",
+      "homebrew-extensions/Formula/swoole@8.2.rb": "21c21a214dce879762ea306acf63b54d47475b839eb4effcb30ad13c06f3c395",
+      "homebrew-extensions/Formula/swoole@8.3.rb": "045cbf0928446744031e603f8a7489228f4ed8132c41a6649afd7824ad3d7f37",
       "homebrew-extensions/Formula/swoole@8.4.rb": "78b991eaf6f27a59324ca26fad2f561a03d5e6c34266e3808d6ac0b995265295",
-      "homebrew-extensions/Formula/swoole@8.5.rb": "fa8916679bf68fd5a3aa97672761a2c3f3fb421cc1e8d801d47d10ab99c2507e",
+      "homebrew-extensions/Formula/swoole@8.5.rb": "cfdd45d1a9e8b269a3968cd910713d7180999cab0059beef1ed78ef956cd64cd",
       "homebrew-extensions/Formula/swow@8.0.rb": "b9f9b8c64fc857adc70df0f02e00d55dad4d14bbec0e3f33f4c0ae2f106e7949",
       "homebrew-extensions/Formula/swow@8.1.rb": "0810f353cf1a92fefed3a3854c22f2bfb7d812cd22b6d508574fe139a7ec4ebb",
       "homebrew-extensions/Formula/swow@8.2.rb": "1cef7cadb71f404244436138e3d2e7227cd40ad7738d26525586b0062d380b1d",
