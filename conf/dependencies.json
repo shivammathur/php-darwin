@@ -313,13 +313,13 @@
           }
         },
         "freetds": {
-          "version": "1.6.6",
+          "version": "1.6.7",
           "bottle": {
             "formula": "freetds",
-            "version": "1.6.6",
+            "version": "1.6.7",
             "tag": "arm64_sequoia",
-            "sha256": "9cd89d3e6263ddbe58de705f34a8ebf4b78a13a649e27c3bca955d29ca4919e6",
-            "url": "https://ghcr.io/v2/homebrew/core/freetds/blobs/sha256:9cd89d3e6263ddbe58de705f34a8ebf4b78a13a649e27c3bca955d29ca4919e6"
+            "sha256": "7f83594ebc99445e9edcbcb902d1338643c88502605c9d31dd226d5bf1aa935f",
+            "url": "https://ghcr.io/v2/homebrew/core/freetds/blobs/sha256:7f83594ebc99445e9edcbcb902d1338643c88502605c9d31dd226d5bf1aa935f"
           }
         },
         "libpng": {
@@ -874,13 +874,13 @@
           }
         },
         "dav1d": {
-          "version": "1.5.5",
+          "version": "1.6.0",
           "bottle": {
             "formula": "dav1d",
-            "version": "1.5.5",
+            "version": "1.6.0",
             "tag": "arm64_sequoia",
-            "sha256": "fb6c682102acf636d05f80ce535e9dbc3963d3940051c27fb1c51dd526b4a125",
-            "url": "https://ghcr.io/v2/homebrew/core/dav1d/blobs/sha256:fb6c682102acf636d05f80ce535e9dbc3963d3940051c27fb1c51dd526b4a125"
+            "sha256": "124de4128aa6941a5e4b85a0014f09f1653be1ca7a861122a27a6314ef19e902",
+            "url": "https://ghcr.io/v2/homebrew/core/dav1d/blobs/sha256:124de4128aa6941a5e4b85a0014f09f1653be1ca7a861122a27a6314ef19e902"
           }
         },
         "libavif": {
@@ -2928,9 +2928,9 @@
           }
         },
         "freetds": {
-          "version": "1.6.6",
+          "version": "1.6.7",
           "source": {
-            "key": "php-darwin-source-v1-90aab78b32c06810be838290ca630f374483e9f5621025b33d58bd567f8954dd",
+            "key": "php-darwin-source-v1-e098803ffd6515a9023430e63728ddb51922a8638378058e120cad5c7e99baea",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -2954,8 +2954,8 @@
                 }
               },
               "formula": "freetds",
-              "version": "1.6.6",
-              "recipe": "68ca49de0508077afa16d35c7021e34de611ec3c9cc566712f5262e869ba26e0",
+              "version": "1.6.7",
+              "recipe": "010f76e02321da488e4ad0526af2b313ba629704394ad8a8dd37751aa2e99ba1",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
@@ -3048,7 +3048,7 @@
                 }
               ]
             },
-            "sha256": "6aa2e3f82a0b1a3019396dbbcb928f9e18a2bd67e91cb3f84cf8ec61c57f515c"
+            "sha256": "8d2749a25a79e75a4f7f90a277252c42718de956ea86e479e4a601a83dd00f99"
           }
         },
         "libpng": {
@@ -4068,9 +4068,9 @@
           }
         },
         "dav1d": {
-          "version": "1.5.5",
+          "version": "1.6.0",
           "source": {
-            "key": "php-darwin-source-v1-708f5541819452a915af230fcabaeb67a181cdadd646e314fb5ee8df3bbea3f2",
+            "key": "php-darwin-source-v1-585f3de52ba1907006191cf51354e91dc18f057f6d50a0bcda1709b8df531f6a",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -4094,8 +4094,8 @@
                 }
               },
               "formula": "dav1d",
-              "version": "1.5.5",
-              "recipe": "37332dd5100b9111594ab400604e1facfc4baaae3bf871034bc4ec4f75efe02e",
+              "version": "1.6.0",
+              "recipe": "5e981ac3ce06b5e4c8445020dfd0e5bf7b64b3fe04bb8a385b0e549491585828",
               "dependencies": [
                 {
                   "name": "meson",
@@ -4114,10 +4114,10 @@
                     },
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -4131,9 +4131,9 @@
                     },
                     {
                       "full_name": "openssl@4",
-                      "version": "4.1.0",
+                      "version": "4.1.1",
                       "revision": 0,
-                      "pkg_version": "4.1.0",
+                      "pkg_version": "4.1.1",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -4147,17 +4147,17 @@
                     },
                     {
                       "full_name": "sqlite",
-                      "version": "3.54.1",
+                      "version": "3.55.0",
                       "revision": 0,
-                      "pkg_version": "3.54.1",
+                      "pkg_version": "3.55.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -4171,10 +4171,9 @@
                     },
                     {
                       "full_name": "zstd",
-                      "version": "1.5.7",
-                      "revision": 1,
-                      "bottle_rebuild": 0,
-                      "pkg_version": "1.5.7_1",
+                      "version": "1.6.0",
+                      "revision": 0,
+                      "pkg_version": "1.6.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -4206,7 +4205,7 @@
                 }
               ]
             },
-            "sha256": "499d03d644eaf357bb7ec13c0f48d326e34ac60cb46151edbd69343edaeaae26"
+            "sha256": "a789d9d98c228f9c24113920d1cfc6c09b8c2c9c1578ba61cb2b11e53834d869"
           }
         },
         "libavif": {
@@ -7651,7 +7650,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "24a2336a9d6323c7b6003d3b5659d96d46e2ddd7ccbea6f23248f76b43a2267b",
+    "sha256": "9e8eb946e90dcb3966071855c80d8b47dd33a5e8acc0d71e7a587d4548a7ee22",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -12992,10 +12991,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "ca6c295785b532248eeeda9ecea7f4a37cc214fe79f8092a8726f8c360e368ae",
       "homebrew-php/Formula/php@8.5-zts.rb": "450486475051f59348f5c25d10dd6ca5e689650514174fba0f415416b65b1ed9",
       "homebrew-php/Formula/php@8.5.rb": "36891a3061ad15357972962b912962ee7f63ad343a2e544e6e14df1dae879e85",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "a0db51b0a4fcc9315ff2c9dadaf5ee02e739a72bf60eaf324d34a1f006c79276",
-      "homebrew-php/Formula/php@8.7-debug.rb": "44b4d7127dc40bf6072da8c51694876e8da80c74cc4eae4803c65f2a0d919b42",
-      "homebrew-php/Formula/php@8.7-zts.rb": "b7e23ca8a5ad5a084878bc8d9274b524bb879d1c4e7ca1592088dc973f00a8ba",
-      "homebrew-php/Formula/php@8.7.rb": "05c88b57d3b4adaa151199d9aee36716cbc807c48f677158f8f71d1076997f46",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "fbfafa53015623e4c0b3614d7fd725aa1c9f84ae054edc6fe6591ad204d0a1cc",
+      "homebrew-php/Formula/php@8.7-debug.rb": "36c4df61869f0a15b133d41b5309cee40936ecf298d363c6fa93a595977a440d",
+      "homebrew-php/Formula/php@8.7-zts.rb": "55224ae8d94be6ff971b771d003d51fa84290a5497267571b02c22d6c199abfa",
+      "homebrew-php/Formula/php@8.7.rb": "e59388bf280f0dc68044cf4c2922ec44a3ca268e199c89ce2279eb7a44b09eaf",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -13833,9 +13832,9 @@
     "ca-certificates": "a78433e4127b6c565253066b4cc3a07c08af871e",
     "curl": "d62feca531e47845c4f77a6c0a3fbda44f4a0ec7",
     "cyrus-sasl": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
-    "dav1d": "a7cf3525d7e200e264d58611d597effd11abf0aa",
+    "dav1d": "5f48dfb95e66854f24c2500bda4a6633997b3759",
     "fontconfig": "9223d9ce00fb27d1f1d11f6ca06269f8fcb6cbb7",
-    "freetds": "86573f75e6564a2829df50bf49185330447a81dc",
+    "freetds": "5f48dfb95e66854f24c2500bda4a6633997b3759",
     "freetype": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "httpd": "5549d9b64f02e013012060e48ee365f87a08254b",
     "icu4c@79": "3967e17e863691884f182ccd356d55da9eb1acc6",
