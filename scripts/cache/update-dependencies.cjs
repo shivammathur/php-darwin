@@ -15,7 +15,7 @@ const config = name => JSON.parse(fs.readFileSync(path.join(root, 'conf', name),
 const records = file => fs.readFileSync(path.join(root, 'conf', file), 'utf8').split('\n')
   .map(line => line.trim()).filter(line => line && !line.startsWith('#')).map(line => line.split(/\s+/));
 
-function roots() {
+function roots({includePacks = true} = {}) {
   const packages = config('package.json'), packs = config('extension-packs.json');
   const result = new Set(['jq', 'zstd']);
   for (const [, php] of records('versions')) {
@@ -24,7 +24,7 @@ function roots() {
       result.add(`${packages.tap}/php@${php}${suffix}`);
     }
     const extensions = records(`cached-extensions/${php}`).map(([name]) => name);
-    extensions.push(...Object.entries(packs.packs).filter(([name]) => supportsPack(name, php))
+    if (includePacks) extensions.push(...Object.entries(packs.packs).filter(([name]) => supportsPack(name, php))
       .flatMap(([, modules]) => modules.map(extension => extension.name)));
     for (const name of extensions) result.add(`${packages.extension_tap}/${extensionFormula(name)}@${php}`);
   }
@@ -89,7 +89,7 @@ async function prepare(planFile) {
   const cache = new ReleaseCache();
   const cacheRoot = '.source-bottle-cache';
   await install({ formula: 'jq', dependencyRoots: requested, cache, cacheRoot, approvedDependencies: approved,
-    run: buildGuard() });
+    cacheOnly: true, run: buildGuard() });
   const packageRoots = new Set(requested.filter(name => name.includes('/')));
   const plan = JSON.parse(brewSource('info', ['seed', JSON.stringify(requested), 'true', JSON.stringify(approved?.versions(platform, {includePlatforms: true}) || {})]))
     .filter(item => !packageRoots.has(item.full_name) && !(item.requested && item.full_name.includes('/')));

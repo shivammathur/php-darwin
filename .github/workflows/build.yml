@@ -152,7 +152,7 @@ jobs:
 
       - name: Require prepared dependencies without updating build tools
         if: ${{ !inputs.fast }}
-        run: node scripts/cache/dependency-gate.cjs require
+        run: node scripts/cache/dependency-gate.cjs require php
 
       - name: Recheck published inputs after queueing
         if: ${{ !inputs.fast }}

@@ -38,13 +38,11 @@ if [ -n "$dependency_frames" ]; then
   frame_end=$(wc -c < "$local_archive" | tr -d '[:space:]') || exit 1
   while IFS=$'\t' read -r frame_kegs frame_bytes; do
     if [ -n "$remaining_omissions" ]; then
-      for frame_keg in $frame_kegs; do
-        [ "${remaining_omissions%% *}" = "$frame_keg" ] &&
-          php_darwin_reusable_keg "$brew_prefix" "$frame_keg" ||
-          php_darwin_die 'dependency changed during download'
-        remaining_omissions=${remaining_omissions#"$frame_keg"}
-        remaining_omissions=${remaining_omissions# }
-      done
+      [[ "$remaining_omissions " == "$frame_kegs "* ]] &&
+        php_darwin_reusable_kegs "$brew_prefix" "$frame_kegs" ||
+        php_darwin_die 'dependency changed during download'
+      remaining_omissions=${remaining_omissions#"$frame_kegs"}
+      remaining_omissions=${remaining_omissions# }
       continue
     fi
     frame_end=$((frame_end - frame_bytes))

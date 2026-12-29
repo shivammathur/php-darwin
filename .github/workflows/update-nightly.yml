@@ -39,7 +39,7 @@ jobs:
         id: dependencies
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/cache/dependency-gate.cjs dispatch
+        run: node scripts/cache/dependency-gate.cjs dispatch php
       - name: Start one cache workflow per nightly PHP version
         if: steps.dependencies.outputs.ready == 'true'
         env:

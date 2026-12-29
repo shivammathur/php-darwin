@@ -73,7 +73,7 @@ jobs:
         id: dependencies
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/cache/dependency-gate.cjs dispatch
+        run: node scripts/cache/dependency-gate.cjs dispatch php
 
       - name: Compare formula sources with published release manifests
         if: steps.dependencies.outputs.ready == 'true'

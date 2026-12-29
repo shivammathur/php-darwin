@@ -296,10 +296,11 @@ if [[ "$tar_version" == *bsdtar* ]] && [ -n "$frames$base_frame_bytes" ] && supp
   while IFS=$'\t' read -r kegs start length; do
     [ -n "$kegs" ] || continue
     base_bytes=$start
+    # Match whole keg roots once per frame, without spawning grep per dependency.
     needed=()
-    for keg in $kegs; do
-      if grep -Fxq "$keg" "$extract_members"; then needed+=("$keg"); fi
-    done
+    while IFS= read -r keg; do
+      needed+=("$keg")
+    done < <(awk -v kegs=" $kegs " 'index(kegs, " " $0 " ")' "$extract_members")
     [ "${#needed[@]}" -gt 0 ] || continue
     if [[ "$kegs" == *Cellar/icu4c* ]]; then extract_icu=true; fi
     extract_frame "$start" "$length" "${needed[@]}" &

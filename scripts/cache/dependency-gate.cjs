@@ -29,8 +29,8 @@ async function refreshAutomaticRun({automatic, inputs = {}, revision = process.e
   }
   return false;
 }
-async function gate({lock, inputs, dispatch = false, run = githubRead}) {
-  const diff = changed(lock.tap_inputs, inputs);
+async function gate({lock, inputs, includePacks = true, dispatch = false, run = githubRead}) {
+  const diff = changed(lock.tap_inputs, inputs, {includePacks});
   if (!diff.changed) return true;
   console.log('Tap dependencies or bottles changed; waiting for verified dependency caches.');
   if (dispatch && !(await activeRuns('update-dependencies.yml', run)).length) {
@@ -50,6 +50,7 @@ async function main() {
     const inputs = capture({'homebrew-php': path.resolve('homebrew-php'), 'homebrew-extensions': path.resolve('homebrew-extensions')});
     fs.writeFileSync('dependency-inputs.json', JSON.stringify(inputs, null, 2) + '\n');
     const ready = await gate({lock: require('../../conf/dependencies.json'), inputs,
+      includePacks: process.argv[3] !== 'php',
       dispatch: process.argv[2] === 'dispatch' && process.env.GITHUB_REF_NAME === 'main'});
     if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `ready=${ready}\n`);
     if (process.argv[2] === 'require' && !ready) throw new Error('Prepare and approve dependencies with update-dependencies.yml before building consumers');

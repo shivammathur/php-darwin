@@ -14,7 +14,7 @@ CONTROLLER = 'var/php-darwin/installer/install.sh'
 CONFIG = json.loads((ROOT / 'conf/build.json').read_text())
 
 
-def frame_groups(metadata):
+def frame_groups(metadata, shared=True):
     # The last frame is the first one we can omit with a single HTTP range.
     # Keep ICU majors together to preserve long-distance compression of
     # shared Unicode data on hosts that need the full download.
@@ -29,6 +29,17 @@ def frame_groups(metadata):
                 kegs.append(keg)
         if kegs:
             result.append(kegs)
+    # Keep the cold path a single download. Move the two large dependency
+    # partitions behind PHP so an exact warm prefix can omit them as well.
+    if shared:
+        separate = {keg for group in result for keg in group}
+        dependencies = [p['opt_target'].removeprefix('../') for p in metadata['packages']
+                        if p['name'] != metadata['formula'] and p['opt_target'].removeprefix('../') not in separate]
+        left = [keg for keg in dependencies if keg < 'Cellar/libpq/']
+        right = [keg for keg in dependencies if keg >= 'Cellar/libpq/']
+        # Avoid extra frames on small payloads. Keep each keg intact.
+        if min(len(left), len(right)) >= 4:
+            result = [left, right] + result
     return result
 
 
@@ -155,7 +166,9 @@ def package(raw, metadata_path, prefix, output, threads=2):
 def prefixes(archive, metadata):
     """Authenticate each suffix and compute a digest for each eligible response."""
     frames = metadata['frames']
-    if [frame['kegs'] for frame in frames] != frame_groups(metadata):
+    # A partial release can restore an untouched architecture from the
+    # previous layout. Its original authenticated prefixes remain valid.
+    if [frame['kegs'] for frame in frames] not in (frame_groups(metadata), frame_groups(metadata, shared=False)):
         raise ValueError('Archive dependency frame layout is stale')
     size = archive.stat().st_size - sum(frame['bytes'] for frame in frames)
     if size <= 0:

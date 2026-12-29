@@ -244,18 +244,26 @@ php_darwin_request_release() {
   return "$result"
 }
 
-php_darwin_reusable_keg() {
-  local prefix=$1 keg=$2 name receipt
-  [[ "$keg" =~ ^Cellar/(icu4c(@[0-9]+)?|aspell)/[0-9][A-Za-z0-9._+-]*$ ]] || return 1
-  name=${keg#Cellar/}
-  name=${name%/*}
-  receipt="$prefix/$keg/INSTALL_RECEIPT.json"
-  [ ! -L "$prefix/Cellar" ] && [ ! -L "$prefix/Cellar/$name" ] &&
-    [ -d "$prefix/$keg" ] && [ ! -L "$prefix/$keg" ] &&
-    [ ! -L "$prefix/opt" ] && [ -L "$prefix/opt/$name" ] &&
-    [ "$(readlink "$prefix/opt/$name")" = "../$keg" ] &&
-    [ -f "$receipt" ] && [ ! -L "$receipt" ] &&
-    jq -e '.runtime_dependencies | type == "array"' "$receipt" >/dev/null 2>&1
+php_darwin_reusable_kegs() {
+  local prefix=$1 keg name receipt
+  local receipts=() kegs=()
+  read -r -a kegs <<< "$2"
+  [ "${#kegs[@]}" -gt 0 ] && [ ! -L "$prefix/Cellar" ] && [ ! -L "$prefix/opt" ] || return 1
+  for keg in "${kegs[@]}"; do
+    [[ "$keg" =~ ^Cellar/[A-Za-z0-9][A-Za-z0-9@+._-]*/[0-9][A-Za-z0-9._+-]*$ ]] || return 1
+    name=${keg#Cellar/}
+    name=${name%/*}
+    receipt="$prefix/$keg/INSTALL_RECEIPT.json"
+    [ ! -L "$prefix/Cellar/$name" ] && [ -d "$prefix/$keg" ] && [ ! -L "$prefix/$keg" ] &&
+      [ -L "$prefix/opt/$name" ] && [ "$prefix/opt/$name" -ef "$prefix/$keg" ] &&
+      [ -f "$receipt" ] && [ ! -L "$receipt" ] || return 1
+    receipts+=("$receipt")
+  done
+  # Validate the whole group in one process, including empty receipt files.
+  jq -ne --argjson count "${#receipts[@]}" '
+    [inputs | select(.runtime_dependencies | type == "array") | input_filename] |
+    length == $count and (unique | length) == $count
+  ' "${receipts[@]}" >/dev/null 2>&1
 }
 
 php_darwin_sha256() {
@@ -361,7 +369,7 @@ php_darwin_refresh_release_manifest() {
 # Walk backwards from the last frame. A hole ends the selection so even a
 # partially populated prefix needs at most one successful archive response.
 php_darwin_select_prefix() {
-  local manifest=$1 prefix=$2 candidates keg kegs bytes hash previous=$manifest_archive_bytes
+  local manifest=$1 prefix=$2 candidates kegs bytes hash previous=$manifest_archive_bytes
   range_bytes=
   range_hash=
   range_kegs=
@@ -372,11 +380,7 @@ php_darwin_select_prefix() {
   while IFS=$'\t' read -r kegs bytes hash; do
     [[ "$bytes" =~ ^[1-9][0-9]{0,9}$ && "$hash" =~ ^[a-f0-9]{64}$ ]] || break
     [ "$bytes" -lt "$previous" ] && [ -n "$kegs" ] || break
-    local -a members
-    read -ra members <<< "$kegs"
-    for keg in "${members[@]}"; do
-      php_darwin_reusable_keg "$prefix" "$keg" || break 2
-    done
+    php_darwin_reusable_kegs "$prefix" "$kegs" || break
     range_kegs="${range_kegs:+$range_kegs }$kegs"
     range_hash=$hash
     range_bytes=$bytes
@@ -424,12 +428,11 @@ php_darwin_download_release_archive() {
       fi
       if [ "$archive_http_status" = 206 ] && [ "$actual_hash" = "$range_hash" ] &&
           [ "$(wc -c < "$archive")" -eq "$range_bytes" ]; then
-        local keg
-        omitted_kegs=$range_kegs
-        for keg in $range_kegs; do
-          php_darwin_reusable_keg "$select_prefix" "$keg" || { omitted_kegs=; break; }
-        done
-        if [ -n "$omitted_kegs" ]; then release_archive_error=; return 0; fi
+        if php_darwin_reusable_kegs "$select_prefix" "$range_kegs"; then
+          omitted_kegs=$range_kegs
+          release_archive_error=
+          return 0
+        fi
       fi
     fi
     # Restart without Range on unsupported responses, corruption or a changed

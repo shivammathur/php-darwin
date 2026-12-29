@@ -6,6 +6,8 @@ on:
     workflows: ['Cache stable PHP', 'Cache nightly PHP']
     types: [completed]
     branches: [main]
+  repository_dispatch:
+    types: [homebrew-extensions-release]
   schedule:
     - cron: '37 */6 * * *'
   workflow_dispatch:

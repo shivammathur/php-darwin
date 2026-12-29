@@ -25,9 +25,9 @@ on:
         description: Remove obsolete snapshot entries only after proving no remaining references
         type: string
       cache-only:
-        description: Skip workers and require already prepared bottles
+        description: Require upstream or previously prepared bottles and skip build workers
         type: boolean
-        default: false
+        default: true
       plan-only:
         description: Inspect native dependency graphs without compiling or publishing
         type: boolean
@@ -253,7 +253,7 @@ jobs:
           path: plans
           merge-multiple: true
       - name: Start independent runtime and build-tool workers in parallel
-        if: ${{ !inputs.cache-only }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.cache-only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/cache/dependency-workers.cjs run plans

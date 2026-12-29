@@ -605,18 +605,26 @@ php_darwin_download_asset() {
 
 # Only skip a complete, active, exact Homebrew keg. A newer opt link still
 # goes through the controller's normal preservation and dependency checks.
-php_darwin_reusable_keg() {
-  local prefix=$1 keg=$2 name receipt
-  [[ "$keg" =~ ^Cellar/(icu4c(@[0-9]+)?|aspell)/[0-9][A-Za-z0-9._+-]*$ ]] || return 1
-  name=${keg#Cellar/}
-  name=${name%/*}
-  receipt="$prefix/$keg/INSTALL_RECEIPT.json"
-  [ ! -L "$prefix/Cellar" ] && [ ! -L "$prefix/Cellar/$name" ] &&
-    [ -d "$prefix/$keg" ] && [ ! -L "$prefix/$keg" ] &&
-    [ ! -L "$prefix/opt" ] && [ -L "$prefix/opt/$name" ] &&
-    [ "$(readlink "$prefix/opt/$name")" = "../$keg" ] &&
-    [ -f "$receipt" ] && [ ! -L "$receipt" ] &&
-    jq -e '.runtime_dependencies | type == "array"' "$receipt" >/dev/null 2>&1
+php_darwin_reusable_kegs() {
+  local prefix=$1 keg name receipt
+  local receipts=() kegs=()
+  read -r -a kegs <<< "$2"
+  [ "${#kegs[@]}" -gt 0 ] && [ ! -L "$prefix/Cellar" ] && [ ! -L "$prefix/opt" ] || return 1
+  for keg in "${kegs[@]}"; do
+    [[ "$keg" =~ ^Cellar/[A-Za-z0-9][A-Za-z0-9@+._-]*/[0-9][A-Za-z0-9._+-]*$ ]] || return 1
+    name=${keg#Cellar/}
+    name=${name%/*}
+    receipt="$prefix/$keg/INSTALL_RECEIPT.json"
+    [ ! -L "$prefix/Cellar/$name" ] && [ -d "$prefix/$keg" ] && [ ! -L "$prefix/$keg" ] &&
+      [ -L "$prefix/opt/$name" ] && [ "$prefix/opt/$name" -ef "$prefix/$keg" ] &&
+      [ -f "$receipt" ] && [ ! -L "$receipt" ] || return 1
+    receipts+=("$receipt")
+  done
+  # Validate the whole group in one process, including empty receipt files.
+  jq -ne --argjson count "${#receipts[@]}" '
+    [inputs | select(.runtime_dependencies | type == "array") | input_filename] |
+    length == $count and (unique | length) == $count
+  ' "${receipts[@]}" >/dev/null 2>&1
 }
 
 php_darwin_sha256() {
