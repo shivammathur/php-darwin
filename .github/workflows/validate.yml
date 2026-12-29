@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  regression:
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -24,5 +24,5 @@ jobs:
       - uses: ./.github/actions/node-runtime
       - name: Use the Actions Node runtime
         run: dirname "$PHP_DARWIN_NODE" >> "$GITHUB_PATH"
-      - name: Validate syntax, configuration and regression fixtures
-        run: bash scripts/tests/run.sh all
+      - name: Validate syntax, configuration and generated installer
+        run: bash scripts/tests/run.sh check

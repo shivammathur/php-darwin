@@ -37,9 +37,12 @@ and real Homebrew mutation out of these suites. Names use `*.test.sh` or
 protect behavior that is not already covered. Test output belongs in temporary
 directories or Actions artifacts, not checked-in benchmark reports.
 
-Workflow validation and simulated regression tests run locally. CI follows four
-stages: prepare missing dependency bottles, cache PHP using those dependencies,
-cache optional extensions using cached PHP and dependencies, and test installation.
+`validate.yml` runs `bash scripts/tests/run.sh check` on pushes, pull requests
+and manual dispatches. Run `actionlint` and the simulated unit and integration
+suites locally.
+
+CI prepares missing dependency bottles, caches PHP using those dependencies,
+caches optional extensions using cached PHP and dependencies, and tests installation.
 Installation tests never compile packages or compiler probes. `test.yml` checks
 existing PHP archives, and `e2e.yml` checks published downloads through unchanged
 setup-php on ARM and Intel. Cache transfers retry within bounded limits and fail
