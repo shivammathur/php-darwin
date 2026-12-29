@@ -53,9 +53,11 @@ test('approved upstream bottles use mirror bytes, retain dependency flags and re
   }
   assert.equal(downloads.length, 1);
   assert.ok(downloads[0].startsWith('https://artifacts.php-darwin.setup-php.com/'));
-  assert.equal(commands.length, 2);
-  assert.ok(commands[0][1].includes('--as-dependency'));
-  assert.ok(commands[0][1].includes('--force-bottle'));
+  assert.equal(commands.length, 4);
+  assert.deepEqual(commands[0][1].slice(0, 2), ['php-darwin-source', 'bottle-json']);
+  assert.deepEqual(JSON.parse(commands[0][1][2]), [{...f.bottle, file: approved.upstreamFile(f.bottle, f.directory)}]);
+  assert.ok(commands[1][1].includes('--as-dependency'));
+  assert.ok(commands[1][1].includes('--force-bottle'));
 });
 
 test('missing or corrupt mirror data falls back to the exact approved upstream checksum', async t => {
@@ -122,9 +124,14 @@ test('a newer preinstalled dependency is removed only after its approved replace
   approved.validatePlan([item], {arch: 'arm64', macos: '14', prefix: '/opt/homebrew'});
   const bottles = await approved.prefetch([item], {cacheRoot: f.directory});
   approved.restore([item], {bottles, flags: [], run: (program, args) => commands.push(args)});
-  assert.deepEqual(commands[0], ['uninstall', '--formula', '--force', '--ignore-dependencies', 'jq']);
-  assert.equal(commands[1][0], 'install');
-  assert.ok(commands[1].includes('--force-bottle'));
+  assert.equal(commands[0][1], 'bottle-json');
+  assert.deepEqual(commands[1], ['uninstall', '--formula', '--force', '--ignore-dependencies', 'jq']);
+  assert.equal(commands[2][0], 'install');
+  assert.ok(commands[2].includes('--force-bottle'));
+  assert.throws(() => approved.restore([item], {bottles, flags: [], run(_program, args) {
+    assert.equal(args[1], 'bottle-json', 'Metadata failure must precede any prefix changes');
+    throw new Error('Missing bottle tab');
+  }}), /Missing bottle tab/);
 });
 
 test('upstream and source bottles download together with bounded concurrency and install in dependency order', async t => {
@@ -162,8 +169,9 @@ test('upstream and source bottles download together with bounded concurrency and
   assert.equal(maximum, 8);
   assert.equal(approved.restore(plan, {bottles, flags: ['--ignore-dependencies', '--as-dependency'],
     run: (...args) => commands.push(args)}), 6);
-  assert.equal(commands.length, 1);
-  assert.deepEqual(commands[0][1].slice(5).map(file => path.basename(file).split('--')[0]), plan.map(item => item.full_name));
+  assert.equal(commands.length, 2);
+  assert.deepEqual(JSON.parse(commands[0][1][2]).map(item => item.formula), plan.filter((_, i) => i % 2 === 0).map(item => item.full_name));
+  assert.deepEqual(commands[1][1].slice(5).map(file => path.basename(file).split('--')[0]), plan.map(item => item.full_name));
 });
 
 test('missing verified replacements prevent any prefix changes, including incomplete-keg repairs', t => {

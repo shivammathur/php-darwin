@@ -196,6 +196,12 @@ class ApprovedDependencies {
     for (const item of items) {
       if (!bottles.has(item.full_name)) throw new Error(`Missing verified bottle: ${item.full_name}`);
     }
+    const upstreamBottles = items.filter(item => this.platform.packages[item.full_name].bottle)
+      .map(item => ({...this.platform.packages[item.full_name].bottle, file: bottles.get(item.full_name)}));
+    if (upstreamBottles.length) {
+      const {brewSource} = require('./source-bottle-cache.cjs');
+      brewSource('bottle-json', [JSON.stringify(upstreamBottles)], {run, inherit: true});
+    }
     const replaced = items.filter(item => item.installed_versions?.length || item.missing_build_files?.length);
     if (replaced.length) {
       run('brew', ['uninstall', '--formula', '--force', '--ignore-dependencies', ...replaced.map(item => item.full_name)],
