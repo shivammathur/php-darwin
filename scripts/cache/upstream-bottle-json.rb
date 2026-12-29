@@ -15,10 +15,29 @@ JSON.parse(ARGV.fetch(0)).each do |record|
   next if Utils::Bottles.receipt_path(file)
 
   formula = Formulary.factory(record.fetch("formula"))
+  # Archive tools can be newer than the pinned core recipes. Their approved
+  # checksum authenticates the embedded recipe, not the workspace's version.
+  # Keep tap formulae on their exact recipe/bottle specification (and rebuild).
+  spec = formula.bottle_specification
+  tag = Utils::Bottles.tag(record.fetch("tag").to_sym)
+  if formula.tap&.core_tap? && formula.full_name == record.fetch("formula") &&
+     formula.pkg_version.to_s != record.fetch("version")
+    name, = Utils::Bottles.resolve_formula_names(file)
+    raise "Approved bottle formula differs: #{file}" unless
+      name == formula.name && Utils::Bottles.resolve_version(file).to_s == record.fetch("version")
+
+    formula = Formulary.from_contents(name, file, Utils::Bottles.formula_contents(file, name:),
+                                     tap: CoreTap.instance, from_metadata: true)
+    # The approved record has no rebuild number. Do not guess one: a rebuilt
+    # bottle must fail the exact OCI ref/digest match below.
+    spec = BottleSpecification.new
+    spec.root_url("https://ghcr.io/v2/homebrew/core")
+    spec.sha256(tag.to_sym => record.fetch("sha256"))
+  end
   raise "Approved bottle formula differs: #{file}" unless
     formula.full_name == record.fetch("formula") && formula.pkg_version.to_s == record.fetch("version")
 
-  bottle = Bottle.new(formula, formula.bottle_specification, Utils::Bottles.tag(record.fetch("tag").to_sym))
+  bottle = Bottle.new(formula, spec, tag)
   raise "Approved bottle metadata differs: #{file}" unless
     bottle.tag.to_s == record.fetch("tag") && bottle.resource.checksum.hexdigest == record.fetch("sha256") &&
     bottle.url == record.fetch("url")
@@ -34,7 +53,7 @@ JSON.parse(ARGV.fetch(0)).each do |record|
   tab["built_prefix"] = if tab["padded_prefix"]
     bottle.tag.padded_prefix
   else
-    cellar = formula.bottle_specification.tag_to_cellar(bottle.tag)
+    cellar = spec.tag_to_cellar(bottle.tag)
     Pathname(cellar).parent.to_s if cellar.is_a?(String)
   end
 

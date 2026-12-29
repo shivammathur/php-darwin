@@ -6,11 +6,16 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {spawnSync} = require('node:child_process');
 
-test('split upstream receipts retain exact tap identity and metadata through native Homebrew loading',
+for (const core of [false, true]) {
+test(`split upstream receipts retain ${core ? 'newer approved core' : 'exact tap'} identity and metadata through native Homebrew loading`,
   {skip: process.platform !== 'darwin'}, t => {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'upstream-bottle-json-')));
     t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-    const name = 'receipt-fixture', fullName = `fixture/tools/${name}`, version = '1.0';
+    const name = 'receipt-fixture', fullName = core ? name : `fixture/tools/${name}`, version = '1.0';
+    const tapName = core ? 'homebrew/core' : 'fixture/tools';
+    const rebuild = core ? 0 : 1;
+    const formulaFile = core ? path.join(root, 'recipes', 'Formula', 'r', `${name}.rb`) : path.join(root, 'formula.rb');
+    fs.mkdirSync(path.dirname(formulaFile), {recursive: true});
     const cellar = path.join(root, 'Cellar'), keg = path.join(cellar, name, version);
     const recipe = `class ReceiptFixture < Formula
   url "https://example.com/receipt-fixture-1.0.tar.gz"
@@ -19,7 +24,7 @@ end
 `;
     fs.mkdirSync(path.join(keg, '.brew'), {recursive: true});
     fs.writeFileSync(path.join(keg, '.brew', `${name}.rb`), recipe);
-    const script = path.join(root, 'check.rb');
+    const script = path.join(root, 'brew-receipt-fixture.rb');
     fs.writeFileSync(script, `require "formulary"
 require "formula_installer"
 require "dev-cmd/linkage"
@@ -30,11 +35,13 @@ require "dev-cmd/linkage"
 end
 record = JSON.parse(ARGV.shift)
 mode = ARGV.shift
+${core ? `require ${JSON.stringify(path.resolve('scripts/cache/workspace-recipes.rb'))}` : `
 formula = Formulary.from_contents(${JSON.stringify(name)}, Pathname.new(${JSON.stringify(path.join(root, 'formula.rb'))}),
-  File.read(${JSON.stringify(path.join(root, 'formula.rb'))}), tap: Tap.fetch("fixture/tools"))
+  File.read(${JSON.stringify(path.join(root, 'formula.rb'))}), tap: Tap.fetch(${JSON.stringify(tapName)}))
 Formulary.define_singleton_method(:factory) { |*args, **kwargs| formula }
 # A basename cannot establish tap provenance (as with a workspace core recipe).
 Formulary.define_singleton_method(:path) { |*args, **kwargs| Pathname.new(${JSON.stringify(path.join(root, 'formula.rb'))}) }
+`}
 Resource::BottleManifest.prepend(Module.new do
   def fetch(**); end
   def downloaded?; true; end
@@ -63,7 +70,7 @@ end
 ARGV.replace(["--test", "--strict", ${JSON.stringify(fullName)}])
 load ${JSON.stringify(path.resolve('scripts/cache/source-bottle-linkage.rb'))}
 exit(Homebrew.failed? ? 1 : 0)
-`);
+`, {mode: 0o755});
     for (const tag of ['arm64_sonoma', 'sonoma']) {
       const builtPrefix = tag.startsWith('arm64') ? '/opt/homebrew' : '/usr/local';
       fs.rmSync(path.join(keg, 'INSTALL_RECEIPT.json'), {force: true});
@@ -72,35 +79,50 @@ exit(Homebrew.failed? ? 1 : 0)
       assert.equal(packed.status, 0, packed.stderr);
       const sha256 = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
       const record = {formula: fullName, version, tag, sha256, file,
-        url: `https://ghcr.io/v2/fixture/tools/${name}/blobs/sha256:${sha256}`};
-      fs.writeFileSync(path.join(root, 'formula.rb'), recipe.replace('\nend', `
+        url: `https://ghcr.io/v2/${tapName}/${name}/blobs/sha256:${sha256}`};
+      // The approved archive-tool version can be newer than the pinned core.
+      fs.writeFileSync(formulaFile, (core ? recipe.replace('-1.0.', '-0.9.') : recipe).replace('\nend', `
   bottle do
-    root_url "https://ghcr.io/v2/fixture/tools"
-    sha256 cellar: "${builtPrefix}/Cellar", ${tag}: "${sha256}"
+    root_url "https://ghcr.io/v2/${tapName}"
+    rebuild ${rebuild}
+    sha256 cellar: "${builtPrefix}/Cellar", ${tag}: "${core ? 'b'.repeat(64) : sha256}"
   end
 end`));
+      if (core) {
+        const other = path.join(root, 'recipes', 'Formula', 'o', 'other-fixture.rb');
+        fs.mkdirSync(path.dirname(other), {recursive: true});
+        fs.writeFileSync(other, recipe.replace('ReceiptFixture', 'OtherFixture').replace('-1.0.', '-0.9.'));
+      }
       const tab = {homebrew_version: '4.6.20', built_on: {os: 'Macintosh', os_version: 'macOS 14.8'},
         changed_files: ['bin/tool'], runtime_dependencies: [], arch: tag.startsWith('arm64') ? 'arm64' : 'x86_64',
         built_prefix: '/untrusted/annotation/prefix'};
       const manifest = {schemaVersion: 2, manifests: [{annotations: {
-        'org.opencontainers.image.ref.name': `${version}.${tag}`,
+        'org.opencontainers.image.ref.name': `${version}.${tag}${rebuild ? `.${rebuild}` : ''}`,
         'sh.brew.bottle.digest': sha256, 'sh.brew.tab': JSON.stringify(tab),
       }}]};
       const run = (mode, changes = {}, metadata = manifest) => {
         fs.rmSync(path.join(keg, 'INSTALL_RECEIPT.json'), {force: true});
         fs.rmSync(file.replace(/tar.gz$/, 'json'), {force: true});
         fs.writeFileSync(path.join(root, 'manifest.json'), JSON.stringify(metadata));
-        return spawnSync('brew', ['ruby', '--', script, JSON.stringify({...record, ...changes}), mode],
+        return spawnSync('brew', ['receipt-fixture', JSON.stringify({...record, ...changes}), mode],
           {encoding: 'utf8', env: {...process.env, HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_ANALYTICS: '1',
+            PATH: root + path.delimiter + process.env.PATH,
+            ...(core ? {HOMEBREW_PHP_DARWIN_RECIPES: path.join(root, 'recipes')} : {}),
             HOMEBREW_CACHE: path.join(root, 'cache'), HOMEBREW_LOGS: path.join(root, 'logs')}});
       };
       const baseline = run('baseline');
-      assert.notEqual(baseline.status, 0, baseline.stdout + baseline.stderr);
-      assert.match(baseline.stdout + baseline.stderr, /No such keg/);
+      if (!core) {
+        assert.notEqual(baseline.status, 0, baseline.stdout + baseline.stderr);
+        assert.match(baseline.stdout + baseline.stderr, /No such keg/);
+      } else {
+        assert.equal(baseline.status, 0, baseline.stdout + baseline.stderr);
+        assert.notDeepEqual(JSON.parse(baseline.stdout.split('\n').find(line => line.startsWith('{'))).built_on,
+          tab.built_on);
+      }
       const result = run('prepare');
       assert.equal(result.status, 0, result.stdout + result.stderr);
       const parsed = JSON.parse(result.stdout.split('\n').find(line => line.startsWith('{')));
-      assert.deepEqual(parsed, {name: fullName, tap: 'fixture/tools', built_on: tab.built_on,
+      assert.deepEqual(parsed, {name: fullName, tap: tapName, built_on: tab.built_on,
         changed_files: tab.changed_files, runtime_dependencies: tab.runtime_dependencies, built_prefix: builtPrefix});
       assert.deepEqual(JSON.parse(fs.readFileSync(file.replace(/tar.gz$/, 'json')))[fullName].bottle.tags[tag].tab,
         {...tab, built_prefix: builtPrefix});
@@ -111,10 +133,11 @@ end`));
       assert.notEqual(JSON.parse(fs.readFileSync(file.replace(/tar.gz$/, 'json')))[fullName].bottle.tags[tag].tab.built_prefix,
         tab.built_prefix);
       for (const changes of [{sha256: '0'.repeat(64)}, {formula: 'other/tools/receipt-fixture'},
-        {version: '2.0'}, {url: record.url.replace('/fixture/', '/other/')}]) {
+        {formula: core ? 'other-fixture' : 'receipt-fixture'},
+        {version: '2.0'}, {url: record.url.replace(`/${tapName}/`, '/other/tools/')}]) {
         const bad = run('prepare', changes);
         assert.notEqual(bad.status, 0, bad.stdout + bad.stderr);
-        assert.match(bad.stdout + bad.stderr, /Approved bottle .* differs/);
+        assert.match(bad.stdout + bad.stderr, /Approved bottle .* differs|No available formula/);
         assert.ok(!fs.existsSync(path.join(keg, 'INSTALL_RECEIPT.json')));
       }
       for (const key of ['sh.brew.bottle.digest', 'sh.brew.tab']) {
@@ -124,13 +147,20 @@ end`));
         assert.notEqual(bad.status, 0, bad.stdout + bad.stderr);
         assert.ok(!fs.existsSync(path.join(keg, 'INSTALL_RECEIPT.json')));
       }
-      const foreign = run('foreign');
-      assert.notEqual(foreign.status, 0, foreign.stdout + foreign.stderr);
-      assert.match(foreign.stdout + foreign.stderr, /No such keg/);
+      for (const ref of [`${version}.arm64_tahoe${rebuild ? `.${rebuild}` : ''}`, `${version}.${tag}.${rebuild + 1}`]) {
+        const wrongRef = structuredClone(manifest);
+        wrongRef.manifests[0].annotations['org.opencontainers.image.ref.name'] = ref;
+        assert.notEqual(run('prepare', {}, wrongRef).status, 0);
+      }
+      const foreign = run(core ? 'prepare' : 'foreign');
+      if (!core) {
+        assert.notEqual(foreign.status, 0, foreign.stdout + foreign.stderr);
+        assert.match(foreign.stdout + foreign.stderr, /No such keg/);
+      } else assert.equal(foreign.status, 0, foreign.stdout + foreign.stderr);
       // Legacy archives already carry a receipt and must not need an OCI tab.
       const receipt = path.join(keg, 'INSTALL_RECEIPT.json');
       const original = JSON.parse(fs.readFileSync(receipt));
-      original.source.tap = 'fixture/tools';
+      original.source.tap = tapName;
       fs.writeFileSync(receipt, JSON.stringify(original));
       const legacy = spawnSync('tar', ['-czf', file, '-C', cellar, `${name}/${version}`], {encoding: 'utf8'});
       assert.equal(legacy.status, 0, legacy.stderr);
@@ -140,3 +170,4 @@ end`));
       assert.ok(!fs.existsSync(file.replace(/tar.gz$/, 'json')));
     }
   });
+}
