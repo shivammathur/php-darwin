@@ -170,13 +170,13 @@
           }
         },
         "libngtcp2": {
-          "version": "1.27.0",
+          "version": "1.27.1",
           "bottle": {
             "formula": "libngtcp2",
-            "version": "1.27.0",
+            "version": "1.27.1",
             "tag": "arm64_sequoia",
-            "sha256": "d142dc20bf977d5549c7872ae310273823840a34c7f8a049b3d1bd9e35ea752a",
-            "url": "https://ghcr.io/v2/homebrew/core/libngtcp2/blobs/sha256:d142dc20bf977d5549c7872ae310273823840a34c7f8a049b3d1bd9e35ea752a"
+            "sha256": "f6a452c0ed41b40e49985f7c86601d84753070237881b61afd7c4d6d77c9f795",
+            "url": "https://ghcr.io/v2/homebrew/core/libngtcp2/blobs/sha256:f6a452c0ed41b40e49985f7c86601d84753070237881b61afd7c4d6d77c9f795"
           }
         },
         "libpsl": {
@@ -253,13 +253,13 @@
           }
         },
         "lz4": {
-          "version": "1.11.1",
+          "version": "1.12.0",
           "bottle": {
             "formula": "lz4",
-            "version": "1.11.1",
+            "version": "1.12.0",
             "tag": "arm64_sequoia",
-            "sha256": "69c0c38e660f81b36bbd165a77d7619d2b8b6b175bf670a4840aaaaddd86a520",
-            "url": "https://ghcr.io/v2/homebrew/core/lz4/blobs/sha256:69c0c38e660f81b36bbd165a77d7619d2b8b6b175bf670a4840aaaaddd86a520"
+            "sha256": "e2405182df5da832736e4540e80eea06b9494a8bd6befe6729b8d9c9e7d3b701",
+            "url": "https://ghcr.io/v2/homebrew/core/lz4/blobs/sha256:e2405182df5da832736e4540e80eea06b9494a8bd6befe6729b8d9c9e7d3b701"
           }
         },
         "xz": {
@@ -414,13 +414,13 @@
           }
         },
         "fontconfig": {
-          "version": "2.18.4",
+          "version": "2.19.0",
           "bottle": {
             "formula": "fontconfig",
-            "version": "2.18.4",
+            "version": "2.19.0",
             "tag": "arm64_sequoia",
-            "sha256": "cec32d9ebf57d27a1c7e7b306d6fa3fdbbaeccfeec06d14ab5a6d46662b1820b",
-            "url": "https://ghcr.io/v2/homebrew/core/fontconfig/blobs/sha256:cec32d9ebf57d27a1c7e7b306d6fa3fdbbaeccfeec06d14ab5a6d46662b1820b"
+            "sha256": "083daa6aa2c348f4c1267b298175b0c97254a1fce34d081a8652ecc1a215c20e",
+            "url": "https://ghcr.io/v2/homebrew/core/fontconfig/blobs/sha256:083daa6aa2c348f4c1267b298175b0c97254a1fce34d081a8652ecc1a215c20e"
           }
         },
         "jpeg-turbo": {
@@ -1165,13 +1165,13 @@
           }
         },
         "libsodium": {
-          "version": "1.0.22",
+          "version": "1.0.23",
           "bottle": {
             "formula": "libsodium",
-            "version": "1.0.22",
-            "tag": "arm64_sonoma",
-            "sha256": "92072108ab857b6ac1318afd28e5f1a1c3b34fb3e87f7c26c39a817721e0899b",
-            "url": "https://ghcr.io/v2/homebrew/core/libsodium/blobs/sha256:92072108ab857b6ac1318afd28e5f1a1c3b34fb3e87f7c26c39a817721e0899b"
+            "version": "1.0.23",
+            "tag": "arm64_sequoia",
+            "sha256": "ce52f643febb24f169cbeccaaa66bee6020e1133a342bd15ef33b8064a6a4777",
+            "url": "https://ghcr.io/v2/homebrew/core/libsodium/blobs/sha256:ce52f643febb24f169cbeccaaa66bee6020e1133a342bd15ef33b8064a6a4777"
           }
         },
         "pcre2": {
@@ -2432,9 +2432,9 @@
           }
         },
         "libngtcp2": {
-          "version": "1.27.0",
+          "version": "1.27.1",
           "source": {
-            "key": "php-darwin-source-v1-eb55c8084dbd1bd42378c4f554b884bae9b49ee8f97fbbbcc0b407f0e08be74f",
+            "key": "php-darwin-source-v1-a9923cc3833efef8fe282ac60f44778d94849878f916282e360f29760b78d79d",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -2458,8 +2458,8 @@
                 }
               },
               "formula": "libngtcp2",
-              "version": "1.27.0",
-              "recipe": "4f01397088b71eeafa6504169b656d46ec48c553d010af8b2cd5941673c6f90c",
+              "version": "1.27.1",
+              "recipe": "d19b38927be69c86dd40b0475e44a2325697170fdf9ac966aee3f05da764c917",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
@@ -2499,7 +2499,7 @@
                 }
               ]
             },
-            "sha256": "9d2554c435b370347be519d4ca11cb7925efd8ad3aa72366b992853ca2312267"
+            "sha256": "789432ba167c070cc979a60297ef53ca235cc2f6550559714262eb18fd3e81dd"
           }
         },
         "libpsl": {
@@ -2576,17 +2576,17 @@
           }
         },
         "lz4": {
-          "version": "1.11.1",
+          "version": "1.12.0",
           "source": {
-            "key": "php-darwin-source-v1-e729691ad97034f8eaeb5674f36a380c8bee2a3c8413a073d0bb0126d95603df",
+            "key": "php-darwin-source-v1-ba12c8403d8317739bf7e3e33eb56b96808ddcbdf6e1c259f35fb99c5f8d0398",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
                 "homebrew": "Homebrew 7",
-                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "26.2",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "15.5",
                 "buildEnv": {
                   "CC": "",
                   "CXX": "",
@@ -2602,8 +2602,8 @@
                 }
               },
               "formula": "lz4",
-              "version": "1.11.1",
-              "recipe": "76baacf7b450d47e926e780ba176ac43ee996624d7daa90235d413756550d86a",
+              "version": "1.12.0",
+              "recipe": "9b268ff9823c45f4492b8d5cc929fac46e63d737963321a0fbe74a95d79b83e3",
               "dependencies": [
                 {
                   "name": "cmake",
@@ -2615,7 +2615,7 @@
                 }
               ]
             },
-            "sha256": "643ab22a69cdc42d25eb6222a88ffa30cd2700eddbdb47e831ca25cab833093b"
+            "sha256": "be49502ccc489aa4940ad7d61d2da711b6e71775d141dcb5cffce4b18bec05a8"
           }
         },
         "xz": {
@@ -3273,17 +3273,17 @@
           }
         },
         "fontconfig": {
-          "version": "2.18.4",
+          "version": "2.19.0",
           "source": {
-            "key": "php-darwin-source-v1-e7bf924933790dff8e0da56134fa982a93e043a75b734568ac50198b889a9a08",
+            "key": "php-darwin-source-v1-5ba5a9f1af6dacec45384159cff73e5ec5a0a903be216eace39583cc09d5e2e0",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
                 "homebrew": "Homebrew 7",
-                "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "15.5",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "26.2",
                 "buildEnv": {
                   "CC": "",
                   "CXX": "",
@@ -3299,8 +3299,8 @@
                 }
               },
               "formula": "fontconfig",
-              "version": "2.18.4",
-              "recipe": "192b66153f64a074362a7e86a73179b3bf034fd8b063d6ffcd53b6d3afb168c7",
+              "version": "2.19.0",
+              "recipe": "354247ef4df29b53ffa1e23c1f587f9fa2ace95862b77d8de610272c305cf1d1",
               "dependencies": [
                 {
                   "name": "brotli",
@@ -3400,10 +3400,10 @@
                     },
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -3417,9 +3417,9 @@
                     },
                     {
                       "full_name": "openssl@4",
-                      "version": "4.1.0",
+                      "version": "4.1.1",
                       "revision": 0,
-                      "pkg_version": "4.1.0",
+                      "pkg_version": "4.1.1",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -3433,34 +3433,33 @@
                     },
                     {
                       "full_name": "sqlite",
-                      "version": "3.54.1",
+                      "version": "3.55.0",
                       "revision": 0,
-                      "pkg_version": "3.54.1",
+                      "pkg_version": "3.55.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "lz4",
-                      "version": "1.11.1",
+                      "version": "1.12.0",
                       "revision": 0,
-                      "pkg_version": "1.11.1",
+                      "pkg_version": "1.12.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "zstd",
-                      "version": "1.5.7",
-                      "revision": 1,
-                      "bottle_rebuild": 0,
-                      "pkg_version": "1.5.7_1",
+                      "version": "1.6.0",
+                      "revision": 0,
+                      "pkg_version": "1.6.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -3484,15 +3483,15 @@
                 },
                 {
                   "name": "pkgconf",
-                  "version": "3.0.7",
-                  "recipe": "18650320e9599caed229bbd6dec72d42944df0e2cbe571c659e0ab2b59050b50",
+                  "version": "3.0.11",
+                  "recipe": "6e9871410d274300bd70cb1c88dd9658da155ec8f135a99bfb9d69ef567172f4",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 }
               ]
             },
-            "sha256": "6d05cbf6df33cd38270c32a04cc81f0a53d9c8f8058fda3bd1b89c1d719d497e"
+            "sha256": "00c6d8c2190bb34204bff8ff461aa96866668d958c0f43ec8bc09d3df8e5411b"
           }
         },
         "nasm": {
@@ -5408,13 +5407,37 @@
           }
         },
         "libsodium": {
-          "version": "1.0.22",
-          "bottle": {
-            "formula": "libsodium",
-            "version": "1.0.22",
-            "tag": "sonoma",
-            "sha256": "366ac240d3c97376401ae84c87d8c13852f42b037b6896b402b22336af3f8e32",
-            "url": "https://ghcr.io/v2/homebrew/core/libsodium/blobs/sha256:366ac240d3c97376401ae84c87d8c13852f42b037b6896b402b22336af3f8e32"
+          "version": "1.0.23",
+          "source": {
+            "key": "php-darwin-source-v1-4b9ae888eda5ee285d1577a0ef2322a96374c83111dd44635424c84368bb0d4a",
+            "inputs": {
+              "environment": {
+                "arch": "x86_64",
+                "macos": "15",
+                "prefix": "/usr/local",
+                "homebrew": "Homebrew 7",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "26.2",
+                "buildEnv": {
+                  "CC": "",
+                  "CXX": "",
+                  "CFLAGS": "",
+                  "CXXFLAGS": "",
+                  "CPPFLAGS": "",
+                  "LDFLAGS": "",
+                  "MACOSX_DEPLOYMENT_TARGET": "",
+                  "SDKROOT": "",
+                  "HOMEBREW_CC": "",
+                  "HOMEBREW_CXX": "",
+                  "HOMEBREW_ARCH": ""
+                }
+              },
+              "formula": "libsodium",
+              "version": "1.0.23",
+              "recipe": "ca8ceed495a8614cbd92371fcd391269e0b0b1e423fb24c8dc5120f244230453",
+              "dependencies": []
+            },
+            "sha256": "247d586f1d886bb3ba45d9d74b1dfea686a1042645eaef685af34e1564b9fcbe"
           }
         },
         "libffi": {
@@ -7650,7 +7673,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "9e8eb946e90dcb3966071855c80d8b47dd33a5e8acc0d71e7a587d4548a7ee22",
+    "sha256": "70bee6a450d4960caffa53c25e02ce0f0b2d21639a678494b2902e0d504c3177",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -12991,10 +13014,10 @@
       "homebrew-php/Formula/php@8.5-debug.rb": "ca6c295785b532248eeeda9ecea7f4a37cc214fe79f8092a8726f8c360e368ae",
       "homebrew-php/Formula/php@8.5-zts.rb": "450486475051f59348f5c25d10dd6ca5e689650514174fba0f415416b65b1ed9",
       "homebrew-php/Formula/php@8.5.rb": "36891a3061ad15357972962b912962ee7f63ad343a2e544e6e14df1dae879e85",
-      "homebrew-php/Formula/php@8.7-debug-zts.rb": "fbfafa53015623e4c0b3614d7fd725aa1c9f84ae054edc6fe6591ad204d0a1cc",
-      "homebrew-php/Formula/php@8.7-debug.rb": "36c4df61869f0a15b133d41b5309cee40936ecf298d363c6fa93a595977a440d",
-      "homebrew-php/Formula/php@8.7-zts.rb": "55224ae8d94be6ff971b771d003d51fa84290a5497267571b02c22d6c199abfa",
-      "homebrew-php/Formula/php@8.7.rb": "e59388bf280f0dc68044cf4c2922ec44a3ca268e199c89ce2279eb7a44b09eaf",
+      "homebrew-php/Formula/php@8.7-debug-zts.rb": "d21373092ab79d60ae459b10c69ddfc349b1bd8f36d01162cb305bdc646f2eac",
+      "homebrew-php/Formula/php@8.7-debug.rb": "2a937f6b62f23090350398282fb0f6afa37d7e0f9baab2c020e568d31b3fd089",
+      "homebrew-php/Formula/php@8.7-zts.rb": "d1e3c5d1b1e078e984879e83c268fd1accd9eccb12c6e3b98b4fe8aa1e15d072",
+      "homebrew-php/Formula/php@8.7.rb": "d5b327cc9422565d64111a980de4b2c043ebe01b7b89b31665c9b7c2de3e3539",
       "homebrew-extensions/Formula/amqp@5.6.rb": "4bbfc54cb9797357863a7e78e30d13d90da4b07e9e1d8428433dc920c5c94b29",
       "homebrew-extensions/Formula/amqp@7.0.rb": "8577b42a3f0d4c0295d510b14542a44108971a9dbf8b47900a86c8091fbfb28d",
       "homebrew-extensions/Formula/amqp@7.1.rb": "99f9190e4269b0ac8620fc4a813cf785548da6f86e587727234c21b4857be5f1",
@@ -13833,7 +13856,7 @@
     "curl": "d62feca531e47845c4f77a6c0a3fbda44f4a0ec7",
     "cyrus-sasl": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "dav1d": "5f48dfb95e66854f24c2500bda4a6633997b3759",
-    "fontconfig": "9223d9ce00fb27d1f1d11f6ca06269f8fcb6cbb7",
+    "fontconfig": "4013b77c20418ff81bae49582548e4d07235f2a2",
     "freetds": "5f48dfb95e66854f24c2500bda4a6633997b3759",
     "freetype": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "httpd": "5549d9b64f02e013012060e48ee365f87a08254b",
@@ -13847,11 +13870,12 @@
     "liblzf": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "libnghttp2": "22d9e66ba4de5e060ec91cf1d4075f40909779e9",
     "libnghttp3": "da57610507e87188783ec69852238defce921fdb",
-    "libngtcp2": "da57610507e87188783ec69852238defce921fdb",
+    "libngtcp2": "4013b77c20418ff81bae49582548e4d07235f2a2",
     "libomp": "a7cf3525d7e200e264d58611d597effd11abf0aa",
     "libpng": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "libpq": "2e907c67f499e97c9d7f915cab6e5227d7d3c5b3",
     "librdkafka": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "libsodium": "4013b77c20418ff81bae49582548e4d07235f2a2",
     "libssh2": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "libunistring": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "libvmaf": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
@@ -13860,7 +13884,7 @@
     "libyaml": "81d5c3b048e123387ab75f17a1f7a98277662b05",
     "libzip": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "little-cms2": "93a821cfb9eb6a66ce39d4d55c91a0a189e7bf04",
-    "lz4": "dd6e54abecf3241795c49082ca071e041e9dbf47",
+    "lz4": "4013b77c20418ff81bae49582548e4d07235f2a2",
     "net-snmp": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "openldap": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "openssl@4": "94b7a4f9209f0ffb19a2b10bce0085ce8fe6f876",
