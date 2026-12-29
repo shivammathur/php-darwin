@@ -6,6 +6,20 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {spawnSync} = require('node:child_process');
 
+test('bottle metadata command initializes Homebrew in a fresh process',
+  {skip: process.platform !== 'darwin'}, t => {
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'bottle-json-command-')));
+    t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+    for (const recipes of [undefined, root]) {
+      const result = spawnSync('brew', ['php-darwin-source', 'bottle-json', '[]'],
+        {encoding: 'utf8', env: {...process.env, HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_ANALYTICS: '1',
+          PATH: path.resolve('scripts/cache') + path.delimiter + process.env.PATH,
+          HOMEBREW_PHP_DARWIN_RECIPES: recipes,
+          HOMEBREW_CACHE: path.join(root, 'cache'), HOMEBREW_LOGS: path.join(root, 'logs')}});
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+    }
+  });
+
 for (const core of [false, true]) {
 test(`split upstream receipts retain ${core ? 'newer approved core' : 'exact tap'} identity and metadata through native Homebrew loading`,
   {skip: process.platform !== 'darwin'}, t => {
@@ -124,6 +138,7 @@ end`));
       const parsed = JSON.parse(result.stdout.split('\n').find(line => line.startsWith('{')));
       assert.deepEqual(parsed, {name: fullName, tap: tapName, built_on: tab.built_on,
         changed_files: tab.changed_files, runtime_dependencies: tab.runtime_dependencies, built_prefix: builtPrefix});
+      assert.equal(JSON.parse(fs.readFileSync(file.replace(/tar.gz$/, 'json')))[fullName].formula.path, formulaFile);
       assert.deepEqual(JSON.parse(fs.readFileSync(file.replace(/tar.gz$/, 'json')))[fullName].bottle.tags[tag].tab,
         {...tab, built_prefix: builtPrefix});
       const padded = structuredClone(manifest);

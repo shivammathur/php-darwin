@@ -1,7 +1,7 @@
 # Split-receipt upstream bottles need their OCI tab when installed by local
 # filename. Otherwise Homebrew guesses the tap and loses build/relocation data.
 require "formulary"
-require "bottle"
+require "formula"
 require "json"
 require "digest"
 
@@ -57,7 +57,9 @@ JSON.parse(ARGV.fetch(0)).each do |record|
     Pathname(cellar).parent.to_s if cellar.is_a?(String)
   end
 
-  json = {formula.full_name => {formula: {pkg_version: formula.pkg_version.to_s}, bottle: {tags: {
+  # Homebrew identifies an unqualified core entry by its native recipe path.
+  json = {formula.full_name => {formula: {pkg_version: formula.pkg_version.to_s,
+    path: formula.tap_path.to_s.delete_prefix("#{HOMEBREW_REPOSITORY}/")}, bottle: {tags: {
     bottle.tag.to_s => {local_filename: file.basename.to_s, sha256: record.fetch("sha256"), tab: tab}
   }}}}
   File.write(file.sub(/\.(?:\d+\.)?tar\.gz$/, ".json"), JSON.generate(json))
