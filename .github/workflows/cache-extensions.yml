@@ -79,6 +79,7 @@ jobs:
       reuse-count: ${{ steps.plan.outputs.reuse-count }}
       selected-count: ${{ steps.plan.outputs.selected-count }}
       keys: ${{ steps.plan.outputs.keys }}
+      partitioned: ${{ steps.source-cache.outputs.partitioned }}
       extensions-commit: ${{ steps.sources.outputs.extensions }}
       core-commit: ${{ steps.sources.outputs.core }}
     steps:
@@ -130,6 +131,12 @@ jobs:
           RESUME_RUNS: ${{ inputs.resume-runs }}
           GH_TOKEN: ${{ secrets.TOKEN || github.token }}
         run: node scripts/release/extension-packs.cjs plan
+      - name: Check legacy source bottle locations once for all extension builds
+        if: steps.plan.outputs.count != '0' && github.repository == 'shivammathur/php-darwin'
+        id: source-cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/cache/plan-source-cache.cjs
 
   reuse:
     needs: plan
@@ -178,6 +185,7 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       EXTENSION_ENTRIES: ${{ toJSON(matrix.entries) }}
+      PHP_DARWIN_PARTITIONED_EXTENSIONS: ${{ needs.plan.outputs.partitioned }}
       HOMEBREW_EXTENSIONS_COMMIT: ${{ needs.plan.outputs.extensions-commit }}
       HOMEBREW_CORE_COMMIT: ${{ needs.plan.outputs.core-commit }}
       HOMEBREW_NO_AUTO_UPDATE: '1'

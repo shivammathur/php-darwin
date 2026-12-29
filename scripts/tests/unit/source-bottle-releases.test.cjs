@@ -8,12 +8,16 @@ const { ReleaseCache, family, releaseAsset, assetIdentity } = require('../../cac
 const { keyFor, legacyKeyFor, readBottle } = require('../../cache/source-bottle-cache.cjs');
 const { SourceBuildLock } = require('../../cache/source-build-lock.cjs');
 const mirror = require('../../cache/source-bottle-mirror.cjs');
+const { partitionedExtensions } = require('../../cache/plan-source-cache.cjs');
 const digest = value => crypto.createHash('sha256').update(value).digest('hex');
 
 function fixture(t, tag = 'cache', partition = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'release-bottle-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const state = { release: null, releases: [], assets: [], deleted: [], failDownload: false, uploadRace: false, next: 0, delays: [] };
+  const metadata = ({ data, ...asset }) => state.omitDigest ? { ...asset, digest: undefined } : asset;
+  const assets = id => state.assets.filter(asset => (asset.release_id || 1) === id).map(metadata);
+  const snapshot = release => state.omitAssets ? release : { ...release, assets: assets(release.id) };
   const request = async (url, options) => {
     const parsed = new URL(url);
     const endpoint = parsed.pathname.replace('/repos/shivammathur/php-darwin/', '');
@@ -23,7 +27,7 @@ function fixture(t, tag = 'cache', partition = false) {
     if (intercepted) return intercepted;
     if (endpoint.startsWith('releases/tags/')) {
       const release = state.releases.find(item => item.tag_name === endpoint.slice('releases/tags/'.length));
-      return json(release || null, release ? 200 : 404);
+      return release ? json(snapshot(release)) : json(null, 404);
     }
     if (endpoint === 'releases' && options.method === 'POST') {
       const body = JSON.parse(options.body);
@@ -32,7 +36,7 @@ function fixture(t, tag = 'cache', partition = false) {
       if (state.releases.some(item => item.tag_name === body.tag_name)) return json({}, 422);
       state.release = { id: state.releases.length + 1, ...body };
       state.releases.push(state.release);
-      return json(state.release, 201);
+      return json(snapshot(state.release), 201);
     }
     const releaseId = Number(endpoint.match(/^releases\/(\d+)\/assets$/)?.[1]);
     if (releaseId && options.method === 'POST') {
@@ -54,11 +58,14 @@ function fixture(t, tag = 'cache', partition = false) {
         state.loseUploadReply = false;
         throw new TypeError('fetch failed after upload');
       }
-      return existing || state.uploadRace ? json({ errors: [{ resource: 'ReleaseAsset', field: 'name', code: 'already_exists' }] }, 422) : json({}, 201);
+      if (existing || state.uploadRace) {
+        return json({ errors: [{ resource: 'ReleaseAsset', field: 'name', code: 'already_exists' }] }, 422);
+      }
+      const result = metadata(state.assets.at(-1));
+      return json(state.uploadResponse ? state.uploadResponse(result) : result, 201);
     }
     const offset = (Number(parsed.searchParams.get('page') || 1) - 1) * 100;
-    if (releaseId) return json(state.assets.filter(asset => (asset.release_id || 1) === releaseId).slice(offset, offset + 100).map(({ data, ...asset }) =>
-      state.omitDigest ? { ...asset, digest: undefined } : asset));
+    if (releaseId) return json(assets(releaseId).slice(offset, offset + 100));
     const id = Number(endpoint.split('/').at(-1));
     const asset = state.assets.find(asset => asset.id === id);
     if (!asset) return json(null, 404);
@@ -92,6 +99,111 @@ function fixture(t, tag = 'cache', partition = false) {
   }
   return { root, state, cache, bottle };
 }
+
+test('one inventory check enables named extension releases only for an unambiguous layout', async t => {
+  const f = fixture(t, 'cache', true);
+  const core = f.bottle('1');
+  await f.cache.saveCache([core.directory], core.key);
+  const calls = [];
+  let shards = [];
+  f.state.intercept = endpoint => {
+    calls.push(endpoint);
+    if (endpoint === 'git/matching-refs/tags/cache-source-') return Response.json(shards);
+  };
+  assert.equal(await partitionedExtensions(f.cache), true);
+  assert.deepEqual(calls, ['git/matching-refs/tags/cache-source-', 'releases/tags/cache']);
+  shards = [{ ref: 'refs/tags/cache-source-ab' }];
+  assert.equal(await partitionedExtensions(f.cache), false);
+  shards = [];
+  f.state.assets.push({ id: ++f.state.next, name: 'opaque.tar' });
+  assert.equal(await partitionedExtensions(f.cache), false);
+  f.state.assets.pop();
+  const extension = f.bottle('1', { formula: 'shivammathur/extensions/imagick@8.5' });
+  f.cache.partition = false;
+  await f.cache.saveCache([extension.directory], extension.key);
+  assert.equal(await partitionedExtensions(f.cache), false);
+  f.state.intercept = () => new Response('unavailable', { status: 503 });
+  assert.equal(await partitionedExtensions(f.cache), false);
+  assert.deepEqual(f.state.delays, [1000, 2000]);
+});
+
+test('large extension releases need no asset pages for a miss, uncontested claim, upload and restore', async t => {
+  const f = fixture(t, 'cache', true);
+  f.cache.partitionedExtensions = true;
+  await f.cache.release(true, 'cache-imagick');
+  await f.cache.release(true, 'cache-locks');
+  for (let i = 0; i < 712; i++) {
+    f.state.assets.push({ id: ++f.state.next, name: `other-${i}`, release_id: 1, state: 'uploaded' });
+  }
+  const calls = [];
+  f.state.intercept = (endpoint, options) => { calls.push(`${options.method} ${endpoint}`); };
+  const lock = new SourceBuildLock(f.cache, { owner: { job: 1, run: 10, attempt: 1 } });
+  const { key, directory, inputs } = f.bottle('1', { formula: 'shivammathur/extensions/imagick@8.5' });
+  const restore = () => f.cache.restoreCache([directory], key, [], inputs);
+  assert.equal(await restore(), undefined);
+  await lock.run(key, async () => {
+    assert.equal(await restore(), undefined);
+    await f.cache.saveCache([directory], key);
+  });
+  assert.deepEqual(calls, [
+    'GET releases/tags/cache-imagick', 'GET releases/tags/cache-locks', 'POST releases/2/assets',
+    'GET releases/tags/cache-imagick', 'GET releases/tags/cache-imagick', 'POST releases/1/assets',
+    'DELETE releases/assets/713',
+  ]);
+  calls.length = 0;
+  assert.equal(await restore(), key);
+  assert.deepEqual(calls, ['GET releases/tags/cache-imagick', 'GET releases/assets/714']);
+  assert.ok(readBottle(directory, key));
+});
+
+test('extension inventory never suppresses digest-pinned or dependency fallback reads', async t => {
+  const f = fixture(t, 'cache', true);
+  f.cache.partitionedExtensions = true;
+  for (const [formula, approved] of [['shivammathur/extensions/imagick@8.5', 'a'.repeat(64)], ['openssl@4']]) {
+    const { directory, key, inputs } = f.bottle('1', { formula });
+    const calls = [];
+    f.state.intercept = endpoint => { calls.push(endpoint); };
+    assert.equal(await f.cache.restoreCache([directory], key, [], inputs, approved), undefined);
+    assert.ok(calls.includes('releases/tags/cache'));
+    assert.ok(calls.includes(`releases/tags/cache-source-${family(inputs).slice(0, 2)}`));
+  }
+});
+
+test('a release without embedded assets restores an exact bottle beyond the first page', async t => {
+  const f = fixture(t);
+  f.state.omitAssets = true;
+  for (let i = 0; i < 100; i++) f.state.assets.push({ id: ++f.state.next, name: `other-${i}` });
+  const { directory, key } = f.bottle('1');
+  await f.cache.saveCache([directory], key);
+  const destination = path.join(f.root, 'restored');
+  assert.equal(await f.cache.restoreCache([destination], key), key);
+  assert.ok(readBottle(destination, key));
+});
+
+test('untrusted upload metadata forces a fresh ownership and bottle check', async t => {
+  for (const change of [{ id: 0 }, { label: 'other' }, { name: 'other' }, { state: 'starter' },
+    { digest: 'sha256:bad' }, { size: 0 }]) {
+    const f = fixture(t);
+    const { directory, key } = f.bottle('1');
+    f.state.uploadResponse = asset => ({ ...asset, ...change });
+    let pages = 0;
+    f.state.intercept = (endpoint, options) => {
+      if (endpoint === 'releases/1/assets' && options.method === 'GET') pages++;
+      // Simulate a stale tag after publication. The paginated read is authoritative.
+      if (endpoint === 'releases/tags/cache' && f.state.assets.length) {
+        return Response.json({ id: 1, assets: [] });
+      }
+    };
+    const lock = new SourceBuildLock(f.cache, { owner: { job: 1, run: 10, attempt: 1 } });
+    await lock.run(key, async () => {
+      assert.equal(pages, 1);
+      await f.cache.saveCache([directory], key);
+    });
+    assert.equal(pages, 2);
+    assert.equal(f.state.assets.length, 1);
+    assert.equal(assetIdentity(f.state.assets[0]).key, key);
+  }
+});
 
 test('persistent release round-trip and pruning only older versions in the same package family', async t => {
   const f = fixture(t);
@@ -663,7 +775,7 @@ test('recent, nonempty, or undated incomplete uploads cannot be deleted', async 
     { size: 0 },
   ]) {
     f.state.assets = [{ id: ++f.state.next, name: current.name, state: 'starter', ...attributes }];
-    await f.cache.removeAbandonedUpload(f.state.release, current.name);
+    await f.cache.removeAbandonedUpload(f.state.assets, current.name);
   }
   assert.deepEqual(f.state.deleted, []);
 });
@@ -673,13 +785,8 @@ test('an upload that completes during stale-upload inspection is preserved', asy
   const current = f.bottle('2');
   await f.cache.saveCache([current.directory], current.key);
   const saved = f.state.assets[0];
-  f.state.intercept = (endpoint, options) => {
-    if (endpoint === 'releases/1/assets' && options.method === 'GET') {
-      return Response.json([{ ...saved, data: undefined, state: 'starter', size: 0,
-        created_at: '2000-01-01T00:00:00Z' }]);
-    }
-  };
-  await f.cache.removeAbandonedUpload(f.state.release, current.name);
+  await f.cache.removeAbandonedUpload([{ ...saved, state: 'starter', size: 0,
+    created_at: '2000-01-01T00:00:00Z' }], current.name);
   assert.deepEqual(f.state.deleted, []);
   assert.equal(f.state.assets[0].state, 'uploaded');
 });

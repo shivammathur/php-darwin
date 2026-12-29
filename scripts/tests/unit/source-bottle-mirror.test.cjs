@@ -56,6 +56,38 @@ test('source mirror uses exact authenticated assets when public GitHub downloads
   assert.equal(origin.calls.filter(call => call.operation === 'put-object').length, 1);
 });
 
+test('source mirror resolves an embedded asset without a second metadata request', async t => {
+  const f = fixture(t);
+  const calls = [];
+  const download = mirror.sourceDownload([f.record], {...f,
+    run: (program, args) => {
+      calls.push(args);
+      return JSON.stringify({id: 456, assets: [f.asset]});
+    },
+    request: async url => {
+      assert.equal(url, 'https://api.github.com/repos/shivammathur/php-darwin/releases/assets/123');
+      return new Response(f.bytes);
+    },
+  });
+  const file = path.join(f.directory, 'bundle');
+  assert.equal(await download(f.record.url, file), 200);
+  assert.deepEqual(calls, [['api', 'repos/shivammathur/php-darwin/releases/tags/cache']]);
+  assert.deepEqual(fs.readFileSync(file), f.bytes);
+});
+
+test('source mirror falls back to pages if a newly queued asset is absent from the tag', async t => {
+  const f = fixture(t);
+  const download = mirror.sourceDownload([f.record], {...f,
+    run: (program, args) => args.at(-1).endsWith('/tags/cache') ?
+      JSON.stringify({id: 456, assets: []}) : f.run(program, args),
+    request: async () => new Response(f.bytes),
+  });
+  const file = path.join(f.directory, 'bundle');
+  assert.equal(await download(f.record.url, file), 200);
+  assert.equal(f.calls.length, 1);
+  assert.deepEqual(fs.readFileSync(file), f.bytes);
+});
+
 test('source mirror rejects changed asset identity before downloading or uploading', async t => {
   for (const change of [{id: 0}, {size: 1}, {digest: `sha256:${'0'.repeat(64)}`}, {state: 'starter'}, {name: 'other.tar'}]) {
     const f = fixture(t);

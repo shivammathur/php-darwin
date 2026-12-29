@@ -40,29 +40,23 @@ class SourceBuildLock {
     const name = `source-build-lock-${hash}.json`;
     const release = await this.cache.release(true, this.cache.partition ? 'cache-locks' : this.cache.tag);
     const started = this.now();
+    let fresh = false;
     let announced = false;
     let failures = 0;
     let delay = 10000;
     while (this.now() - started < this.timeout) {
       try {
-        let asset = (await this.cache.assets(release)).find(asset => asset.name === name);
+        // The tag response is useful only on entry. Polls and conflicts
+        // must observe the current owner, including a newly acquired claim.
+        let asset = (await this.cache.assets(release, { fresh })).find(asset => asset.name === name);
+        fresh = true;
         if (!asset) {
           const data = Buffer.from(label);
-          await this.cache.transfer(
-            `https://uploads.github.com/repos/${this.cache.repository}/releases/${release.id}/assets?` +
-            new URLSearchParams({ name, label }), () => ({
-              method: 'POST', headers: { Authorization: `Bearer ${this.cache.token}`,
-                'Content-Type': 'application/json', 'Content-Length': String(data.length) },
-              body: Readable.from([data]), duplex: 'half',
-            }), async response => {
-              await require('./source-bottle-releases.cjs').checkUploadResponse(response, 'Source build claim');
-              if (!response.ok && response.status !== 422) {
-                const error = new Error(`Source build claim on release ${release.id}: HTTP ${response.status}`);
-                error.retryable = response.status === 404;
-                throw error;
-              }
-            });
-          asset = (await this.cache.assets(release)).find(asset => asset.name === name);
+          asset = await this.cache.uploadAsset(release, {
+            name, label, size: data.length, digest: `sha256:${crypto.createHash('sha256').update(data).digest('hex')}`,
+            type: 'application/json', stream: () => Readable.from([data]), operation: 'Source build claim',
+          });
+          asset ||= (await this.cache.assets(release, { fresh: true })).find(asset => asset.name === name);
           if (!asset) {
             // A competing owner may finish between our 422 and this read. A new
             // successful upload may also need time to appear in the asset list.
@@ -70,6 +64,7 @@ class SourceBuildLock {
             continue;
           }
         }
+        if (!Number.isSafeInteger(asset.id) || asset.id <= 0) throw new Error(`Invalid claim asset for ${key}`);
         let claimant;
         try { claimant = JSON.parse(asset.label); } catch { /* Foreign/malformed claims fail closed. */ }
         if (asset.state === 'uploaded' && claimant?.nonce === owner.nonce) {

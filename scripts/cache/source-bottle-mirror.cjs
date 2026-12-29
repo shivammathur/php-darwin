@@ -62,6 +62,19 @@ function matrix(records, formula = '') {
     formula, bottles: [...values.values()],
   })) };
 }
+
+function releaseAssets(release, run, expected = []) {
+  if (!Number.isSafeInteger(release.id) || release.id <= 0) throw new Error('Invalid source bottle release ID');
+  if (Array.isArray(release.assets)) {
+    // A just-published bottle can lag in the tag response. Check all queued
+    // names before caching the release for the rest of this mirror job.
+    const names = new Set(release.assets.map(asset => asset.name));
+    if (expected.every(name => names.has(name))) return release.assets;
+  }
+  return JSON.parse(run('gh', ['api', '--paginate', '--slurp',
+    `repos/${repository}/releases/${release.id}/assets?per_page=100`])).flat();
+}
+
 function sourceDownload(records, { run = command, request = curlRequest, download = transfer, env = process.env } = {}) {
   const sources = new Map(records.map(input => { const value = portable(input); return [value.url, value]; }));
   const releases = new Map();
@@ -73,11 +86,9 @@ function sourceDownload(records, { run = command, request = curlRequest, downloa
     // budget and checksum gate. Do not authenticate public mirror requests.
     const release = value.url.split('/')[7];
     if (!releases.has(release)) {
-      const { id } = JSON.parse(run('gh', ['api', `repos/${repository}/releases/tags/${release}`]));
-      if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Invalid source bottle release ID');
-      const pages = JSON.parse(run('gh', ['api', '--paginate', '--slurp',
-        `repos/${repository}/releases/${id}/assets?per_page=100`]));
-      releases.set(release, pages.flat());
+      const metadata = JSON.parse(run('gh', ['api', `repos/${repository}/releases/tags/${release}`]));
+      const expected = [...sources.values()].filter(item => item.url.split('/')[7] === release);
+      releases.set(release, releaseAssets(metadata, run, expected.map(item => item.name)));
     }
     const matches = releases.get(release).filter(asset => asset.name === value.name);
     const asset = matches[0];
@@ -104,9 +115,7 @@ async function main() {
       const releases = JSON.parse(command('gh', ['api', '--paginate', '--slurp',
         `repos/${repository}/releases?per_page=100`])).flat().filter(item => productionRelease(item.tag_name));
       records = releases.flatMap(release => {
-        const pages = JSON.parse(command('gh', ['api', '--paginate', '--slurp',
-          `repos/${repository}/releases/${release.id}/assets?per_page=100`]));
-        return pages.flat().map(asset => record(asset, repository, release.tag_name)).filter(Boolean);
+        return releaseAssets(release, command).map(asset => record(asset, repository, release.tag_name)).filter(Boolean);
       });
     } else records = readRecords(process.argv[3]);
     const result = matrix(records, process.env.FORMULA || '');

@@ -75,6 +75,7 @@ class ReleaseCache {
     tag = 'cache', partition = tag === 'cache', request = curlRequest, fallbackRequest = request === fetch ? curlRequest : undefined,
     mirrorDownload = [fetch, curlRequest].includes(request) ? mirror.transfer : undefined,
     mirrorMissFile = process.env.PHP_DARWIN_SOURCE_BOTTLE_MISSES,
+    partitionedExtensions = process.env.PHP_DARWIN_PARTITIONED_EXTENSIONS === 'true',
     dependencyLockFile, readOnly = process.env.PHP_DARWIN_SOURCE_CACHE_READ_ONLY === 'true',
     versionsToPrune = olderVersions, wait = pause, warn = console.warn,
     responseCache = [fetch, curlRequest].includes(request) && process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_TEMP ?
@@ -86,6 +87,8 @@ class ReleaseCache {
     this.token = token;
     this.tag = tag;
     this.partition = partition;
+    this.partitionedExtensions = partitionedExtensions && partition && tag === 'cache' &&
+      repository === 'shivammathur/php-darwin';
     this.request = request;
     this.fallbackRequest = fallbackRequest;
     this.mirrorDownload = mirrorDownload;
@@ -237,7 +240,10 @@ class ReleaseCache {
     return release;
   }
 
-  async assets(release) {
+  // A tag read already includes the release's assets. Never reuse that snapshot
+  // for lock polling or to resolve an ambiguous write.
+  async assets(release, { fresh = false } = {}) {
+    if (!fresh && Array.isArray(release.assets)) return release.assets;
     const assets = [];
     for (let page = 1; ; page++) {
       const batch = await this.api(`releases/${release.id}/assets?per_page=100&page=${page}`);
@@ -246,13 +252,34 @@ class ReleaseCache {
     }
   }
 
-  async removeAbandonedUpload(release, name) {
+  async uploadAsset(release, { name, label, size, digest, type, stream, operation, timeout }) {
+    return this.transfer(
+      `https://uploads.github.com/repos/${this.repository}/releases/${release.id}/assets?` +
+      new URLSearchParams({ name, label }), () => ({
+        method: 'POST', headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': type,
+          'Content-Length': String(size) },
+        body: stream(), duplex: 'half',
+      }), async response => {
+        await checkUploadResponse(response, operation);
+        if (response.status === 422) return; // A concurrent upload or a lost reply.
+        if (!response.ok) throw new Error(`${operation}: HTTP ${response.status} on release ${release.id}`);
+        // An incomplete success response needs a fresh read, not another POST.
+        if (response.status !== 201) return;
+        const asset = await response.json().catch(() => null);
+        if (Number.isSafeInteger(asset?.id) && asset.id > 0 && asset.state === 'uploaded' &&
+            asset.name === name && asset.label === label && asset.size === size && asset.digest === digest) {
+          return asset;
+        }
+      }, timeout);
+  }
+
+  async removeAbandonedUpload(assets, name) {
     // A failed GitHub upload can reserve a name with an empty "starter"
     // asset. Wait longer than all bounded upload attempts before removing it
     // so another runner still uploading this key is not interrupted.
     const abandoned = asset => asset?.name === name && asset.state === 'starter' &&
       asset.size === 0 && Date.now() - Date.parse(asset.created_at) >= 30 * 60 * 1000;
-    const pending = (await this.assets(release)).find(abandoned);
+    const pending = assets.find(abandoned);
     if (!pending) return;
     const current = await this.api(`releases/assets/${pending.id}`, { allow: [404] });
     if (abandoned(current)) {
@@ -305,12 +332,16 @@ class ReleaseCache {
     }
     // The lock approves production dependency bottles even when PHP and its
     // extensions use an isolated release. Only digest-pinned reads cross it.
-    const tags = new Set([this.bottleTag(inputs), this.tag]);
+    const primary = this.bottleTag(inputs);
+    const partitionedOnly = this.partitionedExtensions && !approvedDigest &&
+      inputs.formula.startsWith('shivammathur/extensions/') && primary !== 'cache' && primary !== 'cache-php';
+    const tags = new Set([primary]);
+    if (!partitionedOnly) tags.add(this.tag);
     if (approvedDigest) {
       tags.add(releaseForFormula(inputs.formula));
       tags.add('cache');
     }
-    if (this.partition || approvedDigest) tags.add(`cache-source-${family(inputs).slice(0, 2)}`);
+    if (!partitionedOnly && (this.partition || approvedDigest)) tags.add(`cache-source-${family(inputs).slice(0, 2)}`);
     const lookup = { key, assets: [] };
     this.lastLookup = lookup;
     for (const tag of tags) {
@@ -385,7 +416,8 @@ class ReleaseCache {
     const { name, label } = releaseAsset(metadata);
     const tag = this.bottleTag(metadata.inputs);
     const release = await this.release(true, tag);
-    await this.removeAbandonedUpload(release, name);
+    const previous = await this.assets(release);
+    await this.removeAbandonedUpload(previous, name);
     const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'source-bottle-upload-'));
     try {
       const archive = path.join(temporary, `${key}.tar`);
@@ -394,25 +426,28 @@ class ReleaseCache {
       const archiveDigest = `sha256:${sha256(fs.readFileSync(archive))}`;
       // Upload metadata and the bottle together. A concurrent upload may win
       // this exact key; never clobber it or expose a separate pair of files.
-      await this.transfer(
-        `https://uploads.github.com/repos/${this.repository}/releases/${release.id}/assets?` +
-        new URLSearchParams({ name, label }), () => ({
-          method: 'POST', headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/x-tar',
-            'Content-Length': String(archiveSize) },
-          body: fs.createReadStream(archive), duplex: 'half',
-        }), async response => {
-          await checkUploadResponse(response, 'Source bottle upload');
-          if (!response.ok && response.status !== 422) {
-            const error = new Error(`Source bottle upload: HTTP ${response.status}`);
-            // GitHub can also return 404 when concurrent uploads race with
-            // deletion, or before a new release reaches uploads.github.com.
-            error.retryable = response.status === 404;
-            throw error;
-          }
-        }, 300000);
-      const assets = await this.assets(release);
-      const saved = assets.find(asset => asset.name === name);
-      if (!saved) throw new Error('Uploaded source bottle is missing');
+      const uploaded = await this.uploadAsset(release, {
+        name, label, size: archiveSize, digest: archiveDigest, type: 'application/x-tar',
+        stream: () => fs.createReadStream(archive), operation: 'Source bottle upload', timeout: 300000,
+      });
+      // No pruning is possible for a family with just this version. If we
+      // might delete anything, recheck the release after the upload first.
+      const mayPrune = previous.some(asset => {
+        const identity = assetIdentity(asset);
+        return identity?.group === group && identity.version !== metadata.inputs.version;
+      });
+      let assets, saved = uploaded;
+      if (!uploaded || mayPrune) {
+        const current = await this.release(false, tag);
+        if (current?.id !== release.id) throw new Error('Source bottle release changed during upload');
+        assets = current.assets;
+        const matches = asset => Number.isSafeInteger(asset.id) && asset.id > 0 &&
+          asset.name === name && asset.state === 'uploaded' &&
+          (!uploaded || asset.id === uploaded.id);
+        if (!Array.isArray(assets) || !assets.some(matches)) assets = await this.assets(release, { fresh: true });
+        saved = assets.find(matches);
+        if (!saved) throw new Error('Uploaded source bottle is missing');
+      }
       // GitHub hashes the stored upload. Comparing that digest and byte count
       // with the locally verified bundle proves it arrived intact without a
       // redundant CDN download that keeps every waiting builder locked out.
@@ -425,7 +460,9 @@ class ReleaseCache {
       }
       const mirrored = mirror.record(saved, this.repository, tag);
       if (mirrored) mirror.queue(mirrored, this.mirrorMissFile);
-      const related = assets.map(asset => ({ asset, identity: assetIdentity(asset) }))
+      if (!assets) return;
+      const related = assets.filter(asset => asset.state === 'uploaded')
+        .map(asset => ({ asset, identity: assetIdentity(asset) }))
         .filter(entry => entry.identity?.group === group);
       const obsolete = this.versionsToPrune(related.map(entry => entry.identity.version));
       // Preparing a new dependency generation must not remove the bottles
