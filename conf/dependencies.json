@@ -1457,56 +1457,23 @@
           }
         },
         "x265": {
-          "version": "4.3",
-          "source": {
-            "key": "php-darwin-source-v1-d1846357e482f75e1d207fb9b98489b9f407b3198d201bdffa9e2f756c3e5ac2",
-            "inputs": {
-              "environment": {
-                "arch": "arm64",
-                "macos": "14",
-                "prefix": "/opt/homebrew",
-                "homebrew": "Homebrew 6",
-                "compiler": "Apple clang version 15.0.0 (clang-1500.3.9.4)\nTarget: arm64-apple-darwin23.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_15.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "14.5",
-                "buildEnv": {
-                  "CC": "",
-                  "CXX": "",
-                  "CFLAGS": "",
-                  "CXXFLAGS": "",
-                  "CPPFLAGS": "",
-                  "LDFLAGS": "",
-                  "MACOSX_DEPLOYMENT_TARGET": "",
-                  "SDKROOT": "",
-                  "HOMEBREW_CC": "",
-                  "HOMEBREW_CXX": "",
-                  "HOMEBREW_ARCH": ""
-                }
-              },
-              "formula": "x265",
-              "version": "4.3",
-              "recipe": "1a8a96f7d46e6090815c78315d7e3792bf9cc2e3c45627f4de3bd2fdb08b6762",
-              "dependencies": [
-                {
-                  "name": "cmake",
-                  "version": "4.4.3",
-                  "recipe": "c368595b6f40e7a258276b7a719ec68cfa078a1dc13bd8ff2bee43455936f5f8",
-                  "options": [],
-                  "compiler": "clang",
-                  "runtime_dependencies": []
-                }
-              ]
-            },
-            "sha256": "4f768c2f935e9a176b8a8578fd3605589f44c1cf4616040eaa881efc8f115240"
+          "version": "4.4",
+          "bottle": {
+            "formula": "x265",
+            "version": "4.4",
+            "tag": "arm64_sequoia",
+            "sha256": "7268266dd001db61227e5d26196f2271398340de502672dea5867fc8b9844555",
+            "url": "https://ghcr.io/v2/homebrew/core/x265/blobs/sha256:7268266dd001db61227e5d26196f2271398340de502672dea5867fc8b9844555"
           }
         },
         "libheif": {
-          "version": "1.23.7",
+          "version": "1.23.7_1",
           "bottle": {
             "formula": "libheif",
-            "version": "1.23.7",
+            "version": "1.23.7_1",
             "tag": "arm64_sequoia",
-            "sha256": "e9b55aa4e52656b23436826996bfaa1f42f9d27f6126b6694ab216f2b0aac656",
-            "url": "https://ghcr.io/v2/homebrew/core/libheif/blobs/sha256:e9b55aa4e52656b23436826996bfaa1f42f9d27f6126b6694ab216f2b0aac656"
+            "sha256": "976ccd9343ec96c81db48d061733814372b0b65bd77158cfe311e726d6804428",
+            "url": "https://ghcr.io/v2/homebrew/core/libheif/blobs/sha256:976ccd9343ec96c81db48d061733814372b0b65bd77158cfe311e726d6804428"
           }
         },
         "little-cms2": {
@@ -1520,23 +1487,23 @@
           }
         },
         "imagemagick": {
-          "version": "7.1.2-36",
+          "version": "7.1.2-39",
           "bottle": {
             "formula": "imagemagick",
-            "version": "7.1.2-36",
+            "version": "7.1.2-39",
             "tag": "arm64_sequoia",
-            "sha256": "b6b37af7bc80eb1151abf44903daa73fd802dc6d0854aad3e08292b5a64d8c29",
-            "url": "https://ghcr.io/v2/homebrew/core/imagemagick/blobs/sha256:b6b37af7bc80eb1151abf44903daa73fd802dc6d0854aad3e08292b5a64d8c29"
+            "sha256": "21fe2e9e57a6a37d7ef5f01320386e34905d4e5d859ef431cfab4eba35cfcf8e",
+            "url": "https://ghcr.io/v2/homebrew/core/imagemagick/blobs/sha256:21fe2e9e57a6a37d7ef5f01320386e34905d4e5d859ef431cfab4eba35cfcf8e"
           }
         },
         "libomp": {
-          "version": "23.1.6",
+          "version": "23.1.8",
           "bottle": {
             "formula": "libomp",
-            "version": "23.1.6",
+            "version": "23.1.8",
             "tag": "arm64_sequoia",
-            "sha256": "d8d154f796a93a5fdca8470e254b402b29d6a66bbaf25bdc5e74ccd05ce09ffd",
-            "url": "https://ghcr.io/v2/homebrew/core/libomp/blobs/sha256:d8d154f796a93a5fdca8470e254b402b29d6a66bbaf25bdc5e74ccd05ce09ffd"
+            "sha256": "f0d34883385b7aeefce47d23b3cc61783a66ea8ef8a3dcc5ee278381d082e982",
+            "url": "https://ghcr.io/v2/homebrew/core/libomp/blobs/sha256:f0d34883385b7aeefce47d23b3cc61783a66ea8ef8a3dcc5ee278381d082e982"
           }
         },
         "libevent": {
@@ -1830,13 +1797,13 @@
           }
         },
         "rabbitmq-c": {
-          "version": "0.18.1",
+          "version": "0.18.2",
           "bottle": {
             "formula": "rabbitmq-c",
-            "version": "0.18.1",
+            "version": "0.18.2",
             "tag": "arm64_sequoia",
-            "sha256": "2d24f97e779ca7e0d301a3c328f25ea7298f3623355208d744fb5f93d2b36aee",
-            "url": "https://ghcr.io/v2/homebrew/core/rabbitmq-c/blobs/sha256:2d24f97e779ca7e0d301a3c328f25ea7298f3623355208d744fb5f93d2b36aee"
+            "sha256": "e9e2dd2db48324055989858746c07b073402388f6ed0a689365a9726f98b41aa",
+            "url": "https://ghcr.io/v2/homebrew/core/rabbitmq-c/blobs/sha256:e9e2dd2db48324055989858746c07b073402388f6ed0a689365a9726f98b41aa"
           }
         },
         "liblzf": {
@@ -1877,6 +1844,46 @@
             "tag": "arm64_sequoia",
             "sha256": "a31294e0c9b02c3388c5b1b75c81074a1babb3a5c8663e350572012866e7ac54",
             "url": "https://ghcr.io/v2/homebrew/core/libyaml/blobs/sha256:a31294e0c9b02c3388c5b1b75c81074a1babb3a5c8663e350572012866e7ac54"
+          }
+        },
+        "docbook": {
+          "version": "5.2.1",
+          "bottle": {
+            "formula": "docbook",
+            "version": "5.2.1",
+            "tag": "arm64_sequoia",
+            "sha256": "7b7417a524db49b20339879a597e192a07be149a2a9249245da83718f488c7ff",
+            "url": "https://ghcr.io/v2/homebrew/core/docbook/blobs/sha256:7b7417a524db49b20339879a597e192a07be149a2a9249245da83718f488c7ff"
+          }
+        },
+        "docbook-xsl": {
+          "version": "1.79.2_1",
+          "bottle": {
+            "formula": "docbook-xsl",
+            "version": "1.79.2_1",
+            "tag": "arm64_sequoia",
+            "sha256": "97d7b10fee85c4ad08218efa4b9527b40a412d1e6b439612a76c5eb9c3fe22cd",
+            "url": "https://ghcr.io/v2/homebrew/core/docbook-xsl/blobs/sha256:97d7b10fee85c4ad08218efa4b9527b40a412d1e6b439612a76c5eb9c3fe22cd"
+          }
+        },
+        "gnu-getopt": {
+          "version": "2.42.4",
+          "bottle": {
+            "formula": "gnu-getopt",
+            "version": "2.42.4",
+            "tag": "arm64_sequoia",
+            "sha256": "a11448e84e277c582599f0b5edc94e1e4961c6c7fc958eb3074ab5c7b4834168",
+            "url": "https://ghcr.io/v2/homebrew/core/gnu-getopt/blobs/sha256:a11448e84e277c582599f0b5edc94e1e4961c6c7fc958eb3074ab5c7b4834168"
+          }
+        },
+        "xmlto": {
+          "version": "0.0.29",
+          "bottle": {
+            "formula": "xmlto",
+            "version": "0.0.29",
+            "tag": "arm64_sequoia",
+            "sha256": "2411a7fc2154cbd347d2aaa8ab9e176d66fee18b727568baa3b8eeb65f71fd5c",
+            "url": "https://ghcr.io/v2/homebrew/core/xmlto/blobs/sha256:2411a7fc2154cbd347d2aaa8ab9e176d66fee18b727568baa3b8eeb65f71fd5c"
           }
         }
       }
@@ -5787,16 +5794,6 @@
             "sha256": "2264c7f13c679a663658d6f6add82a47d4cda74694653570cea12d5caba2d9ca"
           }
         },
-        "p7zip": {
-          "version": "17.06",
-          "bottle": {
-            "formula": "p7zip",
-            "version": "17.06",
-            "tag": "sonoma",
-            "sha256": "6a651dc223abae92cec444770d67518606edadc976386a7a27da977ee680f7fd",
-            "url": "https://ghcr.io/v2/homebrew/core/p7zip/blobs/sha256:6a651dc223abae92cec444770d67518606edadc976386a7a27da977ee680f7fd"
-          }
-        },
         "libde265": {
           "version": "1.1.3",
           "source": {
@@ -5841,15 +5838,15 @@
           }
         },
         "x265": {
-          "version": "4.3",
+          "version": "4.4",
           "source": {
-            "key": "php-darwin-source-v1-79648d46331aa617b767d79d8560ae0a6a588f6b2401c3d74fcef892cc6567b9",
+            "key": "php-darwin-source-v1-f647f7e3ea575b2a024ea78faddb5a3e9815344d4ad8d771f237d6bb55361374",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
-                "homebrew": "Homebrew 6",
+                "homebrew": "Homebrew 7",
                 "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
                 "sdk": "15.5",
                 "buildEnv": {
@@ -5867,8 +5864,8 @@
                 }
               },
               "formula": "x265",
-              "version": "4.3",
-              "recipe": "1a8a96f7d46e6090815c78315d7e3792bf9cc2e3c45627f4de3bd2fdb08b6762",
+              "version": "4.4",
+              "recipe": "a40a8072e578caf2cdd71f8989056227fc0187596a0becec88d17990eec41ce1",
               "dependencies": [
                 {
                   "name": "cmake",
@@ -5888,21 +5885,21 @@
                 }
               ]
             },
-            "sha256": "5d9584d4703619084ea019fd17b3d3c0ac24b0c820e3dec3160670b4bcebc71f"
+            "sha256": "5b455681d70ae99c512a039a87dc8b69a5782749264d4e5729803fa9beb9653d"
           }
         },
         "libheif": {
-          "version": "1.23.7",
+          "version": "1.23.7_1",
           "source": {
-            "key": "php-darwin-source-v1-da229db7b4ac3197eee32537dceddcdced34dab5dbd4a8572c53bd5a150c5112",
+            "key": "php-darwin-source-v1-db260883a29e13c668edcb8e1a689e745413499e4bbcd446ef4bf49c3845c5d7",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
                 "macos": "15",
                 "prefix": "/usr/local",
                 "homebrew": "Homebrew 7",
-                "compiler": "Apple clang version 17.0.0 (clang-1700.6.4.2)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
-                "sdk": "26.2",
+                "compiler": "Apple clang version 17.0.0 (clang-1700.0.13.5)\nTarget: x86_64-apple-darwin24.6.0\nThread model: posix\nInstalledDir: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+                "sdk": "15.5",
                 "buildEnv": {
                   "CC": "",
                   "CXX": "",
@@ -5918,8 +5915,8 @@
                 }
               },
               "formula": "libheif",
-              "version": "1.23.7",
-              "recipe": "6019e4e21b02dd05bf010fa7549513cbb308c4680273394577798067a2236086",
+              "version": "1.23.7_1",
+              "recipe": "61f3d3a45eb1012fce815cb35c9ee51551f17d1fbda10b5d0e9f85c19146dc2d",
               "dependencies": [
                 {
                   "name": "aom",
@@ -5956,8 +5953,8 @@
                 },
                 {
                   "name": "jpeg-turbo",
-                  "version": "3.2.1",
-                  "recipe": "a9839e669928c7ee0666c10f85e11d2c55f60986c58ff0c835845863f71af11b",
+                  "version": "3.2.2",
+                  "recipe": "0240b123f5a2cc167e3270cefde64e9325711d0cb4b27d2919732670813c3c52",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -5987,9 +5984,9 @@
                   "runtime_dependencies": [
                     {
                       "full_name": "jpeg-turbo",
-                      "version": "3.2.1",
+                      "version": "3.2.2",
                       "revision": 0,
-                      "pkg_version": "3.2.1",
+                      "pkg_version": "3.2.2",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
@@ -6019,26 +6016,25 @@
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "lz4",
-                      "version": "1.11.0",
+                      "version": "1.12.0",
                       "revision": 0,
-                      "pkg_version": "1.11.0",
+                      "pkg_version": "1.12.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "zstd",
-                      "version": "1.5.7",
-                      "revision": 1,
-                      "bottle_rebuild": 0,
-                      "pkg_version": "1.5.7_1",
+                      "version": "1.6.0",
+                      "revision": 0,
+                      "pkg_version": "1.6.0",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -6054,16 +6050,16 @@
                 },
                 {
                   "name": "lz4",
-                  "version": "1.11.0",
-                  "recipe": "277ba6c4a66bc5b36e726eded77465e075a6f3889627a131862289f9c1d22c08",
+                  "version": "1.12.0",
+                  "recipe": "dee48155d6382ae1b446cf6bc4de7158bece1f67a61fdc434805e9400a093a55",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "pkgconf",
-                  "version": "3.0.7",
-                  "recipe": "18650320e9599caed229bbd6dec72d42944df0e2cbe571c659e0ab2b59050b50",
+                  "version": "3.0.11",
+                  "recipe": "6e9871410d274300bd70cb1c88dd9658da155ec8f135a99bfb9d69ef567172f4",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -6085,9 +6081,9 @@
                     },
                     {
                       "full_name": "jpeg-turbo",
-                      "version": "3.2.1",
+                      "version": "3.2.2",
                       "revision": 0,
-                      "pkg_version": "3.2.1",
+                      "pkg_version": "3.2.2",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
@@ -6103,40 +6099,40 @@
                 },
                 {
                   "name": "x265",
-                  "version": "4.3",
-                  "recipe": "e7bb844d3fb9a1ac402a41d21a507cdc0f532455479b3467a58335541c27ea98",
+                  "version": "4.4",
+                  "recipe": "846e3cd670933a36493d12d7ad19b0478d3eca81f71d0dca25e1f42779289391",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "xz",
-                  "version": "5.8.4",
-                  "recipe": "0a0ec0394575eadc853cdb509c8ababc01c8926b973bd76841a1f6f254e1ebdf",
+                  "version": "5.8.5",
+                  "recipe": "75a97fed10491f97f2934ed98fbd9d3c002c71972bb34f96e29f47798f63222c",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "zstd",
-                  "version": "1.5.7_1",
-                  "recipe": "9a9b0183896886e82b915af4db576f27d34d1cee7757d6c5beb0e1eb74c68e0d",
+                  "version": "1.6.0",
+                  "recipe": "4c5128ea49d4bb18f44acb352d80c7143a9c088205ffe6b885e364db498ab914",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
                     {
                       "full_name": "lz4",
-                      "version": "1.11.0",
+                      "version": "1.12.0",
                       "revision": 0,
-                      "pkg_version": "1.11.0",
+                      "pkg_version": "1.12.0",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -6144,7 +6140,7 @@
                 }
               ]
             },
-            "sha256": "d0bc119a6312cee594700ad68119889ba100056e6e2dfe7385a057e40e7107b6"
+            "sha256": "82a2701ab47f0ef655ee63cad224c144e914cf05f9675ea1eb4124c19d70ce71"
           }
         },
         "little-cms2": {
@@ -6347,9 +6343,9 @@
           }
         },
         "imagemagick": {
-          "version": "7.1.2-36",
+          "version": "7.1.2-39",
           "source": {
-            "key": "php-darwin-source-v1-617c9573efabd42d6a669230b608fab4c0e3acee50afd7b48f25db5a26059803",
+            "key": "php-darwin-source-v1-cd69a095dde0f534cbb6447dd91f0ba6e767a50c1205c3ab04b5d5746d3f7c48",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -6373,8 +6369,8 @@
                 }
               },
               "formula": "imagemagick",
-              "version": "7.1.2-36",
-              "recipe": "6c5c7eb2b47247373bf36246145928ec025b279f890cb11dac1602fc4b19a796",
+              "version": "7.1.2-39",
+              "recipe": "81843cf954aadd9545cee377216b864b80e9a3668c484d4803fd2754ad10633a",
               "dependencies": [
                 {
                   "name": "aom",
@@ -6436,8 +6432,8 @@
                 },
                 {
                   "name": "jpeg-turbo",
-                  "version": "3.2.1",
-                  "recipe": "a9839e669928c7ee0666c10f85e11d2c55f60986c58ff0c835845863f71af11b",
+                  "version": "3.2.2",
+                  "recipe": "0240b123f5a2cc167e3270cefde64e9325711d0cb4b27d2919732670813c3c52",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -6452,8 +6448,8 @@
                 },
                 {
                   "name": "libheif",
-                  "version": "1.23.7",
-                  "recipe": "a1e1dda0891c69e93e36802ed9d6b22f5e6fb8978e8067bc68a20d1cc931457d",
+                  "version": "1.23.7_1",
+                  "recipe": "09a966b60161e8c2c6ec9a4c324115390a9057a1de1f5908ce07561bc8c41948",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
@@ -6475,9 +6471,9 @@
                     },
                     {
                       "full_name": "jpeg-turbo",
-                      "version": "3.2.1",
+                      "version": "3.2.2",
                       "revision": 0,
-                      "pkg_version": "3.2.1",
+                      "pkg_version": "3.2.2",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
@@ -6515,26 +6511,25 @@
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "lz4",
-                      "version": "1.11.1",
+                      "version": "1.12.0",
                       "revision": 0,
-                      "pkg_version": "1.11.1",
+                      "pkg_version": "1.12.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "zstd",
-                      "version": "1.5.7",
-                      "revision": 1,
-                      "bottle_rebuild": 0,
-                      "pkg_version": "1.5.7_1",
+                      "version": "1.6.0",
+                      "revision": 0,
+                      "pkg_version": "1.6.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -6548,11 +6543,11 @@
                     },
                     {
                       "full_name": "x265",
-                      "version": "4.3",
+                      "version": "4.4",
                       "revision": 0,
-                      "pkg_version": "4.3",
+                      "pkg_version": "4.4",
                       "declared_directly": true,
-                      "compatibility_version": 2
+                      "compatibility_version": 3
                     }
                   ]
                 },
@@ -6573,9 +6568,9 @@
                   "runtime_dependencies": [
                     {
                       "full_name": "jpeg-turbo",
-                      "version": "3.2.1",
+                      "version": "3.2.2",
                       "revision": 0,
-                      "pkg_version": "3.2.1",
+                      "pkg_version": "3.2.2",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
@@ -6605,26 +6600,25 @@
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "lz4",
-                      "version": "1.11.1",
+                      "version": "1.12.0",
                       "revision": 0,
-                      "pkg_version": "1.11.1",
+                      "pkg_version": "1.12.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "zstd",
-                      "version": "1.5.7",
-                      "revision": 1,
-                      "bottle_rebuild": 0,
-                      "pkg_version": "1.5.7_1",
+                      "version": "1.6.0",
+                      "revision": 0,
+                      "pkg_version": "1.6.0",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -6665,9 +6659,9 @@
                   "runtime_dependencies": [
                     {
                       "full_name": "jpeg-turbo",
-                      "version": "3.2.1",
+                      "version": "3.2.2",
                       "revision": 0,
-                      "pkg_version": "3.2.1",
+                      "pkg_version": "3.2.2",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
@@ -6697,26 +6691,25 @@
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "lz4",
-                      "version": "1.11.1",
+                      "version": "1.12.0",
                       "revision": 0,
-                      "pkg_version": "1.11.1",
+                      "pkg_version": "1.12.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "zstd",
-                      "version": "1.5.7",
-                      "revision": 1,
-                      "bottle_rebuild": 0,
-                      "pkg_version": "1.5.7_1",
+                      "version": "1.6.0",
+                      "revision": 0,
+                      "pkg_version": "1.6.0",
                       "declared_directly": false,
                       "compatibility_version": 1
                     },
@@ -6732,8 +6725,8 @@
                 },
                 {
                   "name": "lz4",
-                  "version": "1.11.1",
-                  "recipe": "7f2c22723df560284fc7e643892b61fc4e8f15859fada61c4e20ca4aac9f0ef4",
+                  "version": "1.12.0",
+                  "recipe": "dee48155d6382ae1b446cf6bc4de7158bece1f67a61fdc434805e9400a093a55",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -6747,17 +6740,9 @@
                   "runtime_dependencies": []
                 },
                 {
-                  "name": "p7zip",
-                  "version": "17.06",
-                  "recipe": "2b75e01108f7a316dfece2e660b8a99da7a184f5743d17580f1c59404f1caa39",
-                  "options": [],
-                  "compiler": "clang",
-                  "runtime_dependencies": []
-                },
-                {
                   "name": "pkgconf",
-                  "version": "3.0.7",
-                  "recipe": "18650320e9599caed229bbd6dec72d42944df0e2cbe571c659e0ab2b59050b50",
+                  "version": "3.0.11",
+                  "recipe": "6e9871410d274300bd70cb1c88dd9658da155ec8f135a99bfb9d69ef567172f4",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -6779,9 +6764,9 @@
                     },
                     {
                       "full_name": "jpeg-turbo",
-                      "version": "3.2.1",
+                      "version": "3.2.2",
                       "revision": 0,
-                      "pkg_version": "3.2.1",
+                      "pkg_version": "3.2.2",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
@@ -6797,40 +6782,40 @@
                 },
                 {
                   "name": "x265",
-                  "version": "4.3",
-                  "recipe": "e7bb844d3fb9a1ac402a41d21a507cdc0f532455479b3467a58335541c27ea98",
+                  "version": "4.4",
+                  "recipe": "846e3cd670933a36493d12d7ad19b0478d3eca81f71d0dca25e1f42779289391",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "xz",
-                  "version": "5.8.4",
-                  "recipe": "0a0ec0394575eadc853cdb509c8ababc01c8926b973bd76841a1f6f254e1ebdf",
+                  "version": "5.8.5",
+                  "recipe": "75a97fed10491f97f2934ed98fbd9d3c002c71972bb34f96e29f47798f63222c",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
                 },
                 {
                   "name": "zstd",
-                  "version": "1.5.7_1",
-                  "recipe": "9a9b0183896886e82b915af4db576f27d34d1cee7757d6c5beb0e1eb74c68e0d",
+                  "version": "1.6.0",
+                  "recipe": "4c5128ea49d4bb18f44acb352d80c7143a9c088205ffe6b885e364db498ab914",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
                     {
                       "full_name": "lz4",
-                      "version": "1.11.1",
+                      "version": "1.12.0",
                       "revision": 0,
-                      "pkg_version": "1.11.1",
+                      "pkg_version": "1.12.0",
                       "declared_directly": true,
                       "compatibility_version": 1
                     },
                     {
                       "full_name": "xz",
-                      "version": "5.8.4",
+                      "version": "5.8.5",
                       "revision": 0,
-                      "pkg_version": "5.8.4",
+                      "pkg_version": "5.8.5",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -6838,13 +6823,13 @@
                 }
               ]
             },
-            "sha256": "058017d12bdf13fda18a9d324803fe1dac7ff1589bcee57ea56cbed85b1dcd91"
+            "sha256": "cfb51767c18d392559b5ca6ce5262fa86cd6e58d145f3f8ae3ab6d8a5e38e953"
           }
         },
         "libomp": {
-          "version": "23.1.6",
+          "version": "23.1.8",
           "source": {
-            "key": "php-darwin-source-v1-45c8628ea0eb0dd16885f729fb6cc9b8678d35c9c34c0a7bcfc15bb30fa8758d",
+            "key": "php-darwin-source-v1-6fb4294551d4bcd576f9f1081d574f53480895ff812aa701f85b2bcdd7f5d72c",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -6868,8 +6853,8 @@
                 }
               },
               "formula": "libomp",
-              "version": "23.1.6",
-              "recipe": "a9a535989be4be1bdf8032cf4034dfb57b2ca7de76d4ca22ca5f871b0c7b61e5",
+              "version": "23.1.8",
+              "recipe": "201eb2b60e8ad300676855428cb292cafa46d0fdab5c86fe48510100e5c04644",
               "dependencies": [
                 {
                   "name": "cmake",
@@ -6881,7 +6866,7 @@
                 }
               ]
             },
-            "sha256": "122dbf6ea37a517b0181587ff7c1c8996cd382dd6b228162c709b647293ab47d"
+            "sha256": "bce7d5cc119c3fdd100fad4332139f2b4daecd9d02b1cef4bdd0af32f710883f"
           }
         },
         "libevent": {
@@ -7310,9 +7295,9 @@
           }
         },
         "rabbitmq-c": {
-          "version": "0.18.1",
+          "version": "0.18.2",
           "source": {
-            "key": "php-darwin-source-v1-02c938cccc371251b098bc7d3aba92499aeb651a4a6ef32ebe8f1a06c18831fc",
+            "key": "php-darwin-source-v1-cb88bd7967ae2c8c74f635fbe5b25212a9e4f2d21081e7f16de4a0c3b3e86e9d",
             "inputs": {
               "environment": {
                 "arch": "x86_64",
@@ -7336,15 +7321,15 @@
                 }
               },
               "formula": "rabbitmq-c",
-              "version": "0.18.1",
-              "recipe": "401aa7c922fb0e2b7f1a468e7b5f016c1dcc0ddc0a1b0cde0569aa60c370fe44",
+              "version": "0.18.2",
+              "recipe": "f05038b52e6e71f78558ed8d2ae43b41eaebe51986160fb49cf6af135b76aa98",
               "pkg_config_path": "/usr/local/opt/openssl@4/lib/pkgconfig",
               "openssl_build_environment": 1,
               "dependencies": [
                 {
                   "name": "ca-certificates",
-                  "version": "2026-11-05",
-                  "recipe": "5fe801a9e127cdd083e9f8879281228ed6cc2c680fbf62e001e292166927033f",
+                  "version": "2026-12-03",
+                  "recipe": "4d89d5d385227dcb23a38aa2bacc744f9799d5f990bed31c86877e91b5172554",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -7359,17 +7344,17 @@
                 },
                 {
                   "name": "openssl@4",
-                  "version": "4.1.0",
-                  "recipe": "af2abcf4c07a85eb2c873cde9c22122b2453a7a183965d8ba8fc9995294cd75f",
+                  "version": "4.1.1",
+                  "recipe": "7ad4d70d3505ca028bf8c9634d98fd0688a68a8229effebc70aa9d986d188bd2",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": [
                     {
                       "full_name": "ca-certificates",
-                      "version": "2026-11-05",
+                      "version": "2026-12-03",
                       "revision": 0,
                       "bottle_rebuild": 0,
-                      "pkg_version": "2026-11-05",
+                      "pkg_version": "2026-12-03",
                       "declared_directly": true,
                       "compatibility_version": 1
                     }
@@ -7377,8 +7362,8 @@
                 },
                 {
                   "name": "pkgconf",
-                  "version": "3.0.7",
-                  "recipe": "18650320e9599caed229bbd6dec72d42944df0e2cbe571c659e0ab2b59050b50",
+                  "version": "3.0.11",
+                  "recipe": "6e9871410d274300bd70cb1c88dd9658da155ec8f135a99bfb9d69ef567172f4",
                   "options": [],
                   "compiler": "clang",
                   "runtime_dependencies": []
@@ -7427,7 +7412,7 @@
                 }
               ]
             },
-            "sha256": "cc0420b9841d360bce6d60a82327dfbf94b90e8b4fe246911731d778c876d758"
+            "sha256": "ffc36e145443e58677da44aa6c33be7b7f5981c4f753614f5db7d02720a89860"
           }
         },
         "liblzf": {
@@ -7673,7 +7658,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "48b9a457deb14e4243096a43391ff1b6addc81759ed94eb3f818299064d8a20a",
+    "sha256": "a77b391768a2c70352029dcd5784df5b161f8ac788f4fa42644b8c12c8926ed9",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -7733,7 +7718,7 @@
       "homebrew-php/Formula/php@8.7-debug.rb": "c69f5fec8a8c1b32bcae1089f85e5c3f881e629de5250807c08b32687f35178f",
       "homebrew-php/Formula/php@8.7-zts.rb": "c69f5fec8a8c1b32bcae1089f85e5c3f881e629de5250807c08b32687f35178f",
       "homebrew-php/Formula/php@8.7.rb": "c69f5fec8a8c1b32bcae1089f85e5c3f881e629de5250807c08b32687f35178f",
-      "homebrew-extensions/Abstract/abstract-php-extension.rb": "07a0e3235d549b93d7c837f8830cbab94b4450038f27fbd2f25d7ec40fe103f0",
+      "homebrew-extensions/Abstract/abstract-php-extension.rb": "0f8e10344b889f85c85730f79c8d129e44578d7e9fbce88cda08999bf10b0bbc",
       "homebrew-extensions/Formula/amqp@5.6.rb": "20493890926f1c9957b9065648d6b1dedaee27abd45f245fecaea560b34de035",
       "homebrew-extensions/Formula/amqp@7.0.rb": "20493890926f1c9957b9065648d6b1dedaee27abd45f245fecaea560b34de035",
       "homebrew-extensions/Formula/amqp@7.1.rb": "20493890926f1c9957b9065648d6b1dedaee27abd45f245fecaea560b34de035",
@@ -8732,6 +8717,8 @@
           "apr",
           "apr-util",
           "aspell",
+          "autoconf@2.69",
+          "bison@2.7",
           "bzip2",
           "curl",
           "freetds",
@@ -10851,8 +10838,8 @@
           ]
         }
       },
-      "07a0e3235d549b93d7c837f8830cbab94b4450038f27fbd2f25d7ec40fe103f0": {
-        "sha256": "07a0e3235d549b93d7c837f8830cbab94b4450038f27fbd2f25d7ec40fe103f0",
+      "0f8e10344b889f85c85730f79c8d129e44578d7e9fbce88cda08999bf10b0bbc": {
+        "sha256": "0f8e10344b889f85c85730f79c8d129e44578d7e9fbce88cda08999bf10b0bbc",
         "formulae": []
       },
       "20493890926f1c9957b9065648d6b1dedaee27abd45f245fecaea560b34de035": {
@@ -10885,6 +10872,7 @@
       "de1029588e32c640124fb8bb90a7f6e11e8bcd38552fb0f24d5f2330935a3805": {
         "sha256": "de1029588e32c640124fb8bb90a7f6e11e8bcd38552fb0f24d5f2330935a3805",
         "formulae": [
+          "libcouchbase@2",
           "zlib"
         ],
         "declarations": {
@@ -11201,6 +11189,7 @@
       "5aece0063df42a65fb29ca22f7744b9507e1cf27fdc96817c15f0907d35ac696": {
         "sha256": "5aece0063df42a65fb29ca22f7744b9507e1cf27fdc96817c15f0907d35ac696",
         "formulae": [
+          "imap-uw",
           "krb5",
           "openssl@4"
         ],
@@ -11216,14 +11205,18 @@
       },
       "ff077585998a7fbc856eeff59cc0194914047ffb8b751088370954128e4b7399": {
         "sha256": "ff077585998a7fbc856eeff59cc0194914047ffb8b751088370954128e4b7399",
-        "formulae": [],
+        "formulae": [
+          "firebird-client@3"
+        ],
         "declarations": {
           "b0cca8d61b850bb2050259ad5bfb2bf586435c6a41d1159eba14c19b952c4b1d": []
         }
       },
       "f088300099d0555b1ecf38e903e332e71362d36edd251e10b779284534dd149f": {
         "sha256": "f088300099d0555b1ecf38e903e332e71362d36edd251e10b779284534dd149f",
-        "formulae": [],
+        "formulae": [
+          "firebird-client"
+        ],
         "declarations": {
           "6aa415a14f17c0ffc2589ed94b60dbb460a34800a504529df04cf869477cfe71": []
         }
@@ -11317,8 +11310,10 @@
       "b46b10cbce3c74535c8b234d163d677048cafe064891197ca322a538a0c3cf70": {
         "sha256": "b46b10cbce3c74535c8b234d163d677048cafe064891197ca322a538a0c3cf70",
         "formulae": [
+          "igbinary@5.6",
           "libevent",
           "libmemcached",
+          "msgpack@5.6",
           "zlib"
         ],
         "declarations": {
@@ -11338,8 +11333,10 @@
       "1a35ccaea3d4da24986c138fdac010edb39a5dd9344730a5e5c3bf4750ad86c4": {
         "sha256": "1a35ccaea3d4da24986c138fdac010edb39a5dd9344730a5e5c3bf4750ad86c4",
         "formulae": [
+          "igbinary@7.0",
           "libevent",
           "libmemcached",
+          "msgpack@7.0",
           "zlib"
         ],
         "declarations": {
@@ -11359,8 +11356,10 @@
       "05ccfb176083a39516a89b72b91f1daa80ea89d988a685f98b789475cdd1d4b8": {
         "sha256": "05ccfb176083a39516a89b72b91f1daa80ea89d988a685f98b789475cdd1d4b8",
         "formulae": [
+          "igbinary@7.1",
           "libevent",
           "libmemcached",
+          "msgpack@7.1",
           "zlib"
         ],
         "declarations": {
@@ -11380,8 +11379,10 @@
       "be7c22992652eccca24a7849ec572a2a7129b658888d689608ba81e2ecbf7c73": {
         "sha256": "be7c22992652eccca24a7849ec572a2a7129b658888d689608ba81e2ecbf7c73",
         "formulae": [
+          "igbinary@7.2",
           "libevent",
           "libmemcached",
+          "msgpack@7.2",
           "zlib"
         ],
         "declarations": {
@@ -11401,8 +11402,10 @@
       "43f806f315c01b88af7529f7ce328f23c9264373e635801af9e7d6664c17be35": {
         "sha256": "43f806f315c01b88af7529f7ce328f23c9264373e635801af9e7d6664c17be35",
         "formulae": [
+          "igbinary@7.3",
           "libevent",
           "libmemcached",
+          "msgpack@7.3",
           "zlib"
         ],
         "declarations": {
@@ -11422,8 +11425,10 @@
       "9c4c8865feadb925c7979f94df6b515fa34317041af78b42ef900a1543184844": {
         "sha256": "9c4c8865feadb925c7979f94df6b515fa34317041af78b42ef900a1543184844",
         "formulae": [
+          "igbinary@7.4",
           "libevent",
           "libmemcached",
+          "msgpack@7.4",
           "zlib"
         ],
         "declarations": {
@@ -11443,8 +11448,10 @@
       "73ac20ffe5c6b594cc44afde97777daef6f39d25ca6961b7a1a9aa0f4d993341": {
         "sha256": "73ac20ffe5c6b594cc44afde97777daef6f39d25ca6961b7a1a9aa0f4d993341",
         "formulae": [
+          "igbinary@8.0",
           "libevent",
           "libmemcached",
+          "msgpack@8.0",
           "zlib"
         ],
         "declarations": {
@@ -11464,8 +11471,10 @@
       "a63ea7c5eae0371ceb032cc071533aac9ea3f4ce05837a6af96b25da93d66d02": {
         "sha256": "a63ea7c5eae0371ceb032cc071533aac9ea3f4ce05837a6af96b25da93d66d02",
         "formulae": [
+          "igbinary@8.1",
           "libevent",
           "libmemcached",
+          "msgpack@8.1",
           "zlib"
         ],
         "declarations": {
@@ -11485,8 +11494,10 @@
       "9e2d22116a27acef380125a1a752d44ede728bcc07bac8e40c2c758a378b765b": {
         "sha256": "9e2d22116a27acef380125a1a752d44ede728bcc07bac8e40c2c758a378b765b",
         "formulae": [
+          "igbinary@8.2",
           "libevent",
           "libmemcached",
+          "msgpack@8.2",
           "zlib"
         ],
         "declarations": {
@@ -11506,8 +11517,10 @@
       "b3e3edd54f21460fd45d71c2fd2e9291d56c9f63c6ebc2bb13de5593eecf0850": {
         "sha256": "b3e3edd54f21460fd45d71c2fd2e9291d56c9f63c6ebc2bb13de5593eecf0850",
         "formulae": [
+          "igbinary@8.3",
           "libevent",
           "libmemcached",
+          "msgpack@8.3",
           "zlib"
         ],
         "declarations": {
@@ -11527,8 +11540,10 @@
       "9648112ee4d6f12aa2b5639c32591223053d8620376c41a0369c562ab73eba38": {
         "sha256": "9648112ee4d6f12aa2b5639c32591223053d8620376c41a0369c562ab73eba38",
         "formulae": [
+          "igbinary@8.4",
           "libevent",
           "libmemcached",
+          "msgpack@8.4",
           "zlib"
         ],
         "declarations": {
@@ -11548,8 +11563,10 @@
       "4818a3b5f47343d01f78ad52ade29e0924f58b752befb646c4d16b183063c002": {
         "sha256": "4818a3b5f47343d01f78ad52ade29e0924f58b752befb646c4d16b183063c002",
         "formulae": [
+          "igbinary@8.5",
           "libevent",
           "libmemcached",
+          "msgpack@8.5",
           "zlib"
         ],
         "declarations": {
@@ -11569,8 +11586,10 @@
       "6c250b724fdeeaacae55369e193a6e8ba986240a1e2ce22e109e51e3df460532": {
         "sha256": "6c250b724fdeeaacae55369e193a6e8ba986240a1e2ce22e109e51e3df460532",
         "formulae": [
+          "igbinary@8.6",
           "libevent",
           "libmemcached",
+          "msgpack@8.6",
           "zlib"
         ],
         "declarations": {
@@ -11590,8 +11609,10 @@
       "4bb9e5bfa42b41a4a3f1491d475cea8535704e4b7586ae51bf0b66c4a9781e70": {
         "sha256": "4bb9e5bfa42b41a4a3f1491d475cea8535704e4b7586ae51bf0b66c4a9781e70",
         "formulae": [
+          "igbinary@8.7",
           "libevent",
           "libmemcached",
+          "msgpack@8.7",
           "zlib"
         ],
         "declarations": {
@@ -11754,6 +11775,8 @@
           "icu4c@79",
           "libevent",
           "libidn2",
+          "propro@5.6",
+          "raphf@5.6",
           "zlib"
         ],
         "declarations": {
@@ -11788,6 +11811,8 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "propro@7.0",
+          "raphf@7.0",
           "zlib"
         ],
         "declarations": {
@@ -11825,6 +11850,8 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "propro@7.1",
+          "raphf@7.1",
           "zlib"
         ],
         "declarations": {
@@ -11862,6 +11889,8 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "propro@7.2",
+          "raphf@7.2",
           "zlib"
         ],
         "declarations": {
@@ -11899,6 +11928,8 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "propro@7.3",
+          "raphf@7.3",
           "zlib"
         ],
         "declarations": {
@@ -11936,6 +11967,8 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "propro@7.4",
+          "raphf@7.4",
           "zlib"
         ],
         "declarations": {
@@ -11973,6 +12006,7 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "raphf@8.0",
           "zlib"
         ],
         "declarations": {
@@ -12009,6 +12043,7 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "raphf@8.1",
           "zlib"
         ],
         "declarations": {
@@ -12045,6 +12080,7 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "raphf@8.2",
           "zlib"
         ],
         "declarations": {
@@ -12081,6 +12117,7 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "raphf@8.3",
           "zlib"
         ],
         "declarations": {
@@ -12117,6 +12154,7 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "raphf@8.4",
           "zlib"
         ],
         "declarations": {
@@ -12153,6 +12191,7 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "raphf@8.5",
           "zlib"
         ],
         "declarations": {
@@ -12189,6 +12228,7 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "raphf@8.6",
           "zlib"
         ],
         "declarations": {
@@ -12225,6 +12265,7 @@
           "libevent",
           "libidn2",
           "openssl@4",
+          "raphf@8.7",
           "zlib"
         ],
         "declarations": {
@@ -12255,7 +12296,8 @@
       "a384dc728f9c6804c80385a6dc04163b68ad50bef9ed66b3a2930021d740153a": {
         "sha256": "a384dc728f9c6804c80385a6dc04163b68ad50bef9ed66b3a2930021d740153a",
         "formulae": [
-          "pcre"
+          "pcre",
+          "psr@5.6"
         ],
         "declarations": {
           "0e593881621fa197c6f8cda91c6ba4cd009f33180ec15c1cb9185953c36ae6b0": [
@@ -12267,7 +12309,8 @@
       "b2488dbb2c60e1d2a8f3ec15b7c1c2bae16495c29162845431032eb836ebc947": {
         "sha256": "b2488dbb2c60e1d2a8f3ec15b7c1c2bae16495c29162845431032eb836ebc947",
         "formulae": [
-          "pcre"
+          "pcre",
+          "psr@7.0"
         ],
         "declarations": {
           "0e593881621fa197c6f8cda91c6ba4cd009f33180ec15c1cb9185953c36ae6b0": [
@@ -12279,7 +12322,8 @@
       "a3534c07ae7826f01c6bd401dddc19452763b52f01dcfe7637722e752722b264": {
         "sha256": "a3534c07ae7826f01c6bd401dddc19452763b52f01dcfe7637722e752722b264",
         "formulae": [
-          "pcre"
+          "pcre",
+          "psr@7.1"
         ],
         "declarations": {
           "0e593881621fa197c6f8cda91c6ba4cd009f33180ec15c1cb9185953c36ae6b0": [
@@ -12291,7 +12335,8 @@
       "19734e513c2443f6353ff1bff61f67a7540ee53a622edd42b921cf0161cec72a": {
         "sha256": "19734e513c2443f6353ff1bff61f67a7540ee53a622edd42b921cf0161cec72a",
         "formulae": [
-          "pcre"
+          "pcre",
+          "psr@7.2"
         ],
         "declarations": {
           "0e593881621fa197c6f8cda91c6ba4cd009f33180ec15c1cb9185953c36ae6b0": [
@@ -12303,7 +12348,8 @@
       "c6e2f7cd862c94285f22cb2cb907a9b079141c6a861488c62bc915a5661c182c": {
         "sha256": "c6e2f7cd862c94285f22cb2cb907a9b079141c6a861488c62bc915a5661c182c",
         "formulae": [
-          "pcre"
+          "pcre",
+          "psr@7.3"
         ],
         "declarations": {
           "0e593881621fa197c6f8cda91c6ba4cd009f33180ec15c1cb9185953c36ae6b0": [
@@ -12315,7 +12361,8 @@
       "31717912b6fd307b312b7d1ce121126c989d59ba6cbcc29b386fc14ebfcf7c8a": {
         "sha256": "31717912b6fd307b312b7d1ce121126c989d59ba6cbcc29b386fc14ebfcf7c8a",
         "formulae": [
-          "pcre"
+          "pcre",
+          "psr@7.4"
         ],
         "declarations": {
           "0e593881621fa197c6f8cda91c6ba4cd009f33180ec15c1cb9185953c36ae6b0": [
@@ -12338,6 +12385,7 @@
       "cccebf082fe85f9480d55cb394f9965c7eae5a046ac6a8c469bdf51276dfdde7": {
         "sha256": "cccebf082fe85f9480d55cb394f9965c7eae5a046ac6a8c469bdf51276dfdde7",
         "formulae": [
+          "igbinary@5.6",
           "liblzf"
         ],
         "declarations": {
@@ -12350,8 +12398,10 @@
       "89d8cdd7f36ac4a79dc9608f5e2e5dfe36a9b32df90a1e88817cd0e716aae207": {
         "sha256": "89d8cdd7f36ac4a79dc9608f5e2e5dfe36a9b32df90a1e88817cd0e716aae207",
         "formulae": [
+          "igbinary@7.0",
           "liblzf",
           "lz4",
+          "msgpack@7.0",
           "zstd"
         ],
         "declarations": {
@@ -12371,8 +12421,10 @@
       "b36f0a8cfe362385ba5af803dac4beba113350dc10b7cb128ee73dc8a600914b": {
         "sha256": "b36f0a8cfe362385ba5af803dac4beba113350dc10b7cb128ee73dc8a600914b",
         "formulae": [
+          "igbinary@7.1",
           "liblzf",
           "lz4",
+          "msgpack@7.1",
           "zstd"
         ],
         "declarations": {
@@ -12392,8 +12444,10 @@
       "d7d63b225999185dec0b60953e211b6262ac0a743f5743c6f816b22795dd078a": {
         "sha256": "d7d63b225999185dec0b60953e211b6262ac0a743f5743c6f816b22795dd078a",
         "formulae": [
+          "igbinary@7.2",
           "liblzf",
           "lz4",
+          "msgpack@7.2",
           "zstd"
         ],
         "declarations": {
@@ -12413,8 +12467,10 @@
       "6b8330de17c8bb85991fd888574c8ca0c18c4887c79e22fb1dfd0d96dc5005a8": {
         "sha256": "6b8330de17c8bb85991fd888574c8ca0c18c4887c79e22fb1dfd0d96dc5005a8",
         "formulae": [
+          "igbinary@7.3",
           "liblzf",
           "lz4",
+          "msgpack@7.3",
           "zstd"
         ],
         "declarations": {
@@ -12434,8 +12490,10 @@
       "86f299e51b5709ad9b2c0de6c261b6c091ced9eb5c8a21047ff624cdcbe4f4ee": {
         "sha256": "86f299e51b5709ad9b2c0de6c261b6c091ced9eb5c8a21047ff624cdcbe4f4ee",
         "formulae": [
+          "igbinary@7.4",
           "liblzf",
           "lz4",
+          "msgpack@7.4",
           "zstd"
         ],
         "declarations": {
@@ -12455,8 +12513,10 @@
       "88ae37ecfc302d9b13f5f40216d3426d314a6604af13ac4c3c80ebc0618259cd": {
         "sha256": "88ae37ecfc302d9b13f5f40216d3426d314a6604af13ac4c3c80ebc0618259cd",
         "formulae": [
+          "igbinary@8.0",
           "liblzf",
           "lz4",
+          "msgpack@8.0",
           "zstd"
         ],
         "declarations": {
@@ -12476,8 +12536,10 @@
       "ad936c70c24f5413e78201e55548bc663f23dbddd99745800441f6f84d1ae0e3": {
         "sha256": "ad936c70c24f5413e78201e55548bc663f23dbddd99745800441f6f84d1ae0e3",
         "formulae": [
+          "igbinary@8.1",
           "liblzf",
           "lz4",
+          "msgpack@8.1",
           "zstd"
         ],
         "declarations": {
@@ -12497,8 +12559,10 @@
       "edb38bec2fd1c145e89e08e62d75a8dc3bf89577a5bcf419e68e1a44cf9dcbce": {
         "sha256": "edb38bec2fd1c145e89e08e62d75a8dc3bf89577a5bcf419e68e1a44cf9dcbce",
         "formulae": [
+          "igbinary@8.2",
           "liblzf",
           "lz4",
+          "msgpack@8.2",
           "zstd"
         ],
         "declarations": {
@@ -12518,8 +12582,10 @@
       "e58338370c105d3a209324911ad77ddce8825135bcc0b7eeab74ca1949d39985": {
         "sha256": "e58338370c105d3a209324911ad77ddce8825135bcc0b7eeab74ca1949d39985",
         "formulae": [
+          "igbinary@8.3",
           "liblzf",
           "lz4",
+          "msgpack@8.3",
           "zstd"
         ],
         "declarations": {
@@ -12539,8 +12605,10 @@
       "59cea877b7a3bf2d8e97ffb0ef4517c6b0c915702ebcd19125e173d893b39be8": {
         "sha256": "59cea877b7a3bf2d8e97ffb0ef4517c6b0c915702ebcd19125e173d893b39be8",
         "formulae": [
+          "igbinary@8.4",
           "liblzf",
           "lz4",
+          "msgpack@8.4",
           "zstd"
         ],
         "declarations": {
@@ -12560,8 +12628,10 @@
       "985e2b86e1ccba7a38cc2783e888568870aa11ae3c94c44134f40e7f94167b56": {
         "sha256": "985e2b86e1ccba7a38cc2783e888568870aa11ae3c94c44134f40e7f94167b56",
         "formulae": [
+          "igbinary@8.5",
           "liblzf",
           "lz4",
+          "msgpack@8.5",
           "zstd"
         ],
         "declarations": {
@@ -12581,8 +12651,10 @@
       "2a224417281c2fbe626ecbc409c0a47be006c242dd6bd5641dd5709a1ca4c0e7": {
         "sha256": "2a224417281c2fbe626ecbc409c0a47be006c242dd6bd5641dd5709a1ca4c0e7",
         "formulae": [
+          "igbinary@8.6",
           "liblzf",
           "lz4",
+          "msgpack@8.6",
           "zstd"
         ],
         "declarations": {
@@ -12602,8 +12674,10 @@
       "d0ff02bb233803b2c17a76613040d796cd4dda434badff1b054c974362f9c711": {
         "sha256": "d0ff02bb233803b2c17a76613040d796cd4dda434badff1b054c974362f9c711",
         "formulae": [
+          "igbinary@8.7",
           "liblzf",
           "lz4",
+          "msgpack@8.7",
           "zstd"
         ],
         "declarations": {
@@ -13073,20 +13147,20 @@
       "homebrew-extensions/Formula/brotli@8.5.rb": "2ebe0e0d51d9a52f705db92909c79fba0754d4fb1fc739aeb40ad609c9246e44",
       "homebrew-extensions/Formula/brotli@8.6.rb": "d168e20eddd495f61b0bc59087174739e9aced24b2397b634bca223f80605471",
       "homebrew-extensions/Formula/brotli@8.7.rb": "c76c9362ea36af3492e13ea231f1f473ee7376472a5838c4600b3f27ddf77cf7",
-      "homebrew-extensions/Formula/couchbase@5.6.rb": "86335251882a0f25e0e341cfd991e8e609b8d7b9a13e75265aa49a36ba0ccbee",
-      "homebrew-extensions/Formula/couchbase@7.0.rb": "194a42ab7e3cf4e15631b88468a6fb168609c3355fed4cb8c6ee07e7c14518f4",
-      "homebrew-extensions/Formula/couchbase@7.1.rb": "1b5c7bad288959e7b4af15ccb10f3fc7b99bb44138b13f34838b27feba4c3390",
-      "homebrew-extensions/Formula/couchbase@7.2.rb": "0bdcd58956366351a34db440128bb98daca12e95755f4927116a349a6d7bfdb4",
-      "homebrew-extensions/Formula/couchbase@7.3.rb": "0fa4d3912824dc5cae13dfa85facb8170d00d2265cbfed83867f1f68bbc6cfb6",
-      "homebrew-extensions/Formula/couchbase@7.4.rb": "6bc38c29c91aafe4116cedf99c9d19322ee19d7c76f00d310fc4130d6d872142",
-      "homebrew-extensions/Formula/couchbase@8.0.rb": "759c2e2d405c02ea18f56b6959756fad7a5da8ee49f601c9c2c764f2c41a6136",
-      "homebrew-extensions/Formula/couchbase@8.1.rb": "69fa36fe6a574f72a2030fa26dd6c01b4a871478ae7ec73280bd82aa715ec66d",
-      "homebrew-extensions/Formula/couchbase@8.2.rb": "8eb13883e2f736a75dbae5395cb6f02943abb071f0a3087511725296dd04336e",
-      "homebrew-extensions/Formula/couchbase@8.3.rb": "8beb3165c917baf451803244c64df1479bc33d024395f5a187d37ffe8c21c55d",
-      "homebrew-extensions/Formula/couchbase@8.4.rb": "6a5ea3acae208d52bb670a3c718ec9142fac2dd61c3eca8e6c94dced89f4256e",
-      "homebrew-extensions/Formula/couchbase@8.5.rb": "b8aa83aaf855ce0e786c054ac1d645733f719be6fd2e5ad62b4dc30baff004cd",
-      "homebrew-extensions/Formula/couchbase@8.6.rb": "dc040d332c5d81764860aa44aa0a952e280a1eac22fdbb26cb577095179b7c32",
-      "homebrew-extensions/Formula/couchbase@8.7.rb": "9ac919a26f1a4726e28557bf29cfca709cee467e2dd1320766a4cc0e4561d392",
+      "homebrew-extensions/Formula/couchbase@5.6.rb": "c7032ed1f9a3e66d95273395a7d978b0cfb54b5a68522393e543c40881146e46",
+      "homebrew-extensions/Formula/couchbase@7.0.rb": "8ba79c5573d8180549de74e8959295f3900b20d9485e867dc8d28e1ace4fa53e",
+      "homebrew-extensions/Formula/couchbase@7.1.rb": "25d01d77b328a24814ab4918fe3c23b2c82c903917bdd4ae0b383f2d31aaba04",
+      "homebrew-extensions/Formula/couchbase@7.2.rb": "184ef5094be2a6c8da56e471b5028ecd081ef0d6fce6ccd025d1cc5fd40ca723",
+      "homebrew-extensions/Formula/couchbase@7.3.rb": "310413061db2a8ef18e2b59fa07d80fc14610009d8654b9ca3552eb5b40e24e3",
+      "homebrew-extensions/Formula/couchbase@7.4.rb": "d57788caf64035e4cd062ab2093343ebef8ba1f027d1f2cc86812f15a131eea4",
+      "homebrew-extensions/Formula/couchbase@8.0.rb": "5b4632b52a2446c96f7bb12c3ca2660de9653ea96f62636fb4a2e6b3eb010cae",
+      "homebrew-extensions/Formula/couchbase@8.1.rb": "89444727b68114eec2905d9d773b6c7f14cd437f0944cb82fffbb557a48fae49",
+      "homebrew-extensions/Formula/couchbase@8.2.rb": "895f3f994a1a28fe71a6559ac6d254a71bbef4b5c508dce8c9d2e42806014e48",
+      "homebrew-extensions/Formula/couchbase@8.3.rb": "5676021a607722de9b657655ef4d7cd8add0a9a704f67d99b5cd50b8b87a9361",
+      "homebrew-extensions/Formula/couchbase@8.4.rb": "a131e8a0bc8d9fa7b6b8e132eea8eebe01f86a1cf695bcd705580c5d67a22796",
+      "homebrew-extensions/Formula/couchbase@8.5.rb": "6314fd814645eef35302e561cd9bb3a30895bef89cd68562e66f8bdcf999dac0",
+      "homebrew-extensions/Formula/couchbase@8.6.rb": "4321a40bddc542a4ae8c933b47d340e10147e2151e8764ee138a11669e999a48",
+      "homebrew-extensions/Formula/couchbase@8.7.rb": "10fd059ce4e141ab745b98ca97966f8bf7a5a831ff3d380e9aaf487299ff69f7",
       "homebrew-extensions/Formula/decimal@7.0.rb": "2fe9dde1922354af08513bc1efcb182b6520dfac1ae719eccc137fc5e9b38180",
       "homebrew-extensions/Formula/decimal@7.1.rb": "af1618599e10bd3d6d121a055cfc209de53828fe71749027949ea3cf7f76869a",
       "homebrew-extensions/Formula/decimal@7.2.rb": "7ad1d9fd74daef7e29d96d93ca6fba62c34e580fcd2f1ad2c209cd4ddd1c3d44",
@@ -13100,33 +13174,33 @@
       "homebrew-extensions/Formula/decimal@8.5.rb": "750b5485365edfbfd834a6aa1f610a4727a03ac00f67a4d7937c317b21b9f93e",
       "homebrew-extensions/Formula/decimal@8.6.rb": "3982a8f155f17b589eabe896208dfb19e8ad6ea577e5466ccdb515df45ed4077",
       "homebrew-extensions/Formula/decimal@8.7.rb": "a2e887a16cfd258fe1b72c2031266ca9b5cf5abefc294ad80b986d5bdd5d528f",
-      "homebrew-extensions/Formula/ds@7.0.rb": "e054647a597aaa422ad251e290f6b7489e80a794f2143d4e2b7a226f8f236507",
-      "homebrew-extensions/Formula/ds@7.1.rb": "bd442ae64cd43864674d405261f4ad5f7d3526dbe397a7f1063751c7cfbb3c6c",
-      "homebrew-extensions/Formula/ds@7.2.rb": "18063c884a185ec36a7dc78c0cfe488164c10841739a61f7ccd03fb7275486a0",
-      "homebrew-extensions/Formula/ds@7.3.rb": "13fc263b138ff293f463b7bc62270f38f74c3436c108a1f50ae62d8f54822f41",
-      "homebrew-extensions/Formula/ds@7.4.rb": "7c74aa3c99f661f47428eb4de0571cfadddc644a33a3e8ce791cb6b00f7c82dc",
-      "homebrew-extensions/Formula/ds@8.0.rb": "b7c39fcbfa4576462ee0fe2e6b2d55733f125d643a9d03cedfb196332b5d6aed",
-      "homebrew-extensions/Formula/ds@8.1.rb": "6c8bbd80bb8888cf6fd762179a1648acb6da02b78ef5d01df546cc7199245522",
-      "homebrew-extensions/Formula/ds@8.2.rb": "9669c51e672af938a435537dcd8ae0b5be40ea0e7b1d2f88c62ac5dd22804a69",
-      "homebrew-extensions/Formula/ds@8.3.rb": "5b39eafdecb874ad00636df9490491255994f35753994706240668b92684771f",
-      "homebrew-extensions/Formula/ds@8.4.rb": "3bc6f47598d96e88aca5e8b550d05845ef7dd66598acfd10c7f2bfaffcabfd8e",
-      "homebrew-extensions/Formula/ds@8.5.rb": "de37df8b787c9e04111ea64f44589479ace37523edb7ef7f5ede8b948ba5d553",
-      "homebrew-extensions/Formula/ds@8.6.rb": "1a8c7875796d24e949d38abc70561f8ce9cd129cba3b397dece8a941f54d9d97",
-      "homebrew-extensions/Formula/ds@8.7.rb": "868e12d5c7ee1ef4f1c4084cb36d975f62fdf4f4f27b6e394770b3a9a815c1b8",
-      "homebrew-extensions/Formula/event@5.6.rb": "874faf952d435502576abfe6ed4567a179ff8b0bf81e7b48140640a962b384e0",
-      "homebrew-extensions/Formula/event@7.0.rb": "800e56ecb3aa89aa4507d85690fd63af1c957e089bbac51a425c24207973b782",
-      "homebrew-extensions/Formula/event@7.1.rb": "fe9761eab3e51559d326a9e88f2739f19186567bc7eb22b074303b4de2493ba2",
-      "homebrew-extensions/Formula/event@7.2.rb": "afe3e6f2d1956f691866d862cddbf840bfc0571689d35dca6cbfdcde9c6ddc45",
-      "homebrew-extensions/Formula/event@7.3.rb": "ab38f2705a0acb415ba2b248df6ffabe4299b1e6f0cc830cb65ea9a4e0ac8219",
-      "homebrew-extensions/Formula/event@7.4.rb": "a1e2c4ba7960086a0aa71569476db6aacdef0607d61aed95ce52c845f7a2bdcd",
-      "homebrew-extensions/Formula/event@8.0.rb": "e60284bf7c00c852bc28ac9e4ef133e74fa67f4b70b03fd21750cc33311e9cd3",
-      "homebrew-extensions/Formula/event@8.1.rb": "156475b27d1f9bf0a34cea812807d5da695b7fa9c08190baa39bc461308c76dc",
-      "homebrew-extensions/Formula/event@8.2.rb": "6368667a2f1ab5947cf291e405681002d79150af740f3f19e28a2b7a9dfd319e",
-      "homebrew-extensions/Formula/event@8.3.rb": "c4a2277c398fe9614747acacc14851b0ee34847c107413ac4a7d0b8fad7bb38d",
-      "homebrew-extensions/Formula/event@8.4.rb": "cd03e0430db800c5bcf4ed8006ea82114d771f31ee346c4ff3735bfd4713b383",
-      "homebrew-extensions/Formula/event@8.5.rb": "67025d8e449dd82e66b3f09f665c9ad5b247a52095d40bc0d7d8d0e81d808a85",
-      "homebrew-extensions/Formula/event@8.6.rb": "e2ea79ee1220f3e6e4bd6f4bdff326dc998a62acd9ae268258cbbde3ca77676f",
-      "homebrew-extensions/Formula/event@8.7.rb": "a15992f51a2f80adebd6fee685363b67de1f61d2928d4ac162000b1555fa53ed",
+      "homebrew-extensions/Formula/ds@7.0.rb": "a875d4ffa823e2fab1d19a0aa533f5af23e0a4afb1aae1344df6098b0d06714f",
+      "homebrew-extensions/Formula/ds@7.1.rb": "35de8c8a09c33a589924090e81ae96781264437dd8408937deaf4a60115cabfc",
+      "homebrew-extensions/Formula/ds@7.2.rb": "563f9288b234c6039108e9fccc254c0d12395c59d4f56e21e35d402f4a6fb703",
+      "homebrew-extensions/Formula/ds@7.3.rb": "d4d1f0ede54cd09b4fa14f3f90c95da2278547ad8470f360c6a775543520ebdd",
+      "homebrew-extensions/Formula/ds@7.4.rb": "b077baa8204ebe271cb947b8c2f055eeca48d636459ced377ef22c180b493a87",
+      "homebrew-extensions/Formula/ds@8.0.rb": "868b9d7d8639b540ee1fcf108785904a02077f0e778e43e2ec02d48ab1d2658a",
+      "homebrew-extensions/Formula/ds@8.1.rb": "62abed378e1c711fcc035b015bb072d65308650ca217aac69dc56b2eb1b3ceea",
+      "homebrew-extensions/Formula/ds@8.2.rb": "87d0d661df9d43659e5cb4c25c1cb190b4d9843ce1788d05d5c2eea7c09c285e",
+      "homebrew-extensions/Formula/ds@8.3.rb": "2ef09e55070aa460e4561068dfe3df18ccdcedac8700b7087c6e1fef84708047",
+      "homebrew-extensions/Formula/ds@8.4.rb": "7c495274b8783bee13d066228693d9331c48c1cbed81c9442a0272c678eb43c9",
+      "homebrew-extensions/Formula/ds@8.5.rb": "1478a1cd57793616cefa16f36970c127b9401edaf4a211928ad4060b7e80a184",
+      "homebrew-extensions/Formula/ds@8.6.rb": "ce6818ac59ab205f8851974027f35cc1bf69a94111592a2a312b73e265123934",
+      "homebrew-extensions/Formula/ds@8.7.rb": "371293889c9a9c908842acf2ac60768c129148df840e94c5bc38ef6195e89558",
+      "homebrew-extensions/Formula/event@5.6.rb": "c9f4014cc6d487415acc78dde5f539cb5ced989180399d2da230c39bc04fd50a",
+      "homebrew-extensions/Formula/event@7.0.rb": "a485810e8b8894b231f9ff75cb38db14e2455433504182fcdb863d62aaca5e65",
+      "homebrew-extensions/Formula/event@7.1.rb": "4614c0f4dbc4d6053ccaf9d473cccf362ea2a8147ce0cd00c3a87bb4fb5379e1",
+      "homebrew-extensions/Formula/event@7.2.rb": "8e5d686e6ceca6b4687df346d49f748bf0725315e7c01dfe764ef78594184a30",
+      "homebrew-extensions/Formula/event@7.3.rb": "9cd77b264bc3306e1f7c6e090b4fe2f5c1486b4ac8a08b0aa2cc9bc66e5a8643",
+      "homebrew-extensions/Formula/event@7.4.rb": "86b09b5630e8f537e88725ff191f5b33b8de07951f25c0a40f23d19cad589ca6",
+      "homebrew-extensions/Formula/event@8.0.rb": "e100b9771555c08ba5448216061c11407e14e0cc8d237c5dc4cd126921cdde7d",
+      "homebrew-extensions/Formula/event@8.1.rb": "83b590f66c9b7cb3f457bead93b62a3c4208fa65da4548821fe68b185cc008da",
+      "homebrew-extensions/Formula/event@8.2.rb": "b03dc94314e9c7c46835ed7bd6bbaab427ef55a9d9849aba3206689dfd2d4f34",
+      "homebrew-extensions/Formula/event@8.3.rb": "541d8f4964dfbd875c87656756abd65fe3e515ef033747ea88b8858eb1ce33b9",
+      "homebrew-extensions/Formula/event@8.4.rb": "7d9be7561a0d63e2143ad48845f986b58bc371fb45d93f9758050290de66b1b7",
+      "homebrew-extensions/Formula/event@8.5.rb": "4b4836a42a7e0495359097a64250eedd35f66a00b4ff082b4405adc3e3ad16d6",
+      "homebrew-extensions/Formula/event@8.6.rb": "b8fb596e3b772ae1af24d11c726a2e12f3a78aa2304b838fb873d34fc4936e0f",
+      "homebrew-extensions/Formula/event@8.7.rb": "cfc5f905856e8784efe92bb3e4fc56a8a63b9bdda03bd8d8071d8d4fa27197cf",
       "homebrew-extensions/Formula/excimer@7.1.rb": "025de1804a367bdd6362366493806872396961491248eef9bda39c5f743c7b43",
       "homebrew-extensions/Formula/excimer@7.2.rb": "4290337bc89dbd3126edd475cde72d5c6a7b1955b085fab6da36236b20568d70",
       "homebrew-extensions/Formula/excimer@7.3.rb": "4c382fa42ac54ad99a2735883f9900d308bddf9d4e29fb0a5aefcc02379a746e",
@@ -13239,35 +13313,35 @@
       "homebrew-extensions/Formula/igbinary@8.5.rb": "b939a5866526361a84a2b0fbf7c158356eba9e2632b10c7fde69e0ba34617af2",
       "homebrew-extensions/Formula/igbinary@8.6.rb": "f7d262cb4b41c70d4c818d05c38b0042e0d18da5d2b2790c88483d4504b6d6a3",
       "homebrew-extensions/Formula/igbinary@8.7.rb": "05fbf77f93255d7826f0bfbfc7e1d7f425cff5db74cc367684c6934b84b94b60",
-      "homebrew-extensions/Formula/imagick@5.6.rb": "826ced46e15b25cb9ea514121d5399c22e6ccb000abcf8dadc423a7c193fdc8e",
-      "homebrew-extensions/Formula/imagick@7.0.rb": "f130622076a0917a6946664174256970a4a44f628979010fa94f6d67f950dcb6",
-      "homebrew-extensions/Formula/imagick@7.1.rb": "35ffe6e159e71637be489fc194f98b9058abd96001a98f99966b77f721c496e2",
-      "homebrew-extensions/Formula/imagick@7.2.rb": "ca5ead432d0aab60784b41b69ed8d253f951fb78e26473f009870966e0fd7f86",
-      "homebrew-extensions/Formula/imagick@7.3.rb": "810ed9bff335634a8f5d2d3e98bfb794b952ce3ae6e403b08e03d00ad6f62f9c",
-      "homebrew-extensions/Formula/imagick@7.4.rb": "a8ddfaecefde6f69b45635c014274ea03ab2b190891d6786b9efa783a2f3d6bf",
-      "homebrew-extensions/Formula/imagick@8.0.rb": "6195cb84bc410c6c9d1d44d4331dafa73bda82b55f8f3460b16d608c35fc9f10",
-      "homebrew-extensions/Formula/imagick@8.1.rb": "339dd8ae3965974036cf4e2d75a461f591b91db83c26d933e4c7833bf929d907",
-      "homebrew-extensions/Formula/imagick@8.2.rb": "327ab5c97a9382e93754fc8bcdaf5dad2ae46adc0a5b9ddccaa3be6f0c310b04",
-      "homebrew-extensions/Formula/imagick@8.3.rb": "da35298f7962244ba40467be5dd5cd23a7ae627c44f90dd5754ce0d3f907dc69",
-      "homebrew-extensions/Formula/imagick@8.4.rb": "3f75340d4919ed3b833c9e90cce0c945e9549f03ab944759dca5dbf11c60eeef",
-      "homebrew-extensions/Formula/imagick@8.5.rb": "46aa8a46787e2b10776f1a4c103a3ac756fc810d5a1f923706c9462802e35009",
-      "homebrew-extensions/Formula/imagick@8.6.rb": "4358714cbfc6da1c37c4aab3dbdef9db093e03d34113418d6b307f8e10220a52",
-      "homebrew-extensions/Formula/imagick@8.7.rb": "45f2d6fdc4c043f10685ef38f44c06f4f0631846afb3be6cdb0091ea6679fd4a",
+      "homebrew-extensions/Formula/imagick@5.6.rb": "c7cc06d9e75e0559644ef1ec9ab307f9fdbb7cb272ba026d0a9c3881a8c4a00a",
+      "homebrew-extensions/Formula/imagick@7.0.rb": "7fd640baeec74bf02174f4cf75b005d4f51836619b53c46b3a204de780992b31",
+      "homebrew-extensions/Formula/imagick@7.1.rb": "5773997140522ba0045c5f5ce740c4f055036f71870389cda523ffe1fe5721be",
+      "homebrew-extensions/Formula/imagick@7.2.rb": "45038602c48b554cacb597eda79eb3239ab116b895fe4fc2fd402cbde33365f6",
+      "homebrew-extensions/Formula/imagick@7.3.rb": "f0adb32b1e3d15b9e341583edaa199c719710ec0c395c900eb72fb5ac39ab627",
+      "homebrew-extensions/Formula/imagick@7.4.rb": "911365b3f3096cbd6b6760e9b376d932471f3b72f5a26f230e4bcb8232c405e3",
+      "homebrew-extensions/Formula/imagick@8.0.rb": "9c93e19d9119a01e7711959d9d5a2b32b822c547d19581348528563dff9f850e",
+      "homebrew-extensions/Formula/imagick@8.1.rb": "08bc27eb74fe863938c98691dc89f2787f25c68d718924dc086e3b6ff8c4a508",
+      "homebrew-extensions/Formula/imagick@8.2.rb": "93770729cca880c9556a9f8eea3281eecd8f6d5c765fec674eb721a04d2a7551",
+      "homebrew-extensions/Formula/imagick@8.3.rb": "12204ba40f39dfda791e895fc71fc907a274c90ce1e1f22e540039143c73c10f",
+      "homebrew-extensions/Formula/imagick@8.4.rb": "7a99491afa0ee9b6aa853225680c6d87342c5380bfb01ab710e7f4bf70ef11cd",
+      "homebrew-extensions/Formula/imagick@8.5.rb": "e9a4b75f0702c15cac6eb8ecdd3e153b543711fa1d56d38a4b8716650180ee7b",
+      "homebrew-extensions/Formula/imagick@8.6.rb": "a1e9a3b6bd6637b8f3f3ee938d7dc068bd36496e873e0b03c7533b68855fc93f",
+      "homebrew-extensions/Formula/imagick@8.7.rb": "8237fb02f56d6a846c653c3eeec8a104c4b183a391d0ced0e0fb6956b6e1e99c",
       "homebrew-extensions/Formula/imap-uw.rb": "e2842f5f0f36947502ac52aa96f22aa06bebbab7aa26896889cdca4bfc7d051b",
-      "homebrew-extensions/Formula/imap@5.6.rb": "10ed412a9e85ab294d7a13586824cbf43e89c427d3aaffb21e9ac2aa726861d6",
-      "homebrew-extensions/Formula/imap@7.0.rb": "c263ff95679b21827d5afd617be9eca5d951f85029a07c2e3eeb3f1548e37e4c",
-      "homebrew-extensions/Formula/imap@7.1.rb": "3c3a8e25e4e09a632329cfec27ad55e715433195ac5859cbd1d73cdca0d6063d",
-      "homebrew-extensions/Formula/imap@7.2.rb": "2794817dc921da1cfca6dc49c20442fdaccf82598f046a4706f3eb3326fc4037",
-      "homebrew-extensions/Formula/imap@7.3.rb": "09e5147a00cdc7345781a0263b4396304cb15baecc693d70d8c9192663aa6839",
-      "homebrew-extensions/Formula/imap@7.4.rb": "a2c0c53c63e3ba813cfe967a105d894c7b90a068bfab135db7b131f3dbcb632d",
-      "homebrew-extensions/Formula/imap@8.0.rb": "a53e52507dac31ddc8e3b8d1485609b4a755ab4da2999042c624c07e3aa3dae8",
-      "homebrew-extensions/Formula/imap@8.1.rb": "18dc08e20ab948f4c7a9f5a204fef0f57b3fdfa061b01c2951539cb70b9a7b1d",
-      "homebrew-extensions/Formula/imap@8.2.rb": "76a6331098fdd26d604057cbb23bc6500da1f6612305dce6d8b6cb4e7e5e3ccf",
-      "homebrew-extensions/Formula/imap@8.3.rb": "3343c9ef79346254533f36af414954773b846112819c631a77cf98a30978f9c7",
-      "homebrew-extensions/Formula/imap@8.4.rb": "50075bc8463a479f583de285de2b1ca9077928038e60b253c6a92c73c4519637",
-      "homebrew-extensions/Formula/imap@8.5.rb": "5dced8f71b112b69d9f174feaa5c431c488d7659e3439a49b8afd30a6848d4b8",
-      "homebrew-extensions/Formula/imap@8.6.rb": "b57946d22e11d38075a660f874590c160b6fa8c3cd4c1de15d69b5e503dae90a",
-      "homebrew-extensions/Formula/imap@8.7.rb": "4c4a7669ac88cf2cb63ed95f0d61efbd67c4a88a8ec2b017638bd8519e50a535",
+      "homebrew-extensions/Formula/imap@5.6.rb": "d6570a3495e97d51c3dff6427ac1fdcbe469b9ff0de480e103b621b02b8bb621",
+      "homebrew-extensions/Formula/imap@7.0.rb": "a6a53086bfc7ebbd66f0324cfa499c09073b2e92f637fe302edeee6941265c34",
+      "homebrew-extensions/Formula/imap@7.1.rb": "60c5898db0763b2b0cb56898ba888348d33ea7a426a77e764f043f49d9734628",
+      "homebrew-extensions/Formula/imap@7.2.rb": "eb26197d6def70cf6435599f7f69d648c521d730c6f13932b35177504d54fa80",
+      "homebrew-extensions/Formula/imap@7.3.rb": "2a1e8a1e48cbaf2a54cc2d3c19ed375fd7a5d6a5a40ad686b65a93a90123c0ca",
+      "homebrew-extensions/Formula/imap@7.4.rb": "24af4523be7b9dc6ad4f35b04958ed9c6383d9473c24ce2ca244d50aeac29ab9",
+      "homebrew-extensions/Formula/imap@8.0.rb": "ea01dff4a28a424380eff718503d44ed60a258c05fd7202ca1ba572ee173268f",
+      "homebrew-extensions/Formula/imap@8.1.rb": "04ad24b94c668b75415d053f4649bfc84c00f7554b969e909cb4f5d712042053",
+      "homebrew-extensions/Formula/imap@8.2.rb": "183d393aa86a5585bb7e972196eb96ee3c55e2e471c489f4cbbdc4f8ed74253e",
+      "homebrew-extensions/Formula/imap@8.3.rb": "66742d6e79cc95b1f66056488262b453c65947beca6ee7fa09c6ee46dbcbc903",
+      "homebrew-extensions/Formula/imap@8.4.rb": "84fec78ce1265d0284c073d203b7bc50b0ce3b458e00c0b0f87ad9303e87f072",
+      "homebrew-extensions/Formula/imap@8.5.rb": "1800e3c80abee355b818595b9b05349672549558780305c4069e974a82beb415",
+      "homebrew-extensions/Formula/imap@8.6.rb": "1cec38712bc2f2d93fd39481258879d72173bd64c506c0654679f9cd3aae2108",
+      "homebrew-extensions/Formula/imap@8.7.rb": "f0a3595118258bd1bd99ce9bb5f2cb97c52ea79c3aeeb90a4fe2d8c29848d18a",
       "homebrew-extensions/Formula/interbase@5.6.rb": "df5db5757b40fb0d35351e4d0bd82860001487a790fe1293db121a62cfb4c5ff",
       "homebrew-extensions/Formula/interbase@7.0.rb": "8220913a138ffcf7c5787825949988786d526214eae6cf04c2e0086895144008",
       "homebrew-extensions/Formula/interbase@7.1.rb": "1c6cb0fc1280bfec65bba08f2be36779579d6b0b22833b5fcaa22cea614df5e5",
@@ -13364,39 +13438,39 @@
       "homebrew-extensions/Formula/memcached@8.5.rb": "806082e45082de720aedd92a83e2e6549396dbc78923d16054c181e1f9d9693c",
       "homebrew-extensions/Formula/memcached@8.6.rb": "674c3b6ade3dbf586e2cae2451d27b2311341b04e178ffd195610472c3816a5f",
       "homebrew-extensions/Formula/memcached@8.7.rb": "84a68e3564627c24be1b371cdbc23a31643241233a897624705ab2b89246c470",
-      "homebrew-extensions/Formula/mongodb1@8.1.rb": "7896e0fd28478fc9c78ed49c6ecc0d48da40a98c974c73a49e8b77811e166217",
-      "homebrew-extensions/Formula/mongodb1@8.2.rb": "813e5f833fdc42960e03c769df2fa0c95bc80be90cd40d6fd68cae2206f43c8b",
-      "homebrew-extensions/Formula/mongodb1@8.3.rb": "0b55fbf5bbf0ea510ec772cd2cca1fbdd81527d5629816be4e540065b5fb12ec",
-      "homebrew-extensions/Formula/mongodb1@8.4.rb": "cda3015ba21a0a2fd5e464af6585ea2a1068e9251fbb31d26d918b8a70e7e7f9",
-      "homebrew-extensions/Formula/mongodb1@8.5.rb": "c7dde98bd0453fb7190ac6329fd1d9561e092da9a07a3cad2f501e2fee285c15",
-      "homebrew-extensions/Formula/mongodb@5.6.rb": "7a6c843fb965730a39afea2dbec24bffa8321179f68217694e9b5186a77f7070",
-      "homebrew-extensions/Formula/mongodb@7.0.rb": "20cf1e4bff6c55c90d3a2831bc75d5d434a9ae74d6a1f4067d04c07dd6d41aa2",
-      "homebrew-extensions/Formula/mongodb@7.1.rb": "f9dfd01b170cdbed4dbcc079a879db1b211f77b289a7f10956100ac2cebe9e90",
-      "homebrew-extensions/Formula/mongodb@7.2.rb": "1cbf938efc2282c7533d20c8faebfd67a2094c48f9ea79072a3dd0caa9f4694a",
-      "homebrew-extensions/Formula/mongodb@7.3.rb": "ccfb538a81a858dc74c8841982d815ecf1a73776e10d16866202f6a610f1187d",
-      "homebrew-extensions/Formula/mongodb@7.4.rb": "7230ce653db53c93dd0bfb6d284444bc2915d54a2c1ed50e74dc0f0f28666146",
-      "homebrew-extensions/Formula/mongodb@8.0.rb": "b96a5fc3075f868c8971032a7f5f7c69726a143e36356f9c28638b2896cd563b",
-      "homebrew-extensions/Formula/mongodb@8.1.rb": "8b8467c60bc9037bc15fb5b7740bf1752e696c6d9937075f6214ce6595abf478",
-      "homebrew-extensions/Formula/mongodb@8.2.rb": "f3178c65df953d732dd0ed16dceb3d4101e51d340bb851fe9fc35b7f9fda35ee",
-      "homebrew-extensions/Formula/mongodb@8.3.rb": "643f3a6d6ae25979eb90c4f023060fee970526960da41e0202a9dc784de569c6",
-      "homebrew-extensions/Formula/mongodb@8.4.rb": "aa7908f71e097130ef8834742cbf9d49ced8d2fe52901d9cfe33bdf8c0651f41",
-      "homebrew-extensions/Formula/mongodb@8.5.rb": "a8fa99b01af697f96b1c81cb28f16d0f295c7b122d5d27d7fa0807953c596461",
-      "homebrew-extensions/Formula/mongodb@8.6.rb": "bd8ca78392ecb235de8fb4ae4522cc821d548bdd5957550a1841e854f3858bec",
-      "homebrew-extensions/Formula/mongodb@8.7.rb": "d88c678d6c29143ff849441aa8f1acd0da3c8df6b6476f45a5e5cfe1c123df0e",
+      "homebrew-extensions/Formula/mongodb1@8.1.rb": "294422ea3f61c267f807d7a7a10733e190c0effa9bef0cfb4ef9560e18656d76",
+      "homebrew-extensions/Formula/mongodb1@8.2.rb": "dc3e76cea65577963f092190c647ca253835714c3b77bd31b72f875a769ebc80",
+      "homebrew-extensions/Formula/mongodb1@8.3.rb": "941d6986aabd0ca79a6676ffa81249094c1a1444a4527105dc1a0a2d37d9743e",
+      "homebrew-extensions/Formula/mongodb1@8.4.rb": "d23475f696402cc60bb68bc7e4e2ebb65b333454d3b66b9a7b4efe39dd96f899",
+      "homebrew-extensions/Formula/mongodb1@8.5.rb": "5d9ec533409f690103d8f4b609fee2fbfc0b3c40bd05b7e23da7d7a5b1979753",
+      "homebrew-extensions/Formula/mongodb@5.6.rb": "8ac9a677594831c1ef605737a95979f9a0cc929fd68fef94c7f4da541d19759a",
+      "homebrew-extensions/Formula/mongodb@7.0.rb": "7eff9b992153e51db47576d83598daa84fefe789fb6a1da9e284dde4d4c68f3b",
+      "homebrew-extensions/Formula/mongodb@7.1.rb": "4d888784386fc2a8e2135eaa77b2acf3ab97990f1359ee79a7c3d675e32daa52",
+      "homebrew-extensions/Formula/mongodb@7.2.rb": "0ae6649679474c3b4bd01e6dec40f16ca260df3a803b31a36f3e5f64d6156309",
+      "homebrew-extensions/Formula/mongodb@7.3.rb": "157e9277b3defa55cd06b28ba34e8d72315e002485f0856b7cb4e9f851fe6057",
+      "homebrew-extensions/Formula/mongodb@7.4.rb": "6b2d2ab5d9da2c800806441f5d30f82420e625405356b85ad55abe7de12931db",
+      "homebrew-extensions/Formula/mongodb@8.0.rb": "f07a73f8a51892cbbb53a2df816c8d143dc17c4dbac2647ec9d5570909ceb2fd",
+      "homebrew-extensions/Formula/mongodb@8.1.rb": "24619f886df85c703d47b6ef92a20ebde4dfb9eb5564a522706e3be30eaa6d51",
+      "homebrew-extensions/Formula/mongodb@8.2.rb": "d4c3567ebd41b8f37969ff47e7eded7b12cd3e7f665254cb0f7e52f4d827b030",
+      "homebrew-extensions/Formula/mongodb@8.3.rb": "4ed0419596639c2114a70fdc2f7678e9bd4f2c764f4f4c8b28c2fe5f4aeaaccf",
+      "homebrew-extensions/Formula/mongodb@8.4.rb": "0cdf1319bde8b5b885e15553067f23a65b076a450dfdfa3c7a715fc5eec9b1e5",
+      "homebrew-extensions/Formula/mongodb@8.5.rb": "e323c67b1aef4f9fa29a59fa398c6ad1b659e04b2306e7468eaca5e848f1d932",
+      "homebrew-extensions/Formula/mongodb@8.6.rb": "6a1ca373c56cd2a47968166e46d71a43fc72597a5a92653c47621e34b614b4ad",
+      "homebrew-extensions/Formula/mongodb@8.7.rb": "30d02363f79b775325d1dd980eaa6e39cac7ca2aece9cd427b01f8547e82b658",
       "homebrew-extensions/Formula/msgpack@5.6.rb": "cf95071d4c2766a0c75b03b214ccdf04dc3c0d386e9bf68a4002e05b5a25995e",
-      "homebrew-extensions/Formula/msgpack@7.0.rb": "5bc6ddf381501a558f04456bb916a36e4edf262e7181cd5b928c44584fa184ab",
-      "homebrew-extensions/Formula/msgpack@7.1.rb": "06167da264438e2ca4566a12a15f87b5abc10569dcbdfeb1c939b843719ace3f",
-      "homebrew-extensions/Formula/msgpack@7.2.rb": "e177101928b7893a85fdce22b0edff98319943e30263b778b26e84fd42bcfe0b",
-      "homebrew-extensions/Formula/msgpack@7.3.rb": "4415a7c34ceb7b9cb0b2a29476cbb7b408c2da747a95f34b26e3400715ed666f",
-      "homebrew-extensions/Formula/msgpack@7.4.rb": "59c55739f38668aeda65570c3f2f9638bb939caf42323b8efe2ead88a08d47d6",
-      "homebrew-extensions/Formula/msgpack@8.0.rb": "ea4d718b3229654b639ce8a09737ec94f6c50d1c6c661829c4500c8c0e16d312",
-      "homebrew-extensions/Formula/msgpack@8.1.rb": "a19869f49e709ce5c1ff4e5a5daf3bef3a5f9daac15829ae693d253a2dfc6254",
-      "homebrew-extensions/Formula/msgpack@8.2.rb": "433022739fb938ba5ebb1980624d054de81116000cd8d0fc7722b3ef2346992b",
-      "homebrew-extensions/Formula/msgpack@8.3.rb": "4a9861860949c6b88473b5d86d35f1e71f61ad910d665fc739d5552a7a30d799",
-      "homebrew-extensions/Formula/msgpack@8.4.rb": "e75234a5c6ca935a43a496e107ec755521defc2cbc1fe0fb19209519d8ed03c0",
-      "homebrew-extensions/Formula/msgpack@8.5.rb": "2a277929d5895534a48c4a3e609abb284d23b485386e46aeb83d6f933f1a72ab",
-      "homebrew-extensions/Formula/msgpack@8.6.rb": "7b3ad359ee635417cb00706f31309a0a2e92709d462a93f8d415353c1351f897",
-      "homebrew-extensions/Formula/msgpack@8.7.rb": "97b45b2cfed04c172e7e2c125171b86bb249b4414d301487c1492a957ab30d0a",
+      "homebrew-extensions/Formula/msgpack@7.0.rb": "3a6556914a11d27628c1fab40e7c22bd8ca5ea286956915d1d91923124a424f0",
+      "homebrew-extensions/Formula/msgpack@7.1.rb": "7a2d0d01b32d80b888ca83e4e36bf755f2c3c6f26bc184a3249256f91159618a",
+      "homebrew-extensions/Formula/msgpack@7.2.rb": "321bc3b97de2d7f807afe32801be6a87191cc22e4c32f74237007ca945437e77",
+      "homebrew-extensions/Formula/msgpack@7.3.rb": "25684b245b100d79f6bde0718999e87754eb09b2b15202a5e09dac952a3f1c7a",
+      "homebrew-extensions/Formula/msgpack@7.4.rb": "e53377edbcaa736a2469a3bfa6055340d76eae84f056cbcab16cf18d8d4cd74f",
+      "homebrew-extensions/Formula/msgpack@8.0.rb": "16c349c0a0628eb0e0a78dca5a5f95b743e6ed7fb8e16258e0cd4ac3ac67ba06",
+      "homebrew-extensions/Formula/msgpack@8.1.rb": "7b242af688d8514552f59c2efb839dfa3382192c33fac44a4e31636d0aa546d4",
+      "homebrew-extensions/Formula/msgpack@8.2.rb": "26389ebeeb39c7ba6e3f91fb4b09e39cb1a08bb2e4649cf0e905107f8312aad2",
+      "homebrew-extensions/Formula/msgpack@8.3.rb": "656cd03af6744fa2108187cb9dbfc523595a29e896b1ef1492f0e8dc1a11c988",
+      "homebrew-extensions/Formula/msgpack@8.4.rb": "7b7cd49d68218d1117e3adfbbaf958be19dcecf8b3ae8d200e04b1b1bb08e5a8",
+      "homebrew-extensions/Formula/msgpack@8.5.rb": "c8adf4414c039cb85a4a097c5ec95001e25d552ae9ef0cbdf5365d11fbd94a64",
+      "homebrew-extensions/Formula/msgpack@8.6.rb": "0d1b11f9c2fd6e8f721212b43b85664e0415e3918daf157d32c0045ba45286e0",
+      "homebrew-extensions/Formula/msgpack@8.7.rb": "ecb957682c551c0b4878e12c74dc3083a04c66568f10a758135d1ab269cde1f2",
       "homebrew-extensions/Formula/newrelic@7.4.rb": "c56bc16cdddb210ae98237ecc2ed5af2e47f000aa29a48c7da558de6dcfb967b",
       "homebrew-extensions/Formula/newrelic@8.0.rb": "37796abdee76dcc461825b4cdb09454f4e67e41b6020d52cf6349e24c492c5a2",
       "homebrew-extensions/Formula/newrelic@8.1.rb": "c840e2ae50699dae8e3145b5d88785db57a657b12b9e76a7c03195023f0d50cf",
@@ -13466,20 +13540,20 @@
       "homebrew-extensions/Formula/pdo_sqlsrv@8.5.rb": "97aa9be72919de3a32f640f46a690ecd468b62bcda0a770d0246d70813ec3a84",
       "homebrew-extensions/Formula/pdo_sqlsrv@8.6.rb": "3d0fecf24e1d88d6375dfcd593c47288aad6a19dc41b653b4e54d0b8bf5774c2",
       "homebrew-extensions/Formula/pdo_sqlsrv@8.7.rb": "2f4aa226acc08af7df295863ce121c1f5ab90cdb3fdd6564da98283b9b90e46a",
-      "homebrew-extensions/Formula/pecl_http@5.6.rb": "6a988c3acc29edbabbf26e2f7fb4477847c775a971f2c19155fe0d84b9516a5e",
-      "homebrew-extensions/Formula/pecl_http@7.0.rb": "6fff2c217a9de0df0d9a610060696e23d4ee36c55dbd68c1d37c2b7879ac1913",
-      "homebrew-extensions/Formula/pecl_http@7.1.rb": "2a2d54afde870b4a19427b9e37001000edbdc51c084723286cf9e3a945ea1123",
-      "homebrew-extensions/Formula/pecl_http@7.2.rb": "76bbf71e96b806a51cd03b6f796a8d565ae95dc12a9834f728776928976495f2",
-      "homebrew-extensions/Formula/pecl_http@7.3.rb": "1a9c548eacc0c3f1c35d628ff80c68237beb8cb658970653b56743052e73ebdf",
-      "homebrew-extensions/Formula/pecl_http@7.4.rb": "fc12130559a60a3cbb7527b15b2522dd0d5e4fff31f4fe160877bdb2de56b9bd",
-      "homebrew-extensions/Formula/pecl_http@8.0.rb": "fc8cc885bf356603caa2e1e8b7b06091dd93dc97f2bb98696b14a8ab1fe73bd7",
-      "homebrew-extensions/Formula/pecl_http@8.1.rb": "a8c4e4f837c1da87998b3fefacef4a897f7269156c3e41b191390419ac77add5",
-      "homebrew-extensions/Formula/pecl_http@8.2.rb": "b4ae38e405c9839b52236e2d20440606288a4f27b5e0db14693655015f7da8cd",
-      "homebrew-extensions/Formula/pecl_http@8.3.rb": "d7d8302fe13d2911417348cd5cb504905a4ca14c0a45721e0a0573ad62074bf4",
-      "homebrew-extensions/Formula/pecl_http@8.4.rb": "44b57c6e91564d48ed2880e1e267eac7fed883ce8c2525c611e455394921fc22",
-      "homebrew-extensions/Formula/pecl_http@8.5.rb": "c3b8eca974ffb05b9844cfd052fba071e83d338dce9f96ed3868a764e5467e8b",
-      "homebrew-extensions/Formula/pecl_http@8.6.rb": "0ff5599bda6f363464249ab32e214c5321185b15ba2a5e7b96cd92fe85ee69e1",
-      "homebrew-extensions/Formula/pecl_http@8.7.rb": "6af78b983131aa5a3dd32228b47bc9cb191414a86273115121a1d97b25e13f07",
+      "homebrew-extensions/Formula/pecl_http@5.6.rb": "52fa73e780c5efe4e4af09891faeae409833fa166e8d8f8fde591291ce03a3ea",
+      "homebrew-extensions/Formula/pecl_http@7.0.rb": "d7abe89103a84394f2527392853ee92344f76c5ca9dc91432b33b05a8d20717a",
+      "homebrew-extensions/Formula/pecl_http@7.1.rb": "3bf831e6b96e67f911d518d0c2d41951911cd1281a19d45981b54743a8a3af4e",
+      "homebrew-extensions/Formula/pecl_http@7.2.rb": "27f6e5c4b95780c28cc7925c166c37a6d01a1c65fe3cb07334439ddc3c1cd408",
+      "homebrew-extensions/Formula/pecl_http@7.3.rb": "15e7eca513e122b2bfa3084024a0f9cbc80c96b9f9b3fe7b7c77325fc44c6d11",
+      "homebrew-extensions/Formula/pecl_http@7.4.rb": "c334cb9a97d15aedf4d16e6a6634c55a5e4f1a8132c1e2db5cdd770afb03499f",
+      "homebrew-extensions/Formula/pecl_http@8.0.rb": "364883501d55bc0c7c713b5c6f3fbf80eae80935c5c717be9be310150a5aef34",
+      "homebrew-extensions/Formula/pecl_http@8.1.rb": "d7bd18a69a13ddec38a396cac0eee368ea588532d1fafa2ce30b809fa5fef7e0",
+      "homebrew-extensions/Formula/pecl_http@8.2.rb": "faee2bd40c1b1d60ac9d14ac10c06345acfac925919859fb166178e7e3e56499",
+      "homebrew-extensions/Formula/pecl_http@8.3.rb": "d5c850ce0adeb641677c3babe7d38734d3097cece7e49b2dffab271944678676",
+      "homebrew-extensions/Formula/pecl_http@8.4.rb": "79e1dd4a29f21edf954fd2868f5e2dc9d29c046b2f4f9ad400f86aa7612e4069",
+      "homebrew-extensions/Formula/pecl_http@8.5.rb": "fce62eb331af24d252ba55bb4996d8da7d6e4a18b06ab144c9421dff0cbdcb58",
+      "homebrew-extensions/Formula/pecl_http@8.6.rb": "1b398e8b08165ad129fb40e8ba8f78bf034bae88fa3e16fea19694fc3ba5b540",
+      "homebrew-extensions/Formula/pecl_http@8.7.rb": "623126732a14d0bb7a5b819202e1db5d23c3d62ca8ba911238e8346942c613f9",
       "homebrew-extensions/Formula/phalcon3@5.6.rb": "a0b0a8c4c7ea85e9543d850cdbd7db8e3ed0a27aa345c92434cf8ee0129fe6a8",
       "homebrew-extensions/Formula/phalcon3@7.0.rb": "d7225d50f7c84f0131b6e5447c83c0e203797929c001a61183aeeec1f6a8872d",
       "homebrew-extensions/Formula/phalcon3@7.1.rb": "90f851f5b48339861ad2435770c8a0c8d1011e28aeb8ce413356b0c7ec11cb29",
@@ -13488,26 +13562,26 @@
       "homebrew-extensions/Formula/phalcon4@7.2.rb": "20afef387d8a4789a8f3eb3c282be9709b3b3adfd514b5a225136c514817fa17",
       "homebrew-extensions/Formula/phalcon4@7.3.rb": "7eb3982069df2fda70b7d7f941ba9e1abd640159b1394b02b96af559566362e8",
       "homebrew-extensions/Formula/phalcon4@7.4.rb": "3cb82ebc4ef43adbd06fdabd38a3ded49a6ae180f1ed4d21e46d9ca9fb7446d4",
-      "homebrew-extensions/Formula/phalcon5@7.4.rb": "47b312b384ae295117f172c132cf45be7cd719649ec6385f5f30cd284adcf9c4",
-      "homebrew-extensions/Formula/phalcon5@8.0.rb": "5529e31f507af4328b6581f6b40f995baddd573b55e362f39f6058f0e822d326",
-      "homebrew-extensions/Formula/phalcon5@8.1.rb": "0a174212ba5656d9d6df2fcf860be465217966f41894afb435ea527b91aea2db",
-      "homebrew-extensions/Formula/phalcon5@8.2.rb": "f128db3b19cba8288d5e0fbf8e15967b6000883bf33e288787b6ee7da3353041",
-      "homebrew-extensions/Formula/phalcon5@8.3.rb": "d2f0dc3393504eda918f44cc0f14c6c99d0757ee4c5a14a96a8d0cad2fe77979",
-      "homebrew-extensions/Formula/phalcon5@8.4.rb": "a26aecf4f091e1bed19a1bc13e551ac679a75c3cf73138472b7bc7fe6e58719d",
-      "homebrew-extensions/Formula/phpredis@5.6.rb": "739117b0c4ae6a2a2c0e43383c832d2c855139e5e22665754f1ffc37b63db8cd",
-      "homebrew-extensions/Formula/phpredis@7.0.rb": "22149ebeae201dc37fbdbb252952881df209d9f78707f4975d101a36b8e639af",
-      "homebrew-extensions/Formula/phpredis@7.1.rb": "c1c3001843165e40de79205ad032d44bfd6f0a39ff22e63e041d46d08b10ebbd",
-      "homebrew-extensions/Formula/phpredis@7.2.rb": "a8787f0e28b5439e7f1179a2605a7545a58899b2ea28fb846658775e909f2038",
-      "homebrew-extensions/Formula/phpredis@7.3.rb": "46c54760f4f49683e960c0dff07118fde5e407b60e5647cbe8dd05fbd42f176a",
-      "homebrew-extensions/Formula/phpredis@7.4.rb": "7d03eb082e5ed858dd283644b7fb7d21e670c2105c459a777de754d27f08efc9",
-      "homebrew-extensions/Formula/phpredis@8.0.rb": "79f0d277f307da0e3e891caa2d6f26f4ff499bcd15774ec447d6c56d34a9a3c8",
-      "homebrew-extensions/Formula/phpredis@8.1.rb": "81ee2f786d4c500e877ac362f2d602cfa8348214aad2c80c0834e5afbf694418",
-      "homebrew-extensions/Formula/phpredis@8.2.rb": "bf9459700d44200253b6338f262c085ac6e74f66ec81d0ead02fa3c216dd2d83",
-      "homebrew-extensions/Formula/phpredis@8.3.rb": "c679a8536ef7dcee1d4bbf719834100cce58d8965dc7ec84b5fbc9eac76fe482",
-      "homebrew-extensions/Formula/phpredis@8.4.rb": "c7d1517f35faad10fb6318b0b8d7349f64cf4c8fdabbc650982e83455354e28a",
-      "homebrew-extensions/Formula/phpredis@8.5.rb": "af5e431bad8d52d280bb856e2b3c00d09f2a184e551ffa54f39bbb3da32146c5",
-      "homebrew-extensions/Formula/phpredis@8.6.rb": "1727afacdf45d2ac06b91fdae611766bd5c46e33686f062d17b8a00628f06841",
-      "homebrew-extensions/Formula/phpredis@8.7.rb": "ecd5ead17b8fdcedec13d33444294b139f2e74cd88ed78afc245f1c7e286b3e1",
+      "homebrew-extensions/Formula/phalcon5@7.4.rb": "4605b06a67e54a7e90ac1e9b69b79fbafa8adb991941f03af2fc2dbf7e8d127a",
+      "homebrew-extensions/Formula/phalcon5@8.0.rb": "08a5f07e5b9a9897de3170b34941d66e9a27be88c0de523fe18ee5fbc0572147",
+      "homebrew-extensions/Formula/phalcon5@8.1.rb": "357609b86398fc3969e666f4696a8094779433270781893da2192dbf3f84a810",
+      "homebrew-extensions/Formula/phalcon5@8.2.rb": "274dd4d5518332e5e71c91452d023134a64f81982a920e3a42cd07c9c633757a",
+      "homebrew-extensions/Formula/phalcon5@8.3.rb": "4703a600f5e761af6706835aebf6f6dac42c35c4f9079e526e0eebc539e041ba",
+      "homebrew-extensions/Formula/phalcon5@8.4.rb": "a07e38581bbbff3f3b7c32ae9ac75396c9796d0cb0d8a2609814e2ff461e8423",
+      "homebrew-extensions/Formula/phpredis@5.6.rb": "656f1491091d26d8193d477c33e524f9453c1864bfb71abf236471104706a4c0",
+      "homebrew-extensions/Formula/phpredis@7.0.rb": "53e8edf39e2342b5a93d13aeea2ccfaaff5aa8e53a4252e07562edb032300d92",
+      "homebrew-extensions/Formula/phpredis@7.1.rb": "aa78a5cb14acecc20292f5b6c964d4b0da4a21be31f477b01465dc235cff4338",
+      "homebrew-extensions/Formula/phpredis@7.2.rb": "de612435d937ed66556ff43443a0e02055017ed2fac0142611e61ffb001bfe38",
+      "homebrew-extensions/Formula/phpredis@7.3.rb": "9b9f7662146047cc22df082622664d18ce3012e5a5ca71dcd14b60b0f8b28322",
+      "homebrew-extensions/Formula/phpredis@7.4.rb": "bcd065816e9b13f1fb7158321ff655d931ea921df9722e300aca83b6372573a1",
+      "homebrew-extensions/Formula/phpredis@8.0.rb": "653249018d9c324fcc9ac7e85986c1eeb6026e086dacb7a85ffd563cd9f830d6",
+      "homebrew-extensions/Formula/phpredis@8.1.rb": "9873c62d60350e36450d26edd6592c63657e7d4add5c272ed09cb84af8a80e8e",
+      "homebrew-extensions/Formula/phpredis@8.2.rb": "1dc29649bd9b2be5b291d648ca935503a919c3f4437ff8ae3713c8268560c010",
+      "homebrew-extensions/Formula/phpredis@8.3.rb": "b5f653b78ecd268f4a41f7d5444d9e8144f5267a15c6bfe5e977950a2e2a1f1d",
+      "homebrew-extensions/Formula/phpredis@8.4.rb": "339bb9c1718b2b4ba23386b45086fb11b2509b8a055a463f283e307735a97fcc",
+      "homebrew-extensions/Formula/phpredis@8.5.rb": "37fb7e9cce90ffbf3eb3af763fe542e76362bd8a4b6999cf623d76d48cc2fb4b",
+      "homebrew-extensions/Formula/phpredis@8.6.rb": "080bd58b6dcdb3f92972fc16f7687bb5e0615df0a88e24d582b1abe4256ab178",
+      "homebrew-extensions/Formula/phpredis@8.7.rb": "1e87543243a555024ba1e6664475be70a684208e3a260de4664bcdeb65128bb5",
       "homebrew-extensions/Formula/pinba@7.0.rb": "162ff8c5d16d4058766bb124d9b65510ca4f995bc228a1a2f03b58d6a8c1605b",
       "homebrew-extensions/Formula/pinba@7.1.rb": "11e2b9050d8a3632b497b7b26b52d59cb0bbe37353f1e287a97a3d16b2e0280b",
       "homebrew-extensions/Formula/pinba@7.2.rb": "d452239b50b4005af6d01c58a570a1e2e4f2b52bc2d3a83387d74f9a937f9970",
@@ -13527,20 +13601,20 @@
       "homebrew-extensions/Formula/propro@7.2.rb": "29daa1b3157c10088ba653221a5bb29b8ca3a0f11c173ba6c319f34730ce05d0",
       "homebrew-extensions/Formula/propro@7.3.rb": "8edf74b07f5e6ab6c27c8a39b036fc8f7e8779696e2b5883b91611a298824fe5",
       "homebrew-extensions/Formula/propro@7.4.rb": "9d2167190f99b325318d2784348f5844d32502935773dba9b0cbd6472779be47",
-      "homebrew-extensions/Formula/protobuf@5.6.rb": "542a9200b5f71bae734d29048665713f27187c2033268bf833f8470c299bf4ad",
-      "homebrew-extensions/Formula/protobuf@7.0.rb": "6d418d2983e9c267cc20db95d9138c54f4e6f9a362e200c418237b384984733e",
-      "homebrew-extensions/Formula/protobuf@7.1.rb": "cdcb1eb1a45c132aa6ce9a549df3e996062422c7938d38c44503356f0b818cc3",
-      "homebrew-extensions/Formula/protobuf@7.2.rb": "5e2632268456e8a5e33a2fc4c54abe4851326b9f481f58acc64d1d48762944ff",
-      "homebrew-extensions/Formula/protobuf@7.3.rb": "c562d077c36bbdb448c9ced43339c5a5ba0f1c862f89d6454c8e6d967a18b2e6",
-      "homebrew-extensions/Formula/protobuf@7.4.rb": "a38a09f3f1f4da3f51cf782a29b060bacd912a74089a2e4413849310854b13d0",
-      "homebrew-extensions/Formula/protobuf@8.0.rb": "8b257fac27fdd8f8a4b7109748b5dc242e1a9d3a1f7f25f3db4232c62980288d",
-      "homebrew-extensions/Formula/protobuf@8.1.rb": "74f513dce518929492c503e62b7bf6703bdacb22b1d6885b594f1fc66da5efe4",
-      "homebrew-extensions/Formula/protobuf@8.2.rb": "4598543ecd5a6d2b12ff116c2822a1d115fbd593afcee5b562f4c57e5226d07e",
-      "homebrew-extensions/Formula/protobuf@8.3.rb": "66890138491d04805a9ad270e957f83055dd63406b9c744976d6cd2ea20cdef1",
-      "homebrew-extensions/Formula/protobuf@8.4.rb": "75f1e087a69bc8d87edac6ad020cd22224d5863c07c47ef6fe1887a017f177fe",
-      "homebrew-extensions/Formula/protobuf@8.5.rb": "996c3808808039398744c0e787121ac31fc3bea5dc35b2e614ad109a518bfb48",
-      "homebrew-extensions/Formula/protobuf@8.6.rb": "b04f2aef54b9637333e70bbbb7d4bb397b1a77d889564dd08343e2644bdb91a0",
-      "homebrew-extensions/Formula/protobuf@8.7.rb": "e64cffac13ba16d6bb02347c80afb65bb3b59476c8ba9f2ae303844bb45a0e26",
+      "homebrew-extensions/Formula/protobuf@5.6.rb": "a999f8dd3e5ab2989fbc006920ec3ae399a8b648a3249f3be862494cc89d993d",
+      "homebrew-extensions/Formula/protobuf@7.0.rb": "f6cc19c549dc417b78de8547df746f8443192ff5922826962401c3dad7670d9f",
+      "homebrew-extensions/Formula/protobuf@7.1.rb": "3031d519461d20b1354ae6fbde0af38c5a990718c17e0e6e20674be7b99ee6fa",
+      "homebrew-extensions/Formula/protobuf@7.2.rb": "37e38042613e4fa94a8c1f41eb83abca927c88933bdbb0bae10b24888e2dd54e",
+      "homebrew-extensions/Formula/protobuf@7.3.rb": "df1da75a4d6113690413c483a8f22bda3b4c8be2b735c68db70ca631498ab673",
+      "homebrew-extensions/Formula/protobuf@7.4.rb": "62d7fec73b2604c72e05ca7dcd889c3ce34077405fdc8ef1639f29065418f9d7",
+      "homebrew-extensions/Formula/protobuf@8.0.rb": "8415dbafd3efda7db0c1f0ec8d8cc6faebc1420d2544c6781476af7014df5e15",
+      "homebrew-extensions/Formula/protobuf@8.1.rb": "78ba0fd0c5d7ff05009b6058e79d9263e7692ba9052fcbb0912549bac4fc2b61",
+      "homebrew-extensions/Formula/protobuf@8.2.rb": "f6cdc88fcdceee47301e472ec30c94566d871507e58336ec9fdeff3d55f508c4",
+      "homebrew-extensions/Formula/protobuf@8.3.rb": "0d34a9d2f30aa6e3c73557319dae969851d6b09a55f4ce4530498210a3f652a0",
+      "homebrew-extensions/Formula/protobuf@8.4.rb": "2299fcc551b18de74197de9d9c32e5faa897878046b6e74e70b958007fc0b2b7",
+      "homebrew-extensions/Formula/protobuf@8.5.rb": "70a930c13a77cda02b5af6d13f23640a77c020aaea906734f6f3bff1d1f19462",
+      "homebrew-extensions/Formula/protobuf@8.6.rb": "c92e0a1d35eb2bce713baf6a50abe96cd33e2ebf09b3677b14b5b3ad31fcd483",
+      "homebrew-extensions/Formula/protobuf@8.7.rb": "897cea94956017b078a6070bcd51afa21b9ba5da59910f78d84f494da937e10b",
       "homebrew-extensions/Formula/psr@5.6.rb": "2f3535059145f407ec192d5d9c33d10ed63c55f6916d3e50214adf7c11c64d0f",
       "homebrew-extensions/Formula/psr@7.0.rb": "c7fe18c003a3208305159072871442562e961425edbe2042e7dfefb11e312ea5",
       "homebrew-extensions/Formula/psr@7.1.rb": "32f753ecce37072f34b40b1555c90949d0876b7335e820d8cc4ed2f033b06745",
@@ -13568,7 +13642,7 @@
       "homebrew-extensions/Formula/raphf@8.4.rb": "64df910364e909506190869cebc3239ff720d0d300188afb9450c20b08d71b45",
       "homebrew-extensions/Formula/raphf@8.5.rb": "65a4f4296ca3b78adc1febf32d37c812bd5ffb6bb52de026a50f2a4e331d79ee",
       "homebrew-extensions/Formula/raphf@8.6.rb": "eeeccb98e8c6ffed4a26c328c0ac837cab49b3a067d80aa9804a8272f4fc2c58",
-      "homebrew-extensions/Formula/raphf@8.7.rb": "27287ca86162aa356af5bae09c22227f8852103f53c8661e48fa7a46346e337b",
+      "homebrew-extensions/Formula/raphf@8.7.rb": "7d27172109039510729405a68a050a8836491ef77c27bcdbfc092cfc0b2746d8",
       "homebrew-extensions/Formula/rdkafka@5.6.rb": "42afed34d59cdd36d7131db92da819351febdbbe33011df4b28005fa00b61291",
       "homebrew-extensions/Formula/rdkafka@7.0.rb": "41fe7bf970f6582c5abc3ea7baa8e451623fb2cda0b07b008dd56516c34456f8",
       "homebrew-extensions/Formula/rdkafka@7.1.rb": "6b31d80fb3aa23d92a455b05e124dc8f2cdc3b332f4e6ede729e377a6f7fb410",
@@ -13661,24 +13735,24 @@
       "homebrew-extensions/Formula/ssh2@8.5.rb": "dc8ec1162dbfda40a6d4a6c0306923df08f731f938ff3a5d3b43cc76ec537b3c",
       "homebrew-extensions/Formula/ssh2@8.6.rb": "4349ee611b06fa2eb39adbc35a4a77056efa7269a5e556cbb08a16e7d3fe8149",
       "homebrew-extensions/Formula/ssh2@8.7.rb": "19b98f44fe05069836fc0ff75ccb55fed5c8cc329c076e827cce9dfc6f6bbfbc",
-      "homebrew-extensions/Formula/swoole@5.6.rb": "346747a9bb390a4cef7eefc39c6a28f2cb8097b41cd494ed8d809c70daa99d9e",
-      "homebrew-extensions/Formula/swoole@7.0.rb": "f274e1a20c73e634e2689090c59f274d35db37188dc0756f371e27adaaf66e96",
-      "homebrew-extensions/Formula/swoole@7.1.rb": "1e55be6723c81f11e6fecd081111dea1dcaf4e7d6e57b59125d2949bf193d7fc",
-      "homebrew-extensions/Formula/swoole@7.2.rb": "213bae1473025368c06f88685d3683d909a2ddc0d9aafaaf9e1b9fdb0ac3c10d",
-      "homebrew-extensions/Formula/swoole@7.3.rb": "3eca2d3d94eb4b8f4f383ad946f66a55461ba8763c982a9282dd8fca7a08fa30",
-      "homebrew-extensions/Formula/swoole@7.4.rb": "efbeba1aeef9ad26f85d58e6abd1baa09eda37c737934123393addef4d13a352",
-      "homebrew-extensions/Formula/swoole@8.0.rb": "da7ab2acf0f72fb7dd4507fa66a6cb2edf3368c117e80c2a84f3825014b818aa",
-      "homebrew-extensions/Formula/swoole@8.1.rb": "e86e491341a4096bc72946b42909a8f78aa470ed208bd7deb62709c6a8986626",
-      "homebrew-extensions/Formula/swoole@8.2.rb": "21c21a214dce879762ea306acf63b54d47475b839eb4effcb30ad13c06f3c395",
-      "homebrew-extensions/Formula/swoole@8.3.rb": "045cbf0928446744031e603f8a7489228f4ed8132c41a6649afd7824ad3d7f37",
-      "homebrew-extensions/Formula/swoole@8.4.rb": "9d71e24387852722dbbfe090d12b448092ca5c096bcfa6e12baadb9ff92b728f",
-      "homebrew-extensions/Formula/swoole@8.5.rb": "cfdd45d1a9e8b269a3968cd910713d7180999cab0059beef1ed78ef956cd64cd",
-      "homebrew-extensions/Formula/swow@8.0.rb": "b9f9b8c64fc857adc70df0f02e00d55dad4d14bbec0e3f33f4c0ae2f106e7949",
-      "homebrew-extensions/Formula/swow@8.1.rb": "0810f353cf1a92fefed3a3854c22f2bfb7d812cd22b6d508574fe139a7ec4ebb",
-      "homebrew-extensions/Formula/swow@8.2.rb": "1cef7cadb71f404244436138e3d2e7227cd40ad7738d26525586b0062d380b1d",
-      "homebrew-extensions/Formula/swow@8.3.rb": "cdaf225bc73d2c32a9cf3e46cbb396ea9c45108409608062f9a000473ba0dcdc",
-      "homebrew-extensions/Formula/swow@8.4.rb": "08ba8a39809d6701977059a980dbe6ab7a92fb34fdb6a833c5f0a5512567730d",
-      "homebrew-extensions/Formula/swow@8.5.rb": "6366f45610ace2b8ea430074682c1e641839212923a2b77958f8f1cd6d3c28f4",
+      "homebrew-extensions/Formula/swoole@5.6.rb": "c2f50c1fc598abe148c997cdcf97d022b1670617b99232596c21da8e07cb9d27",
+      "homebrew-extensions/Formula/swoole@7.0.rb": "70bcc4f90b6fcacc63351231609059a732ba17df2c345dbaefada86f45cdfdec",
+      "homebrew-extensions/Formula/swoole@7.1.rb": "750b05b114940daa7f9acfe93644d9ca1ba61b79b9f03dbec1835d938de14125",
+      "homebrew-extensions/Formula/swoole@7.2.rb": "04aeff3929748cc433c5836cb9b0fdd5d9d9381484e59e312c138e961fbedca6",
+      "homebrew-extensions/Formula/swoole@7.3.rb": "b063286e0ab65bec8e03a08353c2a17eb64b2a482d53b8e80f69c2ce2469ca60",
+      "homebrew-extensions/Formula/swoole@7.4.rb": "833e9bd937acdb10ac4d079fceafc920d7e25ee2641f379fcce33936e2b3407a",
+      "homebrew-extensions/Formula/swoole@8.0.rb": "3d0dfe98f74864bd1aaa728da155186a6202d67cc83a5f2e87b3c1fde2507c82",
+      "homebrew-extensions/Formula/swoole@8.1.rb": "74320bfebeaa35981c76fe05ddde47861243979c4d6aef8658f0032836bfe4a5",
+      "homebrew-extensions/Formula/swoole@8.2.rb": "b95da6f690e01393dbced5e54b3e0090d5fce2551c1e04863a18650d2ea58754",
+      "homebrew-extensions/Formula/swoole@8.3.rb": "8746538e8715409f8d670cfb97fb2d885194549f3637a90532d1f96a6eab8588",
+      "homebrew-extensions/Formula/swoole@8.4.rb": "e3f0ded3c04864f0a23b5974eaa0a5aa342ba82f2d779902c962bc509c74eb6c",
+      "homebrew-extensions/Formula/swoole@8.5.rb": "ce8b3963b49133a6129a555aa56bae0ada570ecef730d21bb30d119854693d47",
+      "homebrew-extensions/Formula/swow@8.0.rb": "47ba64876bf67ef2dcf11ff5714bcd848331b02bc1ac60c0850e1cef32c8f662",
+      "homebrew-extensions/Formula/swow@8.1.rb": "3ce94c2ac0e222dbcfb5006a2aa6805dba61c1b45721a44fb49f1b85444ab273",
+      "homebrew-extensions/Formula/swow@8.2.rb": "4c0222bde7496b491e22f6eb73be7750d1242831bc2aaa7dfb20a776cc4c493b",
+      "homebrew-extensions/Formula/swow@8.3.rb": "15cd82475095afd968bc06112b60530384743ebf36b1b202d210cd3541463758",
+      "homebrew-extensions/Formula/swow@8.4.rb": "b21b8e83f3f7492931f3b2e9b9687196cfdbf3d592535c30b484a11cca0ecc42",
+      "homebrew-extensions/Formula/swow@8.5.rb": "338d084d07bf0118415a61d82e021332b421737e56f9240a9a5c8492b1086e03",
       "homebrew-extensions/Formula/uopz@5.6.rb": "112958c61569e27a67994ecfe334690b0ebbdaadc548b10d3e8af954a8435a80",
       "homebrew-extensions/Formula/uopz@7.0.rb": "c11bbf6d0c3f2d32470959a12f2bd3c6bc059fb742069b9276aa309261011ee6",
       "homebrew-extensions/Formula/uopz@7.1.rb": "f1628dfb1333ee2916180be3d147c0cb365c1cbb2737fa27693084e1ef0cdfdc",
@@ -13734,19 +13808,19 @@
       "homebrew-extensions/Formula/v8js@8.5.rb": "e25a92d22cbf0ae9d1515adfe19a915b705982e493b840d862268063a80c60a8",
       "homebrew-extensions/Formula/v8js@8.6.rb": "e5e79ba92caf6cc5c8ccaceba9ab356f82b154d49c401dc92c98f0d4401e1b11",
       "homebrew-extensions/Formula/v8js@8.7.rb": "0e4aa9d6d073952b0580b1b4bc1d3122b15c0707bf38699c218ca45d579b384a",
-      "homebrew-extensions/Formula/vips@7.0.rb": "612b2ac88630b5ab0edbdcb198a640dd69db7db47bbb8d1d577de590133884f2",
-      "homebrew-extensions/Formula/vips@7.1.rb": "87bf3c62023e9067e10f851f69166ffbe94454e81f6800ef7bfcb761eb728c5d",
-      "homebrew-extensions/Formula/vips@7.2.rb": "4bd8134ad1cf3caa69e0382ffba4a2260bb9a2df4804af9315bff05a797e72f2",
-      "homebrew-extensions/Formula/vips@7.3.rb": "2ef7eb486bcadf87d61ee2aa64f09c58b3ee29e6d13b192a71f65684d543e75a",
-      "homebrew-extensions/Formula/vips@7.4.rb": "ca9fd466741bb5a646cc3fd2b9910e6ee9b8c321d13e069c825c4e41a5e1e8a9",
-      "homebrew-extensions/Formula/vips@8.0.rb": "608d6a2301cae0d657ba64c2d0baca8cba8063d2397ef187ed09d2d8327fd6c7",
-      "homebrew-extensions/Formula/vips@8.1.rb": "d0e984bc56290304ab8fb4172ebd6c729f776a3dec82279137ab0896709f612b",
-      "homebrew-extensions/Formula/vips@8.2.rb": "e729f5cde3159d38cbbe0ee61df46939455f6a8c2b3f09df18008f308703af26",
-      "homebrew-extensions/Formula/vips@8.3.rb": "a02997f12334841ec9e08d110b4192fac58f61dab3ebbb89c4d1f6c7897d1df3",
-      "homebrew-extensions/Formula/vips@8.4.rb": "ca00c1da132b6bc8bae5885883b74ed8e167cbacc87305ace436996356afcddd",
-      "homebrew-extensions/Formula/vips@8.5.rb": "40bd42d2d0eb8622347e108dab495953db2d4df470d50c87fffe3931ca18f93e",
-      "homebrew-extensions/Formula/vips@8.6.rb": "d6c2701e99e482302351c2fbba3fd9f9707da63cd30a6d64bf2bdfc867608ab4",
-      "homebrew-extensions/Formula/vips@8.7.rb": "3294b142f378bd49145fa849a5e28ee974d58e0a7b0f4260bdafe62baed95475",
+      "homebrew-extensions/Formula/vips@7.0.rb": "8820fd2a4cd3d8f3b17d7c510239da679aa82deb37388f3ba91acfcf64a9c98a",
+      "homebrew-extensions/Formula/vips@7.1.rb": "9565d5263b472af1074f25a6766c4380bdae1163fe5c717d351e8354542dae50",
+      "homebrew-extensions/Formula/vips@7.2.rb": "52708c79995dcce1968f588bb1388fcedc3536c2d2a8b1708888a8104188a325",
+      "homebrew-extensions/Formula/vips@7.3.rb": "f3f6b64160db5bd907e98d0b636b75195a33f81e5e504a2ceea5501f8ee6ad76",
+      "homebrew-extensions/Formula/vips@7.4.rb": "bff213c8031c19850dd0ad27ed0323056b3c95837377a935d380a0d02ba7f059",
+      "homebrew-extensions/Formula/vips@8.0.rb": "27f6759bec1d5e1ad2a26038a89352efc2bf5e4a2dea17595b637fb693241906",
+      "homebrew-extensions/Formula/vips@8.1.rb": "f0367d00cfb30710dcc6bac07afa0151e7a79c611f6a13217a08db821ba5b721",
+      "homebrew-extensions/Formula/vips@8.2.rb": "8321576dde7498052a2ed82b962f2b1ecd7d434121c1a7d84afe6a892e7613a2",
+      "homebrew-extensions/Formula/vips@8.3.rb": "292e1587580aecd49adac76d97f554f1d0653743caea59c1cfcc58d78335e634",
+      "homebrew-extensions/Formula/vips@8.4.rb": "4a59f764f134bb92bdccb640eb4bd43405804cbc0e4979bc05c07e1de5c686d8",
+      "homebrew-extensions/Formula/vips@8.5.rb": "099bd9200402a3d746ac2d39684a849270c31a1a650235690f3278525a58d483",
+      "homebrew-extensions/Formula/vips@8.6.rb": "498203b15dc6825dbb59062326592caa6d118cc89e18630d12b03b240010d9ee",
+      "homebrew-extensions/Formula/vips@8.7.rb": "880762cb96c6e84b4296f358bd28bb386e33227c0ea041d4c352ca7abb81a5cb",
       "homebrew-extensions/Formula/vld@5.6.rb": "a75c618398ace07b59b5e9d10570ac3d75d1878cc1c0c9333b2849ab456d42cc",
       "homebrew-extensions/Formula/vld@7.0.rb": "02100a23cfcb3d2d4a19f348ed27c9e3eab9c0fe9adcf371250fdcf1eceea1f7",
       "homebrew-extensions/Formula/vld@7.1.rb": "e067e347678c5e14946e2f01446083d2b37907bce45cdb492464abfe59ea01c5",
@@ -13762,20 +13836,20 @@
       "homebrew-extensions/Formula/xdebug2@7.2.rb": "0516c8f9f80c16d7e034d0ca68cd145564ab18dbbdb8ec77fa9787a8b7eb581e",
       "homebrew-extensions/Formula/xdebug2@7.3.rb": "a090510e8cb010abc75bbf44fa6747a7219e47aa3540df594537cdf0d3bceda9",
       "homebrew-extensions/Formula/xdebug2@7.4.rb": "9e6d2ed0876bff3e9322916982b8399f5a38062559c38cb031871213f420a092",
-      "homebrew-extensions/Formula/xdebug@5.6.rb": "c21188b14c449b9a0fec6db4ea7e3f4f5736db0d3cd83a1873da68029be9bab6",
-      "homebrew-extensions/Formula/xdebug@7.0.rb": "92c12ec00eb6c188990551f844ec35dbbc6c6145daa3fe2d145ffb8240d5dff4",
-      "homebrew-extensions/Formula/xdebug@7.1.rb": "b2995526d3e2e955035e1b281664543e264b95a758ee33a19cc3c9099d28a8ee",
-      "homebrew-extensions/Formula/xdebug@7.2.rb": "411001aabbd61426045f6bd5edcc81c5c91c8d632a87073230122864dde69d84",
-      "homebrew-extensions/Formula/xdebug@7.3.rb": "cdcf867bf79d919651e219c64b5bf54b9b7a938dada4273bfef7988820ba7fff",
-      "homebrew-extensions/Formula/xdebug@7.4.rb": "f426c9d145f90aa2936f43e519c3be5c0643a2d1e9e9d73b32957db6099f1b3c",
-      "homebrew-extensions/Formula/xdebug@8.0.rb": "92bf2a3d4a43ea77579b6afd09e75a680f9ac563ab14d397ab1b1f66bea8c1b2",
-      "homebrew-extensions/Formula/xdebug@8.1.rb": "b4d4f8797bb1a702be893791ecefa2a7bc6c78a65982f498e799f008ca8f4b0d",
-      "homebrew-extensions/Formula/xdebug@8.2.rb": "dc1b379573099e03087f2a6fbb0690754f0d15ce3b0109569ac560db38f8792b",
-      "homebrew-extensions/Formula/xdebug@8.3.rb": "de8b3cbdd4fa84b021a1c6869e2ee408502070a16627dbbd7927f15ad9a1df41",
-      "homebrew-extensions/Formula/xdebug@8.4.rb": "23c9754c0f8e1bede21518d3c624710b2f7eb0fdb6995e014c797902de381591",
-      "homebrew-extensions/Formula/xdebug@8.5.rb": "1799c4a24f143e483643bd73d3396d0c3c9e5f4cbbadc1dcc85003dce4d3a75d",
-      "homebrew-extensions/Formula/xdebug@8.6.rb": "dd512fb43bfd889833e20b000c1fb5489530f74d6e43772229b21acfbe0aab5e",
-      "homebrew-extensions/Formula/xdebug@8.7.rb": "d079764bd4779e97448c0eb5fa1fa1897034691c3485b078dc4e31e78961deaf",
+      "homebrew-extensions/Formula/xdebug@5.6.rb": "5b4dc40275adfdf5a463ab781669562dc53d839961d1a3da589e5ecc10892d76",
+      "homebrew-extensions/Formula/xdebug@7.0.rb": "cf1d3600da4b2c5aa2568d4b43f16bfeb39a7ed1a0d1406c58af8c2ef8637b1f",
+      "homebrew-extensions/Formula/xdebug@7.1.rb": "e57d9f2bf7c9dca3d2ee89876138e24af2cd0ac524a35b672b066a2625e55fdf",
+      "homebrew-extensions/Formula/xdebug@7.2.rb": "ece43e4f81f3628d64a3399023ed56b641975615e13c11e081b9efff51330a75",
+      "homebrew-extensions/Formula/xdebug@7.3.rb": "4e113bd4962f28c47c64a0c35fd59658f5c18fc80c1984e684606224661f977d",
+      "homebrew-extensions/Formula/xdebug@7.4.rb": "35e123f09fc512a77e061be546d62c614b33468c56dd384a4f499a8d3dda8dbb",
+      "homebrew-extensions/Formula/xdebug@8.0.rb": "074f89671e8d1306e4f9613847e9ff6b18c3b0e69080ef017649781851559262",
+      "homebrew-extensions/Formula/xdebug@8.1.rb": "571b1453f2274f9173bfca653b02c032c4a1c03b0e325cd3d0667816aa034b15",
+      "homebrew-extensions/Formula/xdebug@8.2.rb": "8486712f11f8fafaf950f842b230ec7f1ef609ff6744fe6bea50f5f373b55d03",
+      "homebrew-extensions/Formula/xdebug@8.3.rb": "38f8b2598ad9933749ac25c697d201ac82053dc2ccf00000a0ac92491dd560e7",
+      "homebrew-extensions/Formula/xdebug@8.4.rb": "f85eedf67fe109a71075f6540b07e69175f61a088a1c51472dca3c035b4d06be",
+      "homebrew-extensions/Formula/xdebug@8.5.rb": "4e82adf5c183448bf03f1ecea7fd9044f01cf3a03e67151161790b0fefa2ea19",
+      "homebrew-extensions/Formula/xdebug@8.6.rb": "89c7e57df2ed5089245c130908d1fec7e1baff1b3c7092bfb6e9a683c5edd68a",
+      "homebrew-extensions/Formula/xdebug@8.7.rb": "5f26c9e3a46d4329e829c80d0cca732fdb9b07a6d4346a74fd1fa1aa183d011a",
       "homebrew-extensions/Formula/xhprof@7.0.rb": "11ce14ef770835318a4a2ac2ffb482efea2c9951483dd2e29db63d9776e1920d",
       "homebrew-extensions/Formula/xhprof@7.1.rb": "04356a552522bb454b71773053ea383be53ae0f82b103f3111aaabebff67e489",
       "homebrew-extensions/Formula/xhprof@7.2.rb": "741c396875947badd6b5887ce08cafab71229b03714d68fee59fd380634223d4",
@@ -13789,19 +13863,19 @@
       "homebrew-extensions/Formula/xhprof@8.5.rb": "eae113c749f5cc8b6065b926cbe4ca56d94ad57478cb4f0fbe7517acf6361ad0",
       "homebrew-extensions/Formula/xhprof@8.6.rb": "1f099798b70a90e57a79076834cb3ac2711a29dec5656861d5b2af4ed522a833",
       "homebrew-extensions/Formula/xhprof@8.7.rb": "0b7ff53971f7d402e85b10ea5c7fba0c73b1afa8c61f5001a092cee813a636af",
-      "homebrew-extensions/Formula/xlswriter@7.0.rb": "ab98717e975d4c57839efa4cea5a325b03bea736dc1af80b4410c928d665b7c1",
-      "homebrew-extensions/Formula/xlswriter@7.1.rb": "222976639926a434a7a078486b4fc479122e0cbe036c73abda7203b2a10ac16f",
-      "homebrew-extensions/Formula/xlswriter@7.2.rb": "2fc35000a6782dc4307765ebaf004e388dba7b4ceb5c2697788e7163299a72ca",
-      "homebrew-extensions/Formula/xlswriter@7.3.rb": "912dff7ee326f94ecc3a1c246ef4018ef2e3bb7f588e62c504bdbf780c6934a3",
-      "homebrew-extensions/Formula/xlswriter@7.4.rb": "93263f3ddf70399e770de7d9d2ea6a53049dd189e03c4e768236de6815aad5b6",
-      "homebrew-extensions/Formula/xlswriter@8.0.rb": "593131d49ab71a6ebc477df5f7b9f2119d49ebccd9d874a56abf3637748c914a",
-      "homebrew-extensions/Formula/xlswriter@8.1.rb": "50fe0ec9584e6d5a3eba4e20b9a305ec1405399fa65298e715433f6f53e4f445",
-      "homebrew-extensions/Formula/xlswriter@8.2.rb": "a270f7cae33f386eea2f3375cea4fd36fe6b52c2eed253dd5f41e7a8b4040a45",
-      "homebrew-extensions/Formula/xlswriter@8.3.rb": "974c6e4245acd8ee0d727d1b6c6db33aa1e0c6e57a161791787b74ec186050ce",
-      "homebrew-extensions/Formula/xlswriter@8.4.rb": "f044aa532fafdb2377914f559c65d4d5094462c98f556c6fe82afd5c020a6814",
-      "homebrew-extensions/Formula/xlswriter@8.5.rb": "f570cab7e4f7331269902029a45882fe9a14b9a91bf226f9d8c6cea555cf6690",
-      "homebrew-extensions/Formula/xlswriter@8.6.rb": "dfc361759b36f6350f06ae72b6b843654ff66d9f8f3326aeeb66fb874105d986",
-      "homebrew-extensions/Formula/xlswriter@8.7.rb": "48fb0c7578f4b5439e635db2c3cf905acee26a996d9a4e54d280d137a192b862",
+      "homebrew-extensions/Formula/xlswriter@7.0.rb": "15afb01ff52e3507df776aef2a7401d0c5653492815eeadfec2df918f2048e70",
+      "homebrew-extensions/Formula/xlswriter@7.1.rb": "3e70938045d5f9a691120fd23380daabe031cea93681cc53b6c77869fc181cc3",
+      "homebrew-extensions/Formula/xlswriter@7.2.rb": "3004d3e9303c05bde1173072410ca85eefd5fd5194eedd55e65f216761ae758f",
+      "homebrew-extensions/Formula/xlswriter@7.3.rb": "61bdf8fc36bbe4ff3269798bf2009566ba88640ea143e3cc56fb42a128c052d4",
+      "homebrew-extensions/Formula/xlswriter@7.4.rb": "e3e8aa3bf785b7e60317e0cc638ccc6e4a695a992a162089ca7dfb1f59ff1fde",
+      "homebrew-extensions/Formula/xlswriter@8.0.rb": "8db4c69a820850c5efc19ddbcc306a4951b03db3ffb72067683a2d1bb0456a38",
+      "homebrew-extensions/Formula/xlswriter@8.1.rb": "ccd8084962ad00ab94dba6a16263f7ee4fa64fda738093a3115b422bdf6dff0f",
+      "homebrew-extensions/Formula/xlswriter@8.2.rb": "bbfca1911f43ec0093e9ca22ae45226687a3bf891f0746566f429f062264c804",
+      "homebrew-extensions/Formula/xlswriter@8.3.rb": "1df20dde04a00b13af96a70aae2c10a9581da07fec1ebebb6cfe463bf89ade94",
+      "homebrew-extensions/Formula/xlswriter@8.4.rb": "672f6de7d5fd059de1fa299c49b303c963e11a49c38bbb5bd7860c50d7431d74",
+      "homebrew-extensions/Formula/xlswriter@8.5.rb": "670a7664c67e32620975db139625d3f9b8af850ee7b22fc7fa845e4e44c5720c",
+      "homebrew-extensions/Formula/xlswriter@8.6.rb": "d20cc3da4f38429ce7f268ac9599c8c1dfb5e6ca7398fce7b387fe650f785817",
+      "homebrew-extensions/Formula/xlswriter@8.7.rb": "ac5d2eb9dd007f87709eb4432e4405d9fb5438c10dfcb3b87fd40da18a50d39b",
       "homebrew-extensions/Formula/yaml@5.6.rb": "6cdaa750a2056952bf3c85487bda530207d3291a2d274a6dcda08512b8db4837",
       "homebrew-extensions/Formula/yaml@7.0.rb": "98fcfbf7e84aad20358cdb9bd5c823868591e38fb0c35fa8059aa92b58ccfc3e",
       "homebrew-extensions/Formula/yaml@7.1.rb": "d4088c5f4476394fc68bc6c9d957e23b595ae87bb1a1802cef781ea1ea81e464",
@@ -13861,17 +13935,17 @@
     "freetype": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "httpd": "5549d9b64f02e013012060e48ee365f87a08254b",
     "icu4c@79": "3967e17e863691884f182ccd356d55da9eb1acc6",
-    "imagemagick": "a7cf3525d7e200e264d58611d597effd11abf0aa",
+    "imagemagick": "5e36f5355f515f71c2630fdeead9a6e0be531f29",
     "jpeg-turbo": "cc41647afbc2f79d9fcf32810401bcd0b3168790",
     "krb5": "da57610507e87188783ec69852238defce921fdb",
     "libevent": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
     "libffi": "3ce14c11adbc5b173536826d42031e743a644a3a",
-    "libheif": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "libheif": "5e36f5355f515f71c2630fdeead9a6e0be531f29",
     "liblzf": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "libnghttp2": "22d9e66ba4de5e060ec91cf1d4075f40909779e9",
     "libnghttp3": "da57610507e87188783ec69852238defce921fdb",
     "libngtcp2": "4013b77c20418ff81bae49582548e4d07235f2a2",
-    "libomp": "a7cf3525d7e200e264d58611d597effd11abf0aa",
+    "libomp": "5e36f5355f515f71c2630fdeead9a6e0be531f29",
     "libpng": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "libpq": "2e907c67f499e97c9d7f915cab6e5227d7d3c5b3",
     "librdkafka": "3967e17e863691884f182ccd356d55da9eb1acc6",
@@ -13891,8 +13965,9 @@
     "pcre2": "da57610507e87188783ec69852238defce921fdb",
     "pkgconf": "5549d9b64f02e013012060e48ee365f87a08254b",
     "python@3.14": "0ccdcb95308638e5d97507d9d9a40b5fada62dd8",
-    "rabbitmq-c": "3967e17e863691884f182ccd356d55da9eb1acc6",
+    "rabbitmq-c": "5e36f5355f515f71c2630fdeead9a6e0be531f29",
     "sqlite": "94d223ca0fd8d22c8adff32ab1f8085c081ba5f5",
+    "x265": "5e36f5355f515f71c2630fdeead9a6e0be531f29",
     "xorgproto": "3967e17e863691884f182ccd356d55da9eb1acc6",
     "xz": "a78433e4127b6c565253066b4cc3a07c08af871e",
     "zlib": "3967e17e863691884f182ccd356d55da9eb1acc6",
