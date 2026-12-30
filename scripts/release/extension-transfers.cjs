@@ -176,14 +176,16 @@ function transfers({ directory, env, endpoint, run = command, retry = retryPolic
     return assets;
   }
   const read = publicReader({ directory, run, report });
-  async function github(file, immutable, release = 'extensions') {
+  async function github(file, immutable, release = 'extensions', isCurrent) {
     const name = path.basename(file), bytes = fs.readFileSync(file), sha = digest(bytes);
+    const matches = asset => asset && asset.state !== 'starter' &&
+      asset.size === bytes.length && asset.digest === `sha256:${sha}`;
     let uncertain = false;
-    await retry(`GitHub ${name}`, async () => {
+    return retry(`GitHub ${name}`, async () => {
       // Reconcile after a lost upload response before trying another upload.
       const assets = !immutable || !inventories.has(release) || uncertain ? await refreshAssets(release) : inventories.get(release);
       const previous = assets.get(name);
-      if (previous && previous.size === bytes.length && previous.digest === `sha256:${sha}`) {
+      if (matches(previous)) {
         report.github_reused++;
         console.log(`Reused verified GitHub asset: ${name}`);
         return;
@@ -193,12 +195,44 @@ function transfers({ directory, env, endpoint, run = command, retry = retryPolic
         report.github_reused++;
         return;
       }
+      // Check after the inventory read on every attempt. Never let a stale
+      // writer delete a newer asset by name between lookup and upload.
+      if (isCurrent && !(await isCurrent())) return false;
+      // An upload can be visible by name before GitHub finishes storing
+      // it. Only remove an abandoned starter after the transfer window.
+      if (isCurrent && previous?.state === 'starter' && !(Date.parse(previous.created_at) <= Date.now() - 30 * 60 * 1000)) {
+        throw new Error(`GitHub upload still in progress: ${name}`);
+      }
       uncertain = true;
-      await run('gh', ['release', 'upload', release, file, '--repo', repo, ...(immutable ? [] : ['--clobber'])]);
+      if (isCurrent && previous) {
+        if (!Number.isSafeInteger(previous.id) || previous.id < 1) throw new Error('Invalid release asset ID');
+        await run('gh', ['api', '--method', 'DELETE', `repos/${repo}/releases/assets/${previous.id}`]);
+      }
+      // The separate PHP repackager owns a rollback copy and retains its
+      // existing replacement policy. Extension writers never clobber by name.
+      const replace = !immutable && !isCurrent ? ['--clobber'] : [];
+      await run('gh', ['release', 'upload', release, file, '--repo', repo, ...replace]);
       report.github_uploaded++;
       assets.set(name, { name, size: bytes.length, digest: `sha256:${sha}` });
       console.log(`Uploaded GitHub asset: ${name}`);
-    }).catch(error => { throw new Error(`GitHub publication failed: ${name}; ${error.message}`, { cause: error }); });
+    }).catch(async error => {
+      if (isCurrent && !error.rateLimited) {
+        // A competing writer can finish the same replacement during our
+        // final attempt. Reconcile by digest without another destructive write.
+        const verified = await retry(`Confirm GitHub ${name}`, async () => {
+          if (!(await isCurrent())) return false;
+          if (!matches((await refreshAssets(release)).get(name))) throw error;
+          return true;
+        }).catch(() => undefined);
+        if (verified === false) return false;
+        if (verified) {
+          report.github_reused++;
+          console.log(`Confirmed concurrent GitHub publication: ${name}`);
+          return;
+        }
+      }
+      throw new Error(`GitHub publication failed: ${name}; ${error.message}`, { cause: error });
+    });
   }
   const store = r2({ endpoint, env, run, retry: cloudflareRetry });
   async function mirror(file, immutable, release = 'extensions') {
@@ -237,7 +271,8 @@ function transfers({ directory, env, endpoint, run = command, retry = retryPolic
       if (!etag) throw new Error(`Committed R2 object disappeared: ${key}`);
       try {
         await cloudflareRetry(`Public Cloudflare ${name}`, () => read(file, origins[1], {fresh: true}));
-        await github(file, false);
+        const isCurrent = async () => (await current())?.ETag === etag;
+        if ((await github(file, false, 'extensions', isCurrent)) === false) continue;
       } catch (error) {
         if ((await current())?.ETag !== etag) continue;
         throw error;

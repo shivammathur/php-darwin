@@ -50,7 +50,7 @@ test('eight simultaneous variants converge on both origins even when the first G
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'parallel-publish-'));
     t.after(() => fs.rmSync(root, {recursive: true, force: true}));
     const origin = fixture(), name = 'extensions-8.5-manifest.json', object = 'extensions/' + name;
-    let github, conflicts = 0, commits = 0, first = true, resumeFirst, releaseWrites;
+    let github, assetId = 0, conflicts = 0, commits = 0, first = true, resumeFirst, releaseWrites;
     const blocked = new Promise(resolve => { resumeFirst = resolve; });
     const ready = new Promise(resolve => { releaseWrites = resolve; });
     let writes = 0;
@@ -76,11 +76,20 @@ test('eight simultaneous variants converge on both origins even when the first G
         return '200';
       }
       assert.equal(program, 'gh');
+      if (args.includes('DELETE')) {
+        if (!github || !args.at(-1).endsWith('/' + assetId)) throw new Error('HTTP 404');
+        github = undefined;
+        return '';
+      }
       if (args[0] === 'api') return JSON.stringify({id: 1,
-        assets: github ? [{name, size: github.length, digest: 'sha256:' + digest(github)}] : []});
+        assets: github ? [{id: assetId, name, size: github.length, digest: 'sha256:' + digest(github)}] : []});
+      assert.ok(!args.includes('--clobber'));
       const next = fs.readFileSync(args[3]);
       if (first) { first = false; await blocked; }
       else if (JSON.parse(next).assets.length === 8) resumeFirst();
+      // The first upload was accepted before it stalled. Simulate its
+      // delayed visibility even if several siblings have since finished.
+      assetId++;
       github = next;
       return '';
     };
@@ -100,3 +109,97 @@ test('eight simultaneous variants converge on both origins even when the first G
     assert.deepEqual(github, origin.objects.get(object));
     assert.deepEqual(JSON.parse(github).assets.map(key), Array.from({length: 8}, (_, i) => key(entry(i))).sort());
   });
+
+test('a concurrent upload on the last 404 is accepted only for the exact committed bytes', async t => {
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'warn', () => {});
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'parallel-confirm-'));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const name = 'extensions-8.5-manifest.json', object = 'extensions/' + name;
+  for (const result of ['same', 'different', 'starter', 'missing']) {
+    const origin = fixture(), bytes = Buffer.from('new');
+    let uploads = 0, deletes = 0, remote = Buffer.from('old');
+    const run = async (program, args, options) => {
+      if (program === 'aws') return origin.run(program, args, options);
+      if (program === 'curl') {
+        fs.writeFileSync(args[args.indexOf('--output') + 1], origin.objects.get(object));
+        return '200';
+      }
+      if (args.includes('DELETE')) {
+        assert.equal(args.at(-1), 'repos/shivammathur/php-darwin/releases/assets/42');
+        remote = undefined;
+        deletes++;
+        return '';
+      }
+      if (args[0] === 'api') return JSON.stringify({id: 1, assets: remote ? [{
+        id: 42, name, size: remote.length, digest: 'sha256:' + digest(remote),
+        state: uploads === 3 && result === 'starter' ? 'starter' : 'uploaded',
+      }] : []});
+      assert.equal(args[1], 'upload');
+      assert.ok(!args.includes('--clobber'));
+      if (++uploads === 3 && result !== 'missing') remote = result === 'different' ? Buffer.from('bad') : bytes;
+      throw new Error('HTTP 404: Not Found');
+    };
+    const retry = retryPolicy({wait: async () => {}});
+    const transfer = transfers({directory, run, env: {}, endpoint: 'https://fixture.invalid', retry, cloudflareRetry: retry});
+    const published = transfer.publishMutable(path.join(directory, name), () => bytes);
+    if (result === 'same') {
+      await published;
+      assert.equal(transfer.report.github_reused, 1);
+    } else await assert.rejects(published, /GitHub publication failed/);
+    assert.equal(uploads, 3);
+    assert.equal(deletes, 1);
+    assert.deepEqual(origin.objects.get(object), bytes);
+  }
+});
+
+test('a superseded snapshot cannot remove the current GitHub asset during a retry', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'parallel-retry-'));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const origin = fixture(), name = 'extensions-8.5-manifest.json', key = 'extensions/' + name;
+  const current = Buffer.from('latest');
+  let uploads = 0, deletes = 0;
+  const run = async (program, args, options) => {
+    if (program === 'aws') return origin.run(program, args, options);
+    if (program === 'curl') {
+      fs.writeFileSync(args[args.indexOf('--output') + 1], origin.objects.get(key));
+      return '200';
+    }
+    if (args.includes('DELETE')) { deletes++; throw new Error('Must not delete a new asset'); }
+    if (args[0] === 'api') return JSON.stringify({id: 1, assets: uploads ? [
+      {name, id: 30, size: current.length, digest: 'sha256:' + digest(current)}] : []});
+    uploads++;
+    origin.objects.set(key, current);
+    throw new Error('HTTP 422 duplicate');
+  };
+  const retry = retryPolicy({wait: async () => {}});
+  const transfer = transfers({directory, run, env: {}, endpoint: 'https://fixture.invalid', retry, cloudflareRetry: retry});
+  await transfer.publishMutable(path.join(directory, name), () => 'old');
+  assert.equal(uploads, 1);
+  assert.equal(deletes, 0);
+  assert.equal(transfer.report.github_reused, 1);
+});
+
+test('active GitHub uploads are never removed while replacing a manifest', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'parallel-starter-'));
+  t.after(() => fs.rmSync(directory, {recursive: true, force: true}));
+  const origin = fixture(), name = 'extensions-8.5-manifest.json', bytes = Buffer.from('published');
+  let reads = 0, mutations = 0;
+  const run = async (program, args, options) => {
+    if (program === 'aws') return origin.run(program, args, options);
+    if (program === 'curl') {
+      fs.writeFileSync(args[args.indexOf('--output') + 1], bytes);
+      return '200';
+    }
+    if (args[0] !== 'api' || args.includes('DELETE')) { mutations++; throw new Error('Unexpected write'); }
+    const asset = ++reads === 1 ? {id: 3, name, state: 'starter', created_at: new Date().toISOString(), size: 0} :
+      {id: 3, name, state: 'uploaded', size: bytes.length, digest: 'sha256:' + digest(bytes)};
+    return JSON.stringify({id: 1, assets: [asset]});
+  };
+  const retry = retryPolicy({wait: async () => {}});
+  const transfer = transfers({directory, run, env: {}, endpoint: 'https://fixture.invalid', retry, cloudflareRetry: retry});
+  await transfer.publishMutable(path.join(directory, name), () => bytes);
+  assert.equal(mutations, 0);
+  assert.equal(reads, 2);
+  assert.equal(transfer.report.github_reused, 1);
+});
