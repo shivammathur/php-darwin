@@ -25,8 +25,6 @@ permissions:
   contents: write
   actions: read
 
-# The caller holds extension-cache-publish for this entire workflow. Cleanup
-# must not run in another publication while these immutable uploads are pending.
 env:
   PHP_DARWIN_FAST_REFRESH: ${{ inputs.fast }}
   # Repository-local publication must not exhaust the user token used to
@@ -82,7 +80,7 @@ jobs:
   upload:
     needs: prepare
     if: needs.prepare.outputs.count != '0'
-    name: Upload extensions for ${{ matrix.id }}
+    name: Upload and commit extensions for ${{ matrix.id }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -120,22 +118,30 @@ jobs:
           name: extension-upload-${{ needs.prepare.outputs.plan-id }}-${{ matrix.id }}
           path: receipts/${{ matrix.id }}.json
           if-no-files-found: error
-      - name: Preserve upload diagnostics
+      - name: Merge this verified variant into the current manifest
+        env:
+          PUBLICATION_SHARD: ${{ matrix.id }}
+          EXTENSION_PUBLISH_REPORT: ${{ runner.temp }}/extension-commit.json
+        run: node scripts/release/extension-publication.cjs commit publication/extension-publication-plan.json receipts
+      - name: Preserve upload and commit diagnostics
         if: always()
         continue-on-error: true
         uses: ./.github/actions/upload-artifacts
         with:
           overwrite: true
           name: publication-report-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.id }}
-          path: ${{ runner.temp }}/extension-publication.json
+          path: |
+            ${{ runner.temp }}/extension-publication.json
+            ${{ runner.temp }}/extension-commit.json
           if-no-files-found: ignore
+      - name: Explain publication recovery
+        if: failure()
+        run: echo 'Rerun failed jobs to retry only these variants. Matching remote archives are verified and reused.' >> "$GITHUB_STEP_SUMMARY"
 
-  commit:
-    needs: [prepare, upload]
-    if: >-
-      always() && !cancelled() && needs.prepare.result == 'success' &&
-      (needs.upload.result == 'success' || needs.upload.result == 'skipped')
-    name: Commit extension manifests
+  installer:
+    needs: prepare
+    if: needs.prepare.outputs.count == '0'
+    name: Refresh extension installer
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -149,25 +155,4 @@ jobs:
           name: extension-publication-plan
           path: publication
       - run: mkdir -p receipts
-      - uses: ./.github/actions/download-artifacts
-        if: needs.prepare.outputs.count != '0'
-        with:
-          pattern: extension-upload-${{ needs.prepare.outputs.plan-id }}-*
-          path: receipts
-          merge-multiple: 'true'
-      - name: Restore missing uploads and commit verified manifests
-        env:
-          EXTENSION_PUBLISH_REPORT: ${{ runner.temp }}/extension-publication.json
-        run: node scripts/release/extension-publication.cjs commit publication/extension-publication-plan.json receipts
-      - name: Preserve publication diagnostics
-        if: always()
-        continue-on-error: true
-        uses: ./.github/actions/upload-artifacts
-        with:
-          overwrite: true
-          name: publication-report-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/extension-publication.json
-          if-no-files-found: ignore
-      - name: Explain publication recovery
-        if: failure()
-        run: echo 'Rerun failed jobs to resume publication. Missing uploads are restored from the original producer artifacts before manifests commit; healthy archives and successful builds are reused.' >> "$GITHUB_STEP_SUMMARY"
+      - run: node scripts/release/extension-publication.cjs commit publication/extension-publication-plan.json receipts

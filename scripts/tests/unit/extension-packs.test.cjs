@@ -267,7 +267,8 @@ test('publication verifies bytes and current PHP before committing manifests wit
       await assert.rejects(publish(directory, { run }), /upload rejected|curl exited 28|Checksum\/size mismatch|HTTP 404|refusing stale extension publication/);
       if (failure === 'stale') assert.equal(calls.length, 0, 'reject stale packs before any external writes');
       assert.equal(calls.filter(call => call.program === 'aws' && call.args.includes('put-object')).length, failure === 'stale' ? 0 : failure === 'upload' ? 3 : 1);
-      assert.ok(!calls.some(call => call.args.some(arg => arg.endsWith('-manifest.json'))));
+      assert.ok(!calls.some(call => (call.args.includes('put-object') || call.args.includes('upload')) &&
+        call.args.some(arg => arg.endsWith('-manifest.json'))));
     } else {
       await publish(directory, { run });
       assert.equal(baseReads, 2, 'recheck PHP after archive transfers');
@@ -352,7 +353,7 @@ test('scheduled batches isolate every configured PHP version within both matrix 
     assert.throws(() => validateContext({ ...context, php_version: version }), /Unsupported/);
   }
 });
-test('installer-only publication uploads only the installer and inventories retention', async t => {
+test('installer-only publication uploads only the installer and leaves archives alone', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'extension-installer-publish-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   for (const name of ['CF_R2_AWS_ACCESS_KEY_ID', 'CF_R2_AWS_SECRET_ACCESS_KEY', 'CF_R2_AWS_S3_ENDPOINT']) {

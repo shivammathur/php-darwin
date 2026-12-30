@@ -118,10 +118,11 @@ or `publish=false` run does not dispatch extensions. Scheduled checks still cove
 all configured versions. For a separate extension refresh, dispatch
 `cache-extensions.yml` with `php-versions=8.6` and `fast=true` after PHP is published.
 
-Optional extension publication prepares the exact selection once, uploads in up
-to eight parallel jobs grouped by PHP runtime variant, then commits the manifests
-after every upload succeeds. The publication lock spans all three stages. Failed
-upload jobs can be retried using the successful upload receipts and remote objects.
+After the required checks, each PHP version prepares the exact selection once.
+Up to eight runtime variants upload in parallel. Each job checks its own receipt
+and both origins, then commits its variant without waiting for sibling uploads.
+Rerun failed jobs to retry only the affected variants. Verified remote archives
+are reused.
 
 Run the deferred checks separately when ready:
 
@@ -260,13 +261,17 @@ gh workflow run publish.yml -R shivammathur/php-darwin \
   -f php-version=8.4 -f run-id=BUILD_RUN_ID
 ```
 
-Optional extension publication verifies replacement archives on both origins
-before updating manifests. Cleanup protects the union of both manifests during
-partial publication, then removes superseded GitHub assets and R2 objects.
-Preflight cleanup reserves release capacity; post-publication cleanup failures
-are reported and retried on the next publication. An installer with a retired
-archive refreshes its manifest once. Installer-only extension publication also
-reclaims archives left unreferenced by older publishers.
+Each optional extension publisher merges its verified entries into the PHP
+version's R2 manifest. Conditional writes detect concurrent changes and retry
+against the new contents. A retry of an older producer can fill gaps and cannot
+replace a newer producer's entry for the same pack and variant. The publisher
+copies the committed manifest to GitHub and rechecks the R2 ETag to catch a
+later commit during that copy.
+
+Preflight cleanup checks the selected versions and protects all archives named
+by either origin, incoming packs and uploads within the seven-day recovery window.
+Individual upload and commit jobs do not delete archives. An installer with a
+retired archive refreshes its manifest once.
 
 `conf/extension-cache-baselines.json` binds the verified migration packs to their
 archive checksums, PHP version/source and recipe records. These exact packs retain
@@ -457,11 +462,9 @@ to repair a stable pack when compatibility or another problem requires rebuildin
 The installer continues to require the same PHP minor series, module API,
 architecture, debug/release and NTS/ZTS variant, and a successful module-load test.
 It dispatches one cache run per version with missing or changed packs, including
-separate PHP 8.6 and 8.7 runs. Each run has its own version concurrency lock and
-can validate and publish independently. When all packs are current, it dispatches
-an installer-only refresh instead of an empty cache build.
-All extension publishers share a queued publication lock, so several versions can
-finish together without replacing another version's pending publication.
+separate PHP 8.6 and 8.7 runs. The dispatcher checks active and recent runs to
+avoid duplicating work. Versions validate and publish independently. When all
+packs are current, the dispatcher skips the build.
 Its optional `after-run` input waits for a successful prerequisite before dispatching;
 failed or cancelled prerequisites stop the follow-up. Unchanged packs are skipped;
 changed packs reuse the source-bottle cache. Manual cache runs select one PHP version,
@@ -471,16 +474,17 @@ per PHP version, architecture and release/debug × NTS/ZTS variant. Packs within
 variant share PHP and dependency preparation;
 compatibility checks share one job per PHP version and runner, covering every
 selected build variant and pack. A complete 14-version campaign uses 112 native
-build jobs and 42 compatibility jobs. Variant artifacts have distinct names, and
+build jobs and 28 compatibility jobs. Variant artifacts have distinct names, and
 recovery also accepts the older archives grouped only by PHP version and architecture.
 Each passing pack is checkpointed separately,
 even if another pack in its job fails. Native cache
 campaigns run on dispatch or schedule; source changes run the local validation CI.
 Publication requires native installation and
 functional tests on the build platforms and newer macOS releases.
-Each pack must load correctly and preserve PHP and services. Archives
-are published to the separate `extensions` release and Cloudflare only after all
-selected tests pass. Installer updates are published even when recipes are unchanged.
+Each pack must load correctly and preserve PHP and services. New archives use
+the `extensions-<version>` release on GitHub and Cloudflare. Existing archives
+keep their original locations. The installer and per-version manifests remain
+on the central `extensions` release.
 If publication fails after validation, run `publish-extensions.yml` with that run's
 `run-id`. It checks every source build and compatibility job before publishing the
 existing artifacts, without rebuilding PHP or extensions.
@@ -488,9 +492,8 @@ The source can also be a completed `recover-extensions.yml` run whose plan,
 archive reuse, compatibility checks and exact publication selection passed.
 This resumes its publisher without rerunning the Ubuntu recovery dependencies.
 For an installer-only change, dispatch `publish-extensions.yml` with
-`installer-only=true` and no `run-id`. This shares the publication lock and
-updates only `install-extensions.cjs` at both origins; archives and manifests
-remain unchanged. Validate the installer against existing native packs first.
+`installer-only=true` and no `run-id`. This updates only `install-extensions.cjs`
+at both origins. Archives and manifests remain unchanged. Validate the installer against existing native packs first.
 If builds partly failed or the compatibility workflow needs a fix, run
 `recover-extensions.yml` with the completed source `run-id`. It selects only
 successful builds and pins their artifact IDs and archive hashes. Optionally set
@@ -547,14 +550,13 @@ Transfer retries cover every error, including credential and certificate errors,
 and stop after three attempts. AWS internal retries are disabled where the outer
 loop owns recovery, preventing multiplied attempts. Validation is never bypassed.
 Lost upload responses are reconciled with the remote object before another write.
-Each version's manifest is committed only after all its selected archives are
-verified. An exhausted failure leaves that version incomplete while independent
-versions continue; the job still fails if any version remains incomplete.
+Each extension variant commits after all its selected archives are verified.
+Other variants continue if one fails, and the overall workflow reports the failure.
 Publication reports list completed, failed and
 remaining versions, plus HTTP timing, received bytes and selected Cloudflare
 headers for each verification read, including timeouts. They omit URLs and
 credentials. Recover only the remaining versions after diagnosing failures.
-Publication has a 30-minute limit. Healthy transfers do not wait or repeat work.
+Extension upload jobs allow 90 minutes for transfer and quota recovery.
 Nightly packs also track the PHP source commit, so a new nightly with the same
 version string rebuilds its extension modules while reusing dependency bottles.
 

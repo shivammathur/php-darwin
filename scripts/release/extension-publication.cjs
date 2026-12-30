@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {digest, key, validateEntry} = require('../installer/install-extensions.cjs');
 const {publish, publicationEntries} = require('./extension-packs.cjs');
-const {githubJSON, command, retryPolicy} = require('./extension-transfers.cjs');
+const {githubJSON, releaseAssets, command, retryPolicy} = require('./extension-transfers.cjs');
 const {verifySelection} = require('./extension-recovery.cjs');
 const {r2} = require('../lib/r2.cjs');
 const {downloadArtifact} = require('./extension-batches.cjs');
@@ -74,17 +74,14 @@ function verifyReceipts(plan, id, directory) {
 async function remoteGaps(plan, receipts, {run = command, retry = retryPolicy()} = {}) {
   const inventories = new Map();
   for (const release of new Set(plan.entries.map(entry => entry.release || 'extensions'))) {
-    const record = await githubJSON(`repos/${repository}/releases/tags/${release}`, {run, retry});
-    const assets = (await githubJSON(`repos/${repository}/releases/${record.id}/assets?per_page=100`,
-      {run, retry, paginate: true})).flat();
+    const assets = await releaseAssets(release, {run, retry});
     inventories.set(release, new Map(assets.map(asset => [asset.name, asset])));
   }
   const store = r2({endpoint: process.env.CF_R2_AWS_S3_ENDPOINT, env: process.env, run, retry});
   const pending = [...plan.entries];
   const gaps = new Set();
-  // Receipts can survive a failed attempt after the publication lock was
-  // released. Check immutable object identities again in case retention ran
-  // in between; do not redownload successfully delivered archives.
+  // Receipts can survive a failed attempt. Recheck immutable object identities
+  // in case retention ran before the retry, without downloading healthy archives.
   const workers = Array.from({length: Math.min(8, pending.length)}, async () => {
     while (pending.length) {
       const entry = pending.shift(), release = entry.release || 'extensions';
@@ -166,8 +163,13 @@ async function upload(directory, planFile, selectedShard, receiptFile) {
 }
 
 async function commit(planFile, receiptsDirectory, {run = command, retry = retryPolicy(),
-  download = downloadArtifact} = {}) {
-  const {plan, id} = loadPlan(planFile);
+  download = downloadArtifact, selectedShard = process.env.PUBLICATION_SHARD} = {}) {
+  const {plan: full, id} = loadPlan(planFile);
+  // Authenticate the entire plan first. Each job can commit only its own
+  // complete, receipted variant, without waiting for sibling uploads.
+  const shard = full.shards.find(item => item.id === selectedShard);
+  if (selectedShard && !shard) throw new Error('Unknown extension commit shard');
+  const plan = shard ? {...full, entries: full.entries.filter(entry => shard.keys.includes(key(entry))), shards: [shard]} : full;
   const receipts = verifyReceipts(plan, id, receiptsDirectory);
   const missing = await remoteGaps(plan, receipts, {run, retry});
   if (missing.length) {
@@ -186,7 +188,8 @@ async function commit(planFile, receiptsDirectory, {run = command, retry = retry
       await verifyRemoteEntries(plan, receipts, {run, retry});
     } finally { fs.rmSync(directory, {recursive: true, force: true}); }
   }
-  await publish(undefined, {stage: 'commit', metadataEntries: plan.entries, run, retry});
+  await publish(undefined, {stage: 'commit', metadataEntries: plan.entries, run, retry,
+    installer: !shard || shard === full.shards[0]});
 }
 
 module.exports = {shardId, signature, validatePlan, uploadReceipt, verifyReceipts, verifyRemoteEntries, prepare, upload, commit};

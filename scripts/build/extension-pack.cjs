@@ -84,7 +84,7 @@ function packageExtension({ name, php_version, build, thread_safety, architectur
   if ([...runtime].some(formula => /(?:^|\/)php(?:@|$)/.test(formula))) throw new Error('Extension runtime must not include PHP');
   const info = runtime.size ? JSON.parse(brewCommand('brew', ['info', '--json=v2', '--formula', ...runtime])).formulae : [];
   const metadata = { schema: 1, name, php_version, build, thread_safety, architecture,
-    ...(configuration.partitioned_packs.includes(name) ? {release: `extensions-${php_version}`} : {}),
+    release: `extensions-${php_version}`,
     php_api: phpApi(path.join(path.dirname(php), 'php-config')),
     php_semver: command(path.join(path.dirname(php), 'php-config'), ['--version']),
     ...(process.env.PHP_DARWIN_PHP_SRC_COMMIT ? { php_src_commit: process.env.PHP_DARWIN_PHP_SRC_COMMIT } : {}),

@@ -1,5 +1,5 @@
 const {origins, validateEntry} = require('../installer/install-extensions.cjs');
-const {command, githubJSON, retryPolicy, httpError} = require('./extension-transfers.cjs');
+const {command, releaseAssets, retryPolicy, httpError} = require('./extension-transfers.cjs');
 
 const configuration = require('../../conf/extension-packs.json');
 const platforms = require('../../conf/platforms.json');
@@ -45,8 +45,7 @@ function retention({env, endpoint, release = 'extensions', run = command, retry 
     '--bucket', packageConfig.artifact_bucket, '--cli-connect-timeout', '5', '--cli-read-timeout', '30'], {env});
   const report = {github_deleted: 0, cloudflare_deleted: 0, warnings: []};
   async function inventory(tag = release) {
-    const record = await githubJSON(`${route}/tags/${tag}`, {run, retry});
-    const assets = (await githubJSON(`${route}/${record.id}/assets?per_page=100`, {run, retry, paginate: true})).flat();
+    const assets = await releaseAssets(tag, {run, retry});
     const listing = await retry('List extension objects', async () =>
       JSON.parse(await aws(['list-objects-v2', '--prefix', `${tag}/`])));
     const modified = new Map((listing.Contents || []).map(object => [object.Key.slice(tag.length + 1), object.LastModified]));
@@ -103,18 +102,24 @@ function retention({env, endpoint, release = 'extensions', run = command, retry 
     }
     return assets.filter(asset => !stale.includes(asset.name));
   }
-  async function capacity(incoming) {
+  async function capacity(incoming, {versions, pruneFirst = true} = {}) {
     let assets;
-    try { assets = await prune(incoming); }
-    catch (error) {
+    // Only the producer preflight can prune. Concurrent compact uploads and
+    // manifest commits must never retire another worker's pending objects.
+    try {
+      if (pruneFirst) {
+        if (release === 'extensions' && versions) {
+          for (const version of versions) assets = await prune(incoming, version);
+        } else assets = await prune(incoming);
+      }
+    } catch (error) {
       report.warnings.push(error.message);
       console.warn(`Extension retention deferred: ${error.message}`);
-      const record = await githubJSON(`${route}/tags/${release}`, {run, retry});
-      assets = (await githubJSON(`${route}/${record.id}/assets?per_page=100`, {run, retry, paginate: true})).flat();
     }
+    assets ||= await releaseAssets(release, {run, retry});
     const total = new Set([...assets.map(asset => asset.name), ...incoming]).size;
     if (total > 1000) throw new Error(`Extension release needs ${total} assets; cleanup must complete before uploading`);
   }
   return {prune, capacity, report};
 }
-module.exports = {staleArchives, retention};
+module.exports = {staleArchives, retention, validateManifest};

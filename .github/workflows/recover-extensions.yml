@@ -14,9 +14,6 @@ on:
 permissions:
   contents: read
   actions: read
-concurrency:
-  group: extension-recovery-${{ inputs.run-id }}
-  cancel-in-progress: false
 jobs:
   plan:
     if: github.ref == 'refs/heads/main'
@@ -34,7 +31,7 @@ jobs:
       - name: Select successful build artifacts
         id: plan
         env:
-          GH_TOKEN: ${{ secrets.TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.run-id }}
           PHP_VERSIONS: ${{ inputs.php-versions }}
         run: node scripts/release/extension-recovery.cjs plan "$SOURCE_RUN"
@@ -59,7 +56,7 @@ jobs:
       - name: Recover exact successful archives on Ubuntu
         env:
           EXTENSION_ENTRIES: ${{ toJSON(matrix.entries) }}
-          GH_TOKEN: ${{ secrets.TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/release/extension-batches.cjs reuse
       - uses: ./.github/actions/upload-artifacts
         with:
@@ -117,14 +114,10 @@ jobs:
       always() && !cancelled() && needs.plan.result == 'success' && needs.reuse.result == 'success' &&
       (needs.compatibility.result == 'success' || needs.compatibility.result == 'skipped')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     permissions:
       contents: write
       actions: read
-    concurrency:
-      group: extension-cache-publish
-      cancel-in-progress: false
-      queue: max
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -140,8 +133,9 @@ jobs:
         run: node scripts/release/extension-recovery.cjs verify builds/extensions
       - name: Publish the verified archives
         env:
+          EXTENSION_SOURCE_RUN: ${{ inputs.run-id }}
           EXTENSION_PUBLISH_REPORT: ${{ runner.temp }}/extension-publication.json
-          GH_TOKEN: ${{ secrets.TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           CF_R2_AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AWS_ACCESS_KEY_ID }}
           CF_R2_AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_AWS_SECRET_ACCESS_KEY }}
           CF_R2_AWS_S3_ENDPOINT: ${{ secrets.CF_R2_AWS_S3_ENDPOINT }}

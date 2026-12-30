@@ -8,7 +8,7 @@ const acceptedBaselines = require('../../conf/extension-cache-baselines.json');
 const platforms = require('../../conf/platforms.json');
 const transferConfiguration = require('../../conf/transfers.json');
 const { buildMatrix, reuseMatrix, testMatrix } = require('./extension-batches.cjs');
-const { retention } = require('./extension-retention.cjs');
+const { retention, validateManifest } = require('./extension-retention.cjs');
 const { recipeCurrent } = require('../lib/recipe-inputs.cjs');
 const { command: transferCommand, retryPolicy, httpError, githubJSON, workflowJobs, transfers } = require('./extension-transfers.cjs');
 
@@ -17,10 +17,20 @@ function versionBatches(value = configuration.versions.join(' ')) {
   if (versions.some(version => !configuration.versions.includes(version))) throw new Error('Unsupported PHP version');
   return versions.map(version => [version]);
 }
+async function activeExtensionRuns(read = githubRead) {
+  // A run can switch status between filtered queries. Reconcile them against
+  // a single unfiltered page, also retaining active runs older than that page.
+  const active = await require('../cache/dependency-gate.cjs').activeRuns('cache-extensions.yml', read);
+  const recent = JSON.parse(await read(['api',
+    'repos/shivammathur/php-darwin/actions/workflows/cache-extensions.yml/runs?branch=main&per_page=100']));
+  return [...new Map([...active, ...recent.workflow_runs].map(run => [run.id, run])).values()]
+    .filter(run => run.status !== 'completed');
+}
 async function dispatch({ versions = process.env.PHP_VERSIONS || undefined, afterRun = process.env.AFTER_RUN,
   fast = process.env.PHP_DARWIN_FAST_REFRESH === 'true',
   repository = process.env.GITHUB_REPOSITORY || 'shivammathur/php-darwin', ref = process.env.GITHUB_REF_NAME || 'main',
-  run = (_program, args) => githubRead(args), select = selectEntries, listRuns = () => require('../cache/dependency-gate.cjs').activeRuns('cache-extensions.yml'), wait = ms => new Promise(resolve => setTimeout(resolve, ms)), now = Date.now } = {}) {
+  run = (_program, args) => githubRead(args), select = selectEntries, listRuns = activeExtensionRuns,
+  wait = ms => new Promise(resolve => setTimeout(resolve, ms)), now = Date.now } = {}) {
   if (repository !== 'shivammathur/php-darwin') throw new Error('Unexpected extension cache repository');
   const batches = versionBatches(versions);
   if (afterRun) {
@@ -41,9 +51,9 @@ async function dispatch({ versions = process.env.PHP_VERSIONS || undefined, afte
   // child workflow must receive only versions which actually need archives.
   const { selected } = await select({ versions: batches.flat(), builds: ['debug', 'release'], modes: ['nts', 'zts'],
     selectedPacks: Object.keys(configuration.packs), force: fast, resumeRuns: [] });
-  const active = await listRuns();
   const changed = new Set(selected.map(entry => entry.php_version));
   if (!changed.size) { console.log('No optional extension packs are ready for rebuilding'); return; }
+  const active = await listRuns();
   for (const requested of batches) {
     const batch = requested.filter(version => changed.has(version));
     if (!batch.length) continue;
@@ -288,7 +298,7 @@ async function attachCompact(directory, entries, transfer, cleanup) {
   if (!uploads.length) return;
   const release = uploads[0].descriptor.release;
   await cleanup.capacity([...entries.filter(entry => entry.release === release).map(entry => entry.file),
-    ...uploads.map(item => item.descriptor.file)]);
+    ...uploads.map(item => item.descriptor.file)], {pruneFirst: false});
   // Prime the release inventory once. Bound the remaining immutable uploads
   // and drain every in-flight transfer before staging can be cleaned up.
   async function upload({entry, descriptor}) {
@@ -304,8 +314,33 @@ async function attachCompact(directory, entries, transfer, cleanup) {
     if (failure) throw failure.reason;
   }
 }
+function mergeManifest(version, previous, next, {sourceRun, compact = false} = {}) {
+  validateManifest(`extensions-${version}-manifest.json`, previous);
+  const merged = new Map(previous.assets.map(entry => [key(entry), entry]));
+  if (merged.size !== previous.assets.length) throw new Error('Duplicate published extension keys');
+  const runs = {...previous.published_runs};
+  if (sourceRun && !/^[1-9][0-9]*$/.test(sourceRun)) throw new Error('Invalid extension publication run');
+  for (const entry of next) {
+    const identity = key(validateEntry(entry));
+    if (entry.php_version !== version) throw new Error('Extension publication version mismatch');
+    if (compact) {
+      // Repackaging changes only the companion of the exact tested archive.
+      const original = merged.get(identity);
+      if (original?.file !== entry.file) throw new Error(`Extension changed during repack: ${identity}`);
+      merged.set(identity, {...original, compact: entry.compact});
+      continue;
+    }
+    // Reruns keep the producer ID. They can fill gaps without rolling back
+    // a newer publication of the same extension and runtime variant.
+    if (sourceRun && runs[identity] && BigInt(runs[identity]) > BigInt(sourceRun)) continue;
+    if (sourceRun) runs[identity] = sourceRun;
+    merged.set(identity, entry);
+  }
+  return {schema: 1, assets: [...merged.values()].sort((a, b) => key(a).localeCompare(key(b))),
+    ...(Object.keys(runs).length ? {published_runs: runs} : {})};
+}
 async function publish(directory, { run = transferCommand, retry = retryPolicy(), stage = 'all', selectedKeys,
-  metadataEntries, expectedEntries, compactDirectory } = {}) {
+  metadataEntries, expectedEntries, compactDirectory, installer = true } = {}) {
   if (!['all', 'prepare', 'upload', 'commit'].includes(stage)) throw new Error('Invalid publication stage');
   const entries = stage === 'commit' ? metadataEntries.map(value => ({entry: validateEntry(value)})) :
     publicationEntries(directory, selectedKeys);
@@ -341,15 +376,24 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
       return result;
     });
     if (response.status === 404 && entries.length) {
-      await retry('Create extension release', () => run('gh', ['release', 'create', release, '--repo', repo,
-        '--title', release === 'extensions' ? 'Optional PHP extension caches' : `Optional PHP ${release.slice(11)} extension caches`, '--notes', '', '--latest=false']));
+      await retry('Create extension release', async () => {
+        try {
+          await run('gh', ['release', 'create', release, '--repo', repo, '--title',
+            release === 'extensions' ? 'Optional PHP extension caches' : `Optional PHP ${release.slice(11)} extension caches`,
+            '--notes', '', '--latest=false']);
+        } catch (error) {
+          // A simultaneous publisher may have created the same release.
+          const existing = await githubJSON(`repos/${repo}/releases/tags/${release}`, {run, retry});
+          if (existing.tag_name !== release) throw error;
+        }
+      });
     } else if (!response.ok) throw new Error(`Cannot inspect extension release: HTTP ${response.status}`);
   }
   const staging = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || '/tmp', 'extension-release-'));
   const transfer = transfers({ directory: staging, env, endpoint: process.env.CF_R2_AWS_S3_ENDPOINT, run, retry });
   const cleanups = new Map(releases.map(release => [release,
     retention({ env, endpoint: process.env.CF_R2_AWS_S3_ENDPOINT, release, run, retry })]));
-  const incoming = entries.map(({ entry }) => entry.file);
+  const versions = [...new Set(entries.map(({entry}) => entry.php_version))];
   const publishedVersions = [], failedVersions = [];
   let failure;
   try {
@@ -357,12 +401,12 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
       await cleanup.capacity([
         ...entries.filter(({entry}) => (entry.release || 'extensions') === release).map(({entry}) => entry.file),
         ...(release === 'extensions' ? [...new Set(entries.map(({entry}) => `extensions-${entry.php_version}-manifest.json`)), 'install-extensions.cjs'] : []),
-      ]);
+      ], {versions});
     }
     // Commit each PHP-version manifest only after every referenced archive is
     // uploaded and verified. A failure in another version must not
     // discard that progress. Permanent validation/authentication failures stop.
-    if (upload || commit) for (const version of new Set(entries.map(({ entry }) => entry.php_version))) {
+    if (upload || commit) for (const version of versions) {
       try {
         const selected = entries.filter(({ entry }) => entry.php_version === version);
         if (upload) for (const record of selected) {
@@ -371,56 +415,27 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
           record.delivery = await transfer.mirror(archive, true, entry.release);
         }
         if (!commit) continue;
-        const previous = await readManifest(version, retry);
-        const merged = new Map(previous.assets.map(entry => [key(entry), entry]));
         const next = selected.map(({entry}) => ({...entry}));
-        if (compactDirectory) {
-          // Native validation happens outside the publication lock. A newer
-          // producer can supersede the tested archive while those jobs run.
-          for (const entry of next) if (merged.get(key(entry))?.file !== entry.file) {
-            throw new Error(`Extension changed during repack: ${key(entry)}`);
-          }
-        }
         const directory = compactDirectory || path.join(staging, 'compact-' + version);
         if (!compactDirectory) prepareCompact(version, next, directory);
         await attachCompact(directory, next, transfer, cleanups.get('extensions-' + version));
-        for (const entry of next) merged.set(key(entry), entry);
         const manifest = path.join(staging, `extensions-${version}-manifest.json`);
-        fs.writeFileSync(manifest, JSON.stringify({ schema: 1, assets: [...merged.values()].sort((a, b) => key(a).localeCompare(key(b))) }, null, 2) + '\n');
-        // Recheck after transfers in case PHP changed while immutable archives
-        // were uploading. Keep those archives available for recovery.
-        await validatePublishedPHP(selected.map(({ entry }) => entry), retry);
-        await transfer.mirror(manifest, false);
-        await transfer.github(manifest, false);
+        await transfer.publishMutable(manifest, async current => {
+          const previous = current ? JSON.parse(current) : await readManifest(version, retry);
+          const merged = mergeManifest(version, previous, next, {compact: Boolean(compactDirectory),
+            sourceRun: process.env.EXTENSION_SOURCE_RUN || process.env.GITHUB_RUN_ID});
+          await validatePublishedPHP(next, retry);
+          return JSON.stringify(merged, null, 2) + '\n';
+        });
         publishedVersions.push(version);
-        for (const release of new Set(['extensions', ...selected.map(({entry}) => entry.release || 'extensions')])) {
-          const cleanup = cleanups.get(release);
-          const retired = previous.assets.filter(entry => (entry.release || 'extensions') === release).map(entry => entry.file);
-          try { await cleanup.prune(incoming, version, retired); }
-          catch (error) {
-            cleanup.report.warnings.push(error.message);
-            console.warn(`Published PHP ${version}; retention will resume next time: ${error.message}`);
-          }
-        }
       } catch (error) {
         failedVersions.push({ php_version: version, error: error.message });
         console.error(`PHP ${version} publication incomplete; continuing independent versions: ${error.message}`);
       }
     }
     if (failedVersions.length) throw new Error(`Publication incomplete: ${failedVersions.map(item => `PHP ${item.php_version}: ${item.error}`).join('; ')}`);
-    if (commit) {
-      const installer = path.join(staging, 'install-extensions.cjs');
-      fs.writeFileSync(installer, standaloneSource());
-      await transfer.mirror(installer, false);
-      await transfer.github(installer, false);
-    }
-    if (commit && !entries.length) {
-      const cleanup = cleanups.get('extensions');
-      try { await cleanup.prune(); }
-      catch (error) {
-        cleanup.report.warnings.push(error.message);
-        console.warn(`Installer published; retention deferred: ${error.message}`);
-      }
+    if (commit && installer) {
+      await transfer.publishMutable(path.join(staging, 'install-extensions.cjs'), () => standaloneSource());
     }
   } catch (error) { failure = error.message; throw error; }
   finally {
@@ -430,7 +445,7 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
       warnings: [...sum.warnings, ...cleanup.report.warnings],
     }), {github_deleted: 0, cloudflare_deleted: 0, warnings: []});
     const report = { ...transfer.report, stage, retention: retained, archives: entries.length, published_versions: publishedVersions,
-      remaining_versions: commit ? [...new Set(entries.map(({ entry }) => entry.php_version))].filter(version => !publishedVersions.includes(version)) : [],
+      remaining_versions: commit ? versions.filter(version => !publishedVersions.includes(version)) : [],
       failed_versions: failedVersions, success: !failure, ...(failure ? { failure } : {}) };
     // Individual read records are logged above and retained in the artifact;
     // avoid duplicating hundreds of them into one oversized summary log line.
@@ -446,7 +461,7 @@ async function publish(directory, { run = transferCommand, retry = retryPolicy()
   }
   return entries;
 }
-module.exports = { prepareCompact, compactEntry, attachCompact, unchanged, freshnessReason, publicationIdentity, readManifest, selectEntries, plan, publish, publicationEntries, compatibilityMatrix, versionBatches, dispatch, validatePublishRun, validatePublishedPHP };
+module.exports = { prepareCompact, compactEntry, attachCompact, unchanged, freshnessReason, publicationIdentity, readManifest, selectEntries, plan, publish, publicationEntries, compatibilityMatrix, versionBatches, dispatch, activeExtensionRuns, mergeManifest, validatePublishRun, validatePublishedPHP };
 if (require.main === module) (async () => {
   if (process.argv[2] === 'compact') {
     const [, , , version, directory] = process.argv;

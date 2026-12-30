@@ -18,7 +18,8 @@ function fixture(objects = new Map()) {
       return JSON.stringify(info(objects.get(key)));
     }
     if (operation === 'get-object') {
-      assert.equal(args[args.indexOf('--if-match') + 1], info(objects.get(key)).ETag);
+      if (!objects.has(key)) throw new Error('An error occurred (NoSuchKey) when calling the GetObject operation');
+      if (args.includes('--if-match')) assert.equal(args[args.indexOf('--if-match') + 1], info(objects.get(key)).ETag);
       fs.writeFileSync(args.at(-1), objects.get(key));
       return JSON.stringify(info(objects.get(key)));
     }

@@ -74,6 +74,14 @@ async function githubJSON(route, { run = command, retry = retryPolicy(), paginat
   return retry(`Read ${route}`, async () => JSON.parse(await run('gh',
     ['api', ...(paginate ? ['--paginate', '--slurp'] : []), route])));
 }
+async function releaseAssets(tag, {run, retry}) {
+  const route = 'repos/shivammathur/php-darwin/releases';
+  const record = await githubJSON(`${route}/tags/${tag}`, {run, retry});
+  // The release response already contains the inventory. Listing every page
+  // again per upload job would multiply API usage by the number of variants.
+  if (Array.isArray(record.assets)) return record.assets;
+  return (await githubJSON(`${route}/${record.id}/assets?per_page=100`, {run, retry, paginate: true})).flat();
+}
 async function workflowJobs(route, attempts, options = {}) {
   if (!Number.isSafeInteger(attempts) || attempts < 1) throw new Error('Invalid source run attempt');
   const jobs = new Map();
@@ -163,9 +171,7 @@ function transfers({ directory, env, endpoint, run = command, retry = retryPolic
   const releaseOrigin = (index, release) => origins[index].replace(/\/[^/]+$/, '/' + release);
   const report = { github_reused: 0, github_uploaded: 0, cloudflare_reused: 0, cloudflare_uploaded: 0, reads: [] };
   async function refreshAssets(release) {
-    const record = JSON.parse(await run('gh', ['api', `repos/${repo}/releases/tags/${release}`]));
-    const assets = new Map(JSON.parse(await run('gh', ['api', '--paginate', '--slurp',
-      `repos/${repo}/releases/${record.id}/assets?per_page=100`])).flat().map(asset => [asset.name, asset]));
+    const assets = new Map((await releaseAssets(release, {run, retry})).map(asset => [asset.name, asset]));
     inventories.set(release, assets);
     return assets;
   }
@@ -175,7 +181,7 @@ function transfers({ directory, env, endpoint, run = command, retry = retryPolic
     let uncertain = false;
     await retry(`GitHub ${name}`, async () => {
       // Reconcile after a lost upload response before trying another upload.
-      const assets = !inventories.has(release) || uncertain ? await refreshAssets(release) : inventories.get(release);
+      const assets = !immutable || !inventories.has(release) || uncertain ? await refreshAssets(release) : inventories.get(release);
       const previous = assets.get(name);
       if (previous && previous.size === bytes.length && previous.digest === `sha256:${sha}`) {
         report.github_reused++;
@@ -210,6 +216,38 @@ function transfers({ directory, env, endpoint, run = command, retry = retryPolic
       throw new Error(`Cloudflare publication failed: ${name}; ${error.message}`, { cause: error });
     } finally { fs.rmSync(path.join(directory, `verify-${name}.partial`), { force: true }); }
   }
-  return { github, mirror, report };
+  // R2 is the atomic commit point. GitHub release uploads have no If-Match,
+  // so a slower writer must reconcile the latest committed bytes after a race.
+  async function publishMutable(file, render) {
+    const name = path.basename(file), key = `extensions/${name}`;
+    let committed = false;
+    const current = () => cloudflareRetry(`Confirm R2 ${key}`, () => store.head(key));
+    for (let attempt = 0; attempt < 8; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, Math.random() * Math.min(2000, 100 * 2 ** attempt)));
+      let etag = await store.snapshot(key, file);
+      if (!committed) {
+        const bytes = await render(etag ? fs.readFileSync(file) : null);
+        fs.writeFileSync(file, bytes);
+        const result = await store.ensure(file, key, {immutable: false, ifMatch: etag});
+        if (result.conflict) continue;
+        etag = result.etag;
+        committed = true;
+        report[result.uploaded ? 'cloudflare_uploaded' : 'cloudflare_reused']++;
+      }
+      if (!etag) throw new Error(`Committed R2 object disappeared: ${key}`);
+      try {
+        await cloudflareRetry(`Public Cloudflare ${name}`, () => read(file, origins[1], {fresh: true}));
+        await github(file, false);
+      } catch (error) {
+        if ((await current())?.ETag !== etag) continue;
+        throw error;
+      }
+      if ((await current())?.ETag === etag) return;
+      // Our edit is already in the history. Mirroring the new snapshot must
+      // never reapply it on top of a later update to the same pack.
+    }
+    throw new Error(`Concurrent publication did not settle: ${key}`);
+  }
+  return { github, mirror, publishMutable, report };
 }
-module.exports = { command, retryPolicy, httpError, readDiagnostic, publicReader, githubJSON, workflowJobs, transfers };
+module.exports = { command, retryPolicy, httpError, readDiagnostic, publicReader, githubJSON, releaseAssets, workflowJobs, transfers };

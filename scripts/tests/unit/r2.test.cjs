@@ -93,3 +93,27 @@ test('direct restore verifies SHA256 and treats only a confirmed missing object 
   assert.deepEqual(fs.readFileSync(file), f.bytes);
   assert.equal(await store.restore('key', file, 'a'.repeat(64)), false);
 });
+test('conditional publication refuses an intervening create or replacement without retrying stale bytes', async t => {
+  for (const present of [false, true]) {
+    const f = setup(t), winner = Buffer.from('another job won');
+    if (present) f.mock.objects.set('key', Buffer.from('previous'));
+    const store = f.store(async (program, args, options) => {
+      if (args.includes('put-object')) {
+        const condition = present ? '--if-match' : '--if-none-match';
+        assert.ok(args.includes(condition));
+        assert.equal(args[args.indexOf(condition) + 1], present ? info(Buffer.from('previous')).ETag : '*');
+        f.mock.objects.set('key', winner);
+        throw new Error('An error occurred (PreconditionFailed) when calling the PutObject operation');
+      }
+      return f.mock.run(program, args, options);
+    });
+    const copy = path.join(f.directory, 'snapshot');
+    const etag = await store.snapshot('key', copy);
+    assert.equal(etag, present ? info(Buffer.from('previous')).ETag : null);
+    assert.deepEqual(await store.ensure(f.file, 'key', {immutable: false, ifMatch: etag}), {conflict: true});
+    assert.deepEqual(f.mock.objects.get('key'), winner);
+    assert.deepEqual(f.waits, []);
+    await store.snapshot('key', copy);
+    assert.deepEqual(fs.readFileSync(copy), winner);
+  }
+});

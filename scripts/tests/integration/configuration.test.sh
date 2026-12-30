@@ -23,18 +23,18 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
     tools = steps.index { |step| step["run"] == "bash scripts/build/archive-tools.sh" }
     abort "Missing extension compatibility prerequisites: #{file}" unless prepare && tools && prepare < tools && !steps[prepare].key?("if")
   end
-  workflows = Dir[File.join(ARGV.fetch(0), ".github/workflows/*.yml")]
-  publishers = workflows.map do |file|
-    workflow = YAML.safe_load(File.read(file), aliases: true)
-    publish = workflow.fetch("jobs").fetch("publish-compact", workflow.fetch("jobs").fetch("publish", nil))
-    next unless publish&.dig("concurrency", "group") == "extension-cache-publish"
-    concurrency = publish.fetch("concurrency")
-    abort "Extension publisher must retain pending versions: #{file}" unless
-      concurrency["queue"] == "max" && concurrency["cancel-in-progress"] == false
-    File.basename(file)
-  end.compact
-  expected = %w[cache-extensions.yml publish-extensions.yml recover-extensions.yml repackage-version.yml]
-  abort "Missing shared extension publication lock" unless publishers.sort == expected.sort
+  %w[cache-extensions publish-extensions publish-extension-batches recover-extensions update-extensions repackage-version].each do |name|
+    workflow = YAML.safe_load(File.read(File.join(ARGV.fetch(0), ".github/workflows", "#{name}.yml")), aliases: true)
+    # Repackaging also publishes PHP itself, which has a separate concurrency policy.
+    jobs = workflow.fetch("jobs")
+    if name == "repackage-version"
+      jobs = [jobs.fetch("publish-compact")]
+    else
+      abort "Extension workflow blocks independent runs: #{name}" if workflow.key?("concurrency")
+      jobs = jobs.values
+    end
+    abort "Extension job serializes publication: #{name}" if jobs.any? { |job| job.key?("concurrency") }
+  end
   {"prepare-dependency.yml" => "runtime", "prepare-build-tool.yml" => "tool"}.each do |name, kind|
     worker = YAML.safe_load(File.read(File.join(ARGV.fetch(0), ".github/workflows", name)), aliases: true).fetch("jobs").fetch("worker")
     abort "Wrong dependency worker boundary: #{name}" unless worker["uses"] == "./.github/workflows/dependency-worker.yml" && worker.dig("with", "kind") == kind

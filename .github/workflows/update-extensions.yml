@@ -26,11 +26,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: dependency-consumer-checks
-  queue: max
-  cancel-in-progress: false
-
 jobs:
   update:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)

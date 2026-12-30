@@ -62,12 +62,6 @@ permissions:
 env:
   PHP_DARWIN_FAST_REFRESH: ${{ inputs.fast }}
 
-concurrency:
-  # Each PHP version builds independently. Publication has its own lock so
-  # concurrent versions still merge release assets in order.
-  group: extension-cache-${{ github.ref }}-${{ inputs.php-versions || '8.4' }}
-  cancel-in-progress: false
-
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -332,10 +326,6 @@ jobs:
     permissions:
       contents: write
       actions: read
-    concurrency:
-      group: extension-cache-publish
-      cancel-in-progress: false
-      queue: max
     secrets:
       TOKEN: ${{ secrets.TOKEN }}
       CF_R2_AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AWS_ACCESS_KEY_ID }}

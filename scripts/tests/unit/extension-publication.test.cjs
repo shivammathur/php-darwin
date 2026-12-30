@@ -226,3 +226,22 @@ for (const failure of ['expired artifact', 'archive corruption', 'changed metada
     if (['missing receipt', 'origin unavailable'].includes(failure)) assert.deepEqual(f.downloads, []);
   });
 }
+
+test('one verified variant commits without sibling receipts and a later commit preserves it', async t => {
+  const f = await commitFixture(t);
+  const [first, second] = f.plan.shards;
+  const receipt = shard => path.join(f.receipts, shard.id + '.json');
+  const deferred = fs.readFileSync(receipt(second));
+  fs.rmSync(receipt(second));
+  await assert.rejects(f.commit({selectedShard: 'unknown'}), /Unknown extension commit shard/);
+  await assert.rejects(f.commit({selectedShard: second.id}), /receipt/);
+  await f.commit({selectedShard: first.id});
+  const read = () => JSON.parse(f.origin.objects.get('extensions/extensions-8.4-manifest.json'));
+  assert.deepEqual(read().assets.map(key), first.keys);
+  fs.rmSync(receipt(first));
+  fs.writeFileSync(receipt(second), deferred);
+  await f.commit({selectedShard: second.id});
+  assert.deepEqual(read().assets, f.plan.entries);
+  assert.deepEqual(f.downloads, []);
+  assert.equal(f.uploads.filter(name => name === 'install-extensions.cjs').length, 1);
+});

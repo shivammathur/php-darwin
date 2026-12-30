@@ -70,7 +70,27 @@ function r2({ endpoint, env, run, retry }) {
       return actual.bytes === object.ContentLength && actual.sha256 === sha256;
     });
   }
-  async function ensure(file, key, { immutable = true, contentType = 'application/octet-stream' } = {}) {
+  // Bind the bytes used for a merge to the exact generation we can replace.
+  async function snapshot(key, file) {
+    return retry(`Read R2 ${key}`, async () => {
+      // GetObject returns the ETag for these exact bytes. A separate HEAD
+      // could be invalidated by a different publisher before our read.
+      let object;
+      try { object = await api('get-object', key, [file]); }
+      catch (error) {
+        if (/\((?:404|NoSuchKey|NotFound)\) when calling the GetObject operation/.test(error.message)) return null;
+        throw error;
+      }
+      const actual = await fingerprint(file);
+      if (!/^"[a-f0-9]{32}(?:-\d+)?"$/.test(object.ETag || '') || actual.bytes !== object.ContentLength ||
+          (object.Metadata?.sha256 && actual.sha256 !== object.Metadata.sha256) ||
+          (!object.ETag.includes('-') && object.ETag !== `"${actual.md5}"`)) {
+        throw new Error(`Invalid R2 snapshot: ${key}`);
+      }
+      return object.ETag;
+    });
+  }
+  async function ensure(file, key, { immutable = true, contentType = 'application/octet-stream', ifMatch } = {}) {
     const expected = await fingerprint(file);
     // Every published archive is far below PutObject's 5 GiB limit. Explicit
     // PutObject avoids implicit multipart uploads and their separate commit.
@@ -78,22 +98,33 @@ function r2({ endpoint, env, run, retry }) {
     let attempted = false;
     let etag;
     const cacheControl = immutable ? 'public, max-age=31536000, immutable' : 'no-cache, max-age=0, must-revalidate';
-    await retry(`Publish R2 ${key}`, async () => {
+    // undefined preserves ordinary uploads. null creates only if still absent.
+    const condition = ifMatch === undefined ? [] : ifMatch === null ? ['--if-none-match', '*'] : ['--if-match', ifMatch];
+    const conflict = await retry(`Publish R2 ${key}`, async () => {
       const existing = await head(key);
       if (await matches(key, expected, existing)) { etag = existing.ETag; return; }
+      if (condition.length && (existing?.ETag ?? null) !== ifMatch) return true;
       attempted = true;
-      const result = await api('put-object', key, ['--body', file, '--content-length', String(expected.bytes),
-        '--content-md5', expected.contentMD5, '--metadata', JSON.stringify({ sha256: expected.sha256 }),
-        '--cache-control', cacheControl, '--content-type', contentType]);
+      let result;
+      try {
+        result = await api('put-object', key, ['--body', file, '--content-length', String(expected.bytes),
+          '--content-md5', expected.contentMD5, '--metadata', JSON.stringify({ sha256: expected.sha256 }),
+          '--cache-control', cacheControl, '--content-type', contentType, ...condition]);
+      } catch (error) {
+        if (condition.length && /\((?:412|409|PreconditionFailed|ConditionalRequestConflict)\)/.test(error.message)) return true;
+        throw error;
+      }
       if (result.ETag !== `"${expected.md5}"`) throw new Error(`R2 upload checksum mismatch: ${key}`);
       const stored = await head(key);
+      if (condition.length && stored && stored.ETag !== result.ETag) return true;
       if (!stored || stored.ContentLength !== expected.bytes || stored.ETag !== result.ETag ||
           stored.Metadata?.sha256 !== expected.sha256) throw new Error(`R2 upload did not commit verified bytes: ${key}`);
       etag = stored.ETag;
     });
+    if (conflict) return { conflict: true };
     console.log(`Verified R2 origin: ${key}; ${expected.bytes} bytes, SHA256 ${expected.sha256}${attempted ? ' (uploaded)' : ' (reused)'}`);
     return { ...expected, uploaded: attempted, etag };
   }
-  return { head, restore, ensure };
+  return { head, restore, snapshot, ensure };
 }
 module.exports = { fingerprint, credentials, r2 };
