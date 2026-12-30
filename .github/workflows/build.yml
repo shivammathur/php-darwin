@@ -302,7 +302,7 @@ jobs:
           path: .timing
       - name: Report build, packaging, testing, and queue time
         env:
-          GH_TOKEN: ${{ secrets.TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/build/workflow-report.cjs workflow
       - name: Upload workflow performance report
         uses: ./.github/actions/upload-artifacts

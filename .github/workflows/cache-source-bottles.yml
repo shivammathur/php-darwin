@@ -58,12 +58,13 @@ jobs:
         with:
           pattern: source-bottle-misses-*
           path: source-bottle-records
-          github-token: ${{ secrets.TOKEN || github.token }}
+          # Use the artifact service for this attempt. Recovery can need earlier attempts or another run.
+          github-token: ${{ (inputs.source-run-id != '' || github.run_attempt != '1') && github.token || '' }}
           run-id: ${{ inputs.source-run-id || github.run_id }}
       - name: Build the source dependency matrix
         id: matrix
         env:
-          GH_TOKEN: ${{ secrets.TOKEN || github.token }}
+          GH_TOKEN: ${{ inputs.seed && secrets.TOKEN || github.token }}
           SEED: ${{ inputs.seed }}
           FORMULA: ${{ inputs.formula }}
         run: |
@@ -95,7 +96,7 @@ jobs:
           path: ${{ runner.temp }}/source-bottle-plan
       - name: Copy exact source bundles and verify public Cloudflare bytes
         env:
-          GH_TOKEN: ${{ secrets.TOKEN || github.token }}
+          GH_TOKEN: ${{ inputs.seed && secrets.TOKEN || github.token }}
           FORMULA: ${{ matrix.formula }}
           CF_R2_AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AWS_ACCESS_KEY_ID }}
           CF_R2_AWS_SECRET_ACCESS_KEY: ${{ secrets.CF_R2_AWS_SECRET_ACCESS_KEY }}

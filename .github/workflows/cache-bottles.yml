@@ -40,7 +40,7 @@ jobs:
     uses: ./.github/workflows/cache-source-bottles.yml
     with:
       seed: ${{ inputs.seed }}
-      source-run-id: ${{ inputs.source-run-id || github.run_id }}
+      source-run-id: ${{ inputs.source-run-id }}
     secrets:
       TOKEN: ${{ secrets.TOKEN }}
       CF_R2_AWS_ACCESS_KEY_ID: ${{ secrets.CF_R2_AWS_ACCESS_KEY_ID }}
@@ -111,7 +111,8 @@ jobs:
         with:
           pattern: ${{ inputs.seed && 'bottle-plan-*' || 'bottle-misses-*' }}
           path: bottle-records
-          github-token: ${{ secrets.TOKEN || github.token }}
+          # Use the artifact service for this attempt. Recovery can need earlier attempts or another run.
+          github-token: ${{ (inputs.source-run-id != '' || github.run_attempt != '1') && github.token || '' }}
           run-id: ${{ inputs.source-run-id || github.run_id }}
       - name: Build the dependency matrix
         id: matrix
