@@ -1845,46 +1845,6 @@
             "sha256": "a31294e0c9b02c3388c5b1b75c81074a1babb3a5c8663e350572012866e7ac54",
             "url": "https://ghcr.io/v2/homebrew/core/libyaml/blobs/sha256:a31294e0c9b02c3388c5b1b75c81074a1babb3a5c8663e350572012866e7ac54"
           }
-        },
-        "docbook": {
-          "version": "5.2.1",
-          "bottle": {
-            "formula": "docbook",
-            "version": "5.2.1",
-            "tag": "arm64_sequoia",
-            "sha256": "7b7417a524db49b20339879a597e192a07be149a2a9249245da83718f488c7ff",
-            "url": "https://ghcr.io/v2/homebrew/core/docbook/blobs/sha256:7b7417a524db49b20339879a597e192a07be149a2a9249245da83718f488c7ff"
-          }
-        },
-        "docbook-xsl": {
-          "version": "1.79.2_1",
-          "bottle": {
-            "formula": "docbook-xsl",
-            "version": "1.79.2_1",
-            "tag": "arm64_sequoia",
-            "sha256": "97d7b10fee85c4ad08218efa4b9527b40a412d1e6b439612a76c5eb9c3fe22cd",
-            "url": "https://ghcr.io/v2/homebrew/core/docbook-xsl/blobs/sha256:97d7b10fee85c4ad08218efa4b9527b40a412d1e6b439612a76c5eb9c3fe22cd"
-          }
-        },
-        "gnu-getopt": {
-          "version": "2.42.4",
-          "bottle": {
-            "formula": "gnu-getopt",
-            "version": "2.42.4",
-            "tag": "arm64_sequoia",
-            "sha256": "a11448e84e277c582599f0b5edc94e1e4961c6c7fc958eb3074ab5c7b4834168",
-            "url": "https://ghcr.io/v2/homebrew/core/gnu-getopt/blobs/sha256:a11448e84e277c582599f0b5edc94e1e4961c6c7fc958eb3074ab5c7b4834168"
-          }
-        },
-        "xmlto": {
-          "version": "0.0.29",
-          "bottle": {
-            "formula": "xmlto",
-            "version": "0.0.29",
-            "tag": "arm64_sequoia",
-            "sha256": "2411a7fc2154cbd347d2aaa8ab9e176d66fee18b727568baa3b8eeb65f71fd5c",
-            "url": "https://ghcr.io/v2/homebrew/core/xmlto/blobs/sha256:2411a7fc2154cbd347d2aaa8ab9e176d66fee18b727568baa3b8eeb65f71fd5c"
-          }
         }
       }
     },
@@ -7658,7 +7618,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "a77b391768a2c70352029dcd5784df5b161f8ac788f4fa42644b8c12c8926ed9",
+    "sha256": "f5f956e88768f524f8d3f614bddf24c6b3c22b2daa17ed655faf6d31bc5848c3",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13512,7 +13472,7 @@
       "homebrew-extensions/Formula/pcov@8.4.rb": "24d850a084434acfae69283ee290d462a5591ffc9e8ff7cc3181de693f15b103",
       "homebrew-extensions/Formula/pcov@8.5.rb": "197c769d1bcb057f5e911d7f7d4da7dec34ddf7e9ac2d45269fd5dc7b1a1d8ca",
       "homebrew-extensions/Formula/pcov@8.6.rb": "e7f945932faa38ba70fae4eea79d32147913ee01dcedc1c724dac0e71f7fd512",
-      "homebrew-extensions/Formula/pcov@8.7.rb": "1115b29cb088ff49d3bff1aa08f184fdd26108e31b426b7bc90ddff7605ab666",
+      "homebrew-extensions/Formula/pcov@8.7.rb": "66ce7410d20fa7b59a209e97618319708360e27520728a113575ddba6eebaca5",
       "homebrew-extensions/Formula/pdo_firebird@5.6.rb": "ea6fb51a0e58464587d35b8d77cccf64a695ccd6cb2ce42f9a6e59d5b01ad0d6",
       "homebrew-extensions/Formula/pdo_firebird@7.0.rb": "7ede49bedf15e65b6c84e35f9e78ce8c84514cccf2f6bbffb2cfbbe9d7c7adfc",
       "homebrew-extensions/Formula/pdo_firebird@7.1.rb": "1ee7c2b2e423bf9377203d525f130522db49ec5045e63e14e78cd63ee1e4c031",
