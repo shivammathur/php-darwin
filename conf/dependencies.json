@@ -7618,7 +7618,7 @@
   },
   "tap_inputs": {
     "schema": 1,
-    "sha256": "b25b061e0f19302010c21f1d2bc88a2b344fe68e2282e703ffec06e675620c71",
+    "sha256": "e3456407529a76bd28adb0a0ff6985e46799c3bdf3fcd8a408d8c8efc2c3a558",
     "records": {
       "homebrew-php/Formula/autoconf@2.69.rb": "fd33eadb8f275a2d089c7d112bfb39d680cc838b3af2f61ab4fb35f09dbeff7d",
       "homebrew-php/Formula/bison@2.7.rb": "54902fa819dd1736bcca826196ee75b2608337b4b83e484829446961fd4e2669",
@@ -13820,7 +13820,7 @@
       "homebrew-extensions/Formula/xdebug@8.4.rb": "f85eedf67fe109a71075f6540b07e69175f61a088a1c51472dca3c035b4d06be",
       "homebrew-extensions/Formula/xdebug@8.5.rb": "4e82adf5c183448bf03f1ecea7fd9044f01cf3a03e67151161790b0fefa2ea19",
       "homebrew-extensions/Formula/xdebug@8.6.rb": "89c7e57df2ed5089245c130908d1fec7e1baff1b3c7092bfb6e9a683c5edd68a",
-      "homebrew-extensions/Formula/xdebug@8.7.rb": "5f26c9e3a46d4329e829c80d0cca732fdb9b07a6d4346a74fd1fa1aa183d011a",
+      "homebrew-extensions/Formula/xdebug@8.7.rb": "34182a1c8d48b83a3d51613e52c15c49362958a645251a95529a4c5aba8d1fa5",
       "homebrew-extensions/Formula/xhprof@7.0.rb": "11ce14ef770835318a4a2ac2ffb482efea2c9951483dd2e29db63d9776e1920d",
       "homebrew-extensions/Formula/xhprof@7.1.rb": "04356a552522bb454b71773053ea383be53ae0f82b103f3111aaabebff67e489",
       "homebrew-extensions/Formula/xhprof@7.2.rb": "741c396875947badd6b5887ce08cafab71229b03714d68fee59fd380634223d4",
