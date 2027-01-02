@@ -7,7 +7,7 @@ const {execFileSync} = require('node:child_process');
 const {install, packs, key, digest} = require('../../installer/install-extensions.cjs');
 const platforms = require('../../../conf/platforms.json');
 const configuration = require('../../../conf/extension-packs.json');
-function fixture(t) {
+function fixture(t, version = '8.5.11') {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'pack-headers-install-')));
   const arch = process.arch === 'arm64' ? 'arm64' : 'x86_64';
   const prefix = path.join(root,'prefix'), include = path.join(prefix,'include/php');
@@ -18,7 +18,7 @@ function fixture(t) {
   const previousPrefix = platforms[arch].brew_prefix, previousPath = process.env.PATH;
   platforms[arch].brew_prefix = prefix;process.env.PATH = bin+path.delimiter+previousPath;
   t.after(() => {platforms[arch].brew_prefix=previousPrefix;process.env.PATH=previousPath;fs.rmSync(root,{recursive:true,force:true});});
-  const metadata = {schema:1,name:'memcached',php_version:'8.5',build:'release',thread_safety:'nts',architecture:arch,
+  const metadata = {schema:1,name:'memcached',php_version:version.split('.').slice(0,2).join('.'),build:'release',thread_safety:'nts',architecture:arch,
     php_api:'20250925',minimum_macos:platforms[arch].minimum_macos,inputs_sha256:'a'.repeat(64),modules:packs.memcached,
     headers:Object.keys(configuration.headers.memcached),relocations:[],environment:{}};
   for (const module of metadata.modules) fs.writeFileSync(path.join(stage,'modules',module+'.so'),JSON.stringify({version:'1.2.3',source:'pack'}));
@@ -31,7 +31,7 @@ function fixture(t) {
   const bytes=fs.readFileSync(temporary),sha256=digest(bytes),file=`${key(metadata)}-${sha256}.tar.zst`;
   fs.copyFileSync(temporary,path.join(directory,file));fs.writeFileSync(path.join(directory,'memcached.json'),JSON.stringify({...metadata,file,sha256,bytes:bytes.length}));
   const phpConfig=path.join(bin,'php-config'),php=path.join(bin,'php');
-  const values={'--version':'8.5.11','--configure-options':'','--include-dir':include,'--extension-dir':extensions};
+  const values={'--version':version,'--configure-options':'','--include-dir':include,'--extension-dir':extensions};
   fs.writeFileSync(phpConfig,`#!${process.execPath}\nprocess.stdout.write(${JSON.stringify(values)}[process.argv[2]]);\n`,{mode:0o755});
   fs.writeFileSync(path.join(bin,'sw_vers'),'#!/bin/sh\necho 99.0\n',{mode:0o755});
   fs.writeFileSync(php,`#!${process.execPath}\nconst fs=require('node:fs');const args=process.argv.slice(2);
@@ -68,4 +68,14 @@ test('failed module validation rolls back new headers and primary modules',t=>{
   const before=fs.readFileSync(f.module);assert.throws(f.run,/failed/);
   assert.deepEqual(fs.readFileSync(f.module),before);assert.equal(fs.existsSync(f.header),false);
   assert.equal(fs.readFileSync(primary,'utf8'),'previous primary');
+});
+
+test('nightly packs replace existing serializers and their headers', t => {
+  const f = fixture(t, '8.7.0-dev');
+  fs.writeFileSync(f.module, 'old igbinary');
+  fs.mkdirSync(f.header);
+  fs.writeFileSync(path.join(f.header, 'igbinary.h'), 'old header');
+  const {destination} = f.run();
+  assert.equal(fs.readlinkSync(f.module), path.join(destination, 'modules/igbinary.so'));
+  assert.equal(fs.readlinkSync(f.header), path.join(destination, 'headers/igbinary'));
 });

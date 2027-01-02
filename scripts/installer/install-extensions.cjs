@@ -458,7 +458,8 @@ function runtimeContext(phpConfig = 'php-config') {
   const flags = command(phpConfig, ['--configure-options']).replaceAll("'", '').split(/\s+/);
   const enabled = option => flags.includes(option) || flags.includes(option + '=yes');
   const include = command(phpConfig, ['--include-dir']);
-  return { php_version: version.split('.').slice(0, 2).join('.'), build: enabled('--enable-debug') ? 'debug' : 'release',
+  return { php_version: version.split('.').slice(0, 2).join('.'), nightly: version.endsWith('-dev'),
+    build: enabled('--enable-debug') ? 'debug' : 'release',
     thread_safety: enabled('--enable-zts') || enabled('--enable-maintainer-zts') ? 'zts' : 'nts',
     architecture: process.arch === 'arm64' ? 'arm64' : 'x86_64',
     php_api: phpApi(phpConfig, include), include_dir: include, extension_dir: command(phpConfig, ['--extension-dir']) };
@@ -607,7 +608,8 @@ function install(directory, name, { phpConfig = 'php-config', php = 'php', targe
   }
   if (Number(command('sw_vers', ['-productVersion']).split('.')[0]) < entry.minimum_macos) throw new Error('Extension cache requires newer macOS');
   const prefix = platforms[actual.architecture].brew_prefix;
-  if (!actual.extension_dir.startsWith(prefix + '/') || !fs.statSync(actual.extension_dir).isDirectory()) throw new Error('Invalid PHP extension directory');
+  if (!actual.extension_dir.startsWith(prefix + '/') || !fs.statSync(actual.extension_dir).isDirectory() ||
+      (actual.nightly && !fs.realpathSync(actual.extension_dir).startsWith(prefix + '/'))) throw new Error('Invalid PHP extension directory');
   const stage = path.resolve(directory, `${name}-${entry.sha256}.stage`);
   if (fs.existsSync(stage)) verifyArchive(directory, entry);
   else prepareArchive(directory, name);
@@ -641,14 +643,18 @@ function install(directory, name, { phpConfig = 'php-config', php = 'php', targe
     // Only install modules after the entire private pack loads successfully.
     for (const module of metadata.modules) {
       const target = path.join(actual.extension_dir, `${module}.so`);
-      // Serializer modules can already be supplied by the PHP cache or user.
-      const preserved = module !== name && fs.existsSync(target) &&
+      // Nightlies need the pack's matching serializers and headers.
+      const preserved = !actual.nightly && module !== name && fs.existsSync(target) &&
         !(fs.lstatSync(target).isSymbolicLink() && fs.realpathSync(target).startsWith(store + path.sep));
       if (!preserved) {
         const backup = path.join(directory, `${module}.previous`);
         let hadPrevious = false;
-        try { fs.lstatSync(target); fs.renameSync(target, backup); hadPrevious = true; }
-        catch (error) { if (error.code !== 'ENOENT') throw error; }
+        try {
+          const stat = fs.lstatSync(target);
+          if (actual.nightly && !stat.isFile() && !stat.isSymbolicLink()) throw new Error('Invalid existing extension module');
+          fs.renameSync(target, backup);
+          hadPrevious = true;
+        } catch (error) { if (error.code !== 'ENOENT') throw error; }
         previous.push({ target, backup, hadPrevious });
         fs.symlinkSync(path.join(destination, 'modules', `${module}.so`), target);
       }

@@ -623,11 +623,21 @@ while IFS= read -r state_path; do
       php_darwin_die "could not record new Homebrew state path: $state_path"
   fi
 done < "$state_paths_inventory"
-# The first two metadata columns are validated above; only the path is needed here.
-# shellcheck disable=SC2034
-while IFS=$'\t' read -r extension extension_type extension_path; do
+: > "$postinstall_paths_file" || php_darwin_die 'could not create the post-install path list'
+while IFS=$'\t' read -r extension _ extension_path; do
   [ -n "$extension_path" ] || continue
-  if [ ! -e "$brew_prefix/$extension_path" ] && [ ! -L "$brew_prefix/$extension_path" ]; then
+  # Nightly PHP can change ABI without changing its PECL directory. Use the
+  # post-install backup for rollback, but keep the packaged modules on success.
+  if [ "$channel" = nightly ] && [[ "$extension_path" == lib/* ]]; then
+    [[ "$extension_path" = "lib/php/pecl/$pecl_extension/$extension.so" ]] ||
+      php_darwin_die "unexpected nightly extension path: $extension_path"
+    for parent in lib/php lib/php/pecl "lib/php/pecl/$pecl_extension"; do
+      [ ! -L "$brew_prefix/$parent" ] || php_darwin_die "symlink in nightly extension path: $parent"
+    done
+    target="$brew_prefix/$extension_path"
+    [ ! -e "$target" ] || [ -f "$target" ] || [ -L "$target" ] || php_darwin_die "invalid extension: $target"
+    printf '%s\n' "$extension_path" >> "$postinstall_paths_file" || exit 1
+  elif [ ! -e "$brew_prefix/$extension_path" ] && [ ! -L "$brew_prefix/$extension_path" ]; then
     printf '%s\n' "$extension_path" >> "$new_state_paths_file" || \
       php_darwin_die "could not record new cached extension path: $extension_path"
   fi
@@ -691,7 +701,6 @@ if [ -d "$brew_prefix/$target_keg_relative" ]; then
 fi
 php_darwin_package_postinstall > "$postinstall_candidates_file" || \
   php_darwin_die 'could not resolve formula-managed post-install paths'
-: > "$postinstall_paths_file" || php_darwin_die 'could not create the post-install path list'
 while IFS= read -r postinstall_path; do
   if grep -Fxq "$postinstall_path" "$state_paths_inventory"; then
     printf '%s\n' "$postinstall_path" >> "$postinstall_paths_file" || \
@@ -769,6 +778,7 @@ if [ "$pear_backed_up" = true ]; then
   printf '%s\n' "$pear_path" >> "$exclude_file" || exit 1
 fi
 while IFS= read -r postinstall_path; do
+  [[ "$postinstall_path" == lib/php/pecl/* ]] && continue
   if [ -e "$postinstall_backup_dir/$postinstall_path" ] || [ -L "$postinstall_backup_dir/$postinstall_path" ]; then
     printf '%s\n' "$postinstall_path" >> "$exclude_file" || exit 1
   fi
@@ -858,6 +868,7 @@ PHP_DARWIN_PHASE=homebrew.configure
 [ "$pear_backed_up" = true ] || [ -d "$brew_prefix/$pear_path" ] || \
   php_darwin_die "cache did not install $pear_path"
 while IFS= read -r postinstall_path; do
+  [[ "$postinstall_path" == lib/php/pecl/* ]] && continue
   [ -n "$postinstall_path" ] || continue
   if [ -e "$postinstall_backup_dir/$postinstall_path" ] || \
     [ -L "$postinstall_backup_dir/$postinstall_path" ]; then

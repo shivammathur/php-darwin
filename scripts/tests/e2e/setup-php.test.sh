@@ -32,7 +32,8 @@ NODE
     case "$(readlink "$module" 2>/dev/null || true)" in
       "$brew_prefix/var/php-darwin/extensions/"*/modules/"$extension.so") ;;
       *)
-        # Shared serializers supplied by the user are deliberately preserved.
+        [ "$channel" != nightly ] || php_darwin_die "nightly $module did not come from its extension pack"
+        # Stable releases can preserve shared serializers supplied by the user.
         # Accept only the exact pre-install bytes/link; primary pack modules
         # and newly created dependencies must still use the private cache.
         "${PHP_DARWIN_NODE:-node}" "$script_dir/../helpers/preserved-pack-modules.cjs" check "$brew_prefix" \
